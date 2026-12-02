@@ -13,6 +13,8 @@
 		<RootNamespace>ClearMeasure.Bootcamp.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
 
 		<Configurations>Debug;Release;exclude-maui.slnf</Configurations>
+		<NoWarn>4096NoWarn);IL2037;BL0016</NoWarn>
+        <NoWarn>$(NoWarn);IL2037;BL0016</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
