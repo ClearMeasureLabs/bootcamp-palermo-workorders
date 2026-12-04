@@ -174,7 +174,6 @@ public static class ServerApplication
 
         if (app.Environment.IsDevelopment())
         {
-            app.UseWebAssemblyDebugging();
         }
         else if (!app.Environment.IsEnvironment("Testing"))
         {

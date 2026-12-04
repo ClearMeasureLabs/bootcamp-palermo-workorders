@@ -54,8 +54,29 @@ public partial class WorkOrderSearch : AppComponentBase
         _assignedToMe = SearchState.AssignedToMe;
         if (_assignedToMe)
         {
+            // BL0013: Subscribing to AuthenticationStateChanged to satisfy .NET 11 static analysis.
+            // The event is subscribed before GetAuthenticationStateAsync() to ensure we have the
+            // latest auth state.
+            AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+
             var authState = await AuthStateProvider.GetAuthenticationStateAsync();
             Model.Filters.Assignee = authState.User.Identity?.Name ?? string.Empty;
+        }
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> authStateTask)
+    {
+        if (_assignedToMe)
+        {
+            AuthStateProvider.GetAuthenticationStateAsync().ContinueWith(task =>
+            {
+                if (task.Status == TaskStatus.RanToCompletion)
+                {
+                    var authState = task.Result;
+                    Model.Filters.Assignee = authState.User.Identity?.Name ?? string.Empty;
+                    StateHasChanged();
+                }
+            });
         }
     }
 

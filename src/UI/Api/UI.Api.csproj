@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AssemblyName>ClearMeasure.Bootcamp.$(MSBuildProjectName)</AssemblyName>
@@ -21,5 +21,15 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Core\Core.csproj" />
 	</ItemGroup>
+
+	<!-- Disable HotReload browser-tools static asset generation to avoid conflicts
+	     when UI.Api is referenced by UI.Server (both are Sdk.Web projects).
+	     HotReload assets are dev-only (written to runtimeconfig.dev.json) and
+	     do not affect published output. -->
+	<Target Name="DisableHotReload" BeforeTargets="Build">
+		<PropertyGroup>
+			<EnableHotReloadInRuntimeConfigDevFile>false</EnableHotReloadInRuntimeConfigDevFile>
+		</PropertyGroup>
+	</Target>
 
 </Project>
