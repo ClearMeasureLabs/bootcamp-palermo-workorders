@@ -1,0 +1,4 @@
+# Nested git worktrees carry full copies of AGENTS.md, CLAUDE.md, .cursor/skills and source.
+# Excluding them keeps duplicate guidance out of the index and out of attached context.
+.claude/worktrees/
+.worktrees/

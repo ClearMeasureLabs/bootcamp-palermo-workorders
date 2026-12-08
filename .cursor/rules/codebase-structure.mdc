@@ -1,6 +1,6 @@
 ---
-description: Codebase structure, solution layout, and key paths for ChurchBulletin/Work Order app
-alwaysApply: true
+description: Use when locating code or checking architecture. Solution and project layout, Onion Architecture dependency rules, key paths by concern (domain, queries, handlers, migrations, UI entry points, build scripts), domain snapshot, and key NuGet dependencies per project.
+alwaysApply: false
 ---
 
 # Codebase Structure

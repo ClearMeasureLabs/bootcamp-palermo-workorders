@@ -1,6 +1,6 @@
 ---
-description: Cloud agent guidance derived from Copilot instructions
-alwaysApply: true
+description: Use when working as a Cloud Agent or handling GitHub issues, PRs, branching, or quality gates. Covers scope of work, restrictions (no NuGet/SDK/.octopus/build-script changes without approval), coding and testing standards, coverage requirements, branch naming, DB migrations, quality gates, communication style, the sequential GitHub issue-creation interview, and rules for GitHub REST API issue body updates.
+alwaysApply: false
 ---
 
 # Cloud Agent Instructions
