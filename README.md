@@ -58,6 +58,20 @@ src/
 dotnet build src/ChurchBulletin.sln --configuration Release
 ```
 
+### Private gates: PrivateBuild.ps1 and AcceptanceTests.ps1
+
+Two repo-root scripts are the mandatory local gates — a change is done only after both pass, in this order:
+
+1. `PrivateBuild.ps1` — the private build: compile, unit tests, database rebuild, integration tests, then the CRAP code-quality gate. This is the feedback signal that a change is good (allow 10+ minutes).
+2. `AcceptanceTests.ps1` — full-system tests: builds, prepares the database, installs Playwright Chromium, and runs the end-to-end browser suite (`-Headful` to watch the browsers).
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\PrivateBuild.ps1      # gate 1 — must pass first
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\AcceptanceTests.ps1   # gate 2
+```
+
+Both honor `DATABASE_ENGINE` and accept `-databaseServer` / `-databaseName` overrides. To build and test against SQLite instead of SQL Server (when Docker or LocalDB is unavailable; selected automatically on ARM), set `DATABASE_ENGINE=SQLite`.
+
 ## Run Tests
 
 ```powershell
