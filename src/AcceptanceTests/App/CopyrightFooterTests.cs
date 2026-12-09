@@ -15,7 +15,7 @@ public class CopyrightFooterTests : AcceptanceTestBase
         await footer.WaitForAsync();
         await Expect(footer).ToBeVisibleAsync();
 
-        var yearText = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var yearText = MainLayout.CopyrightYear.ToString(CultureInfo.InvariantCulture);
         await Expect(footer).ToContainTextAsync(yearText);
         await Expect(footer).ToContainTextAsync("ClearMeasure Labs");
 
@@ -35,7 +35,7 @@ public class CopyrightFooterTests : AcceptanceTestBase
 
         var footer = Page.GetByTestId(nameof(MainLayout.Elements.CopyrightFooter));
         await Expect(footer).ToBeVisibleAsync();
-        var yearText = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var yearText = MainLayout.CopyrightYear.ToString(CultureInfo.InvariantCulture);
         await Expect(footer).ToContainTextAsync(yearText);
         await Expect(footer).ToContainTextAsync("ClearMeasure Labs");
     }

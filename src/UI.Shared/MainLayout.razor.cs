@@ -26,9 +26,9 @@ public partial class MainLayout : IAsyncDisposable
     }
 
     /// <summary>
-    /// Calendar year shown in the site copyright line (UTC, matches acceptance tests).
+    /// Fixed calendar year shown in the site copyright footer line.
     /// </summary>
-    protected int CopyrightYear => DateTime.UtcNow.Year;
+    public const int CopyrightYear = 2027;
 
     /// <summary>
     /// Informational version of the running entry assembly, e.g. "1.2.3+abc1234".
