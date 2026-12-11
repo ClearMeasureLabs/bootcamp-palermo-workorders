@@ -11,6 +11,12 @@ on:
 env:
   MAJOR_VERSION: 2
   MINOR_VERSION: 4
+  # .NET vstest refuses to complete when the test-session artifacts directory under
+  # /run/user/1001 fails its owner-only verification (errno 22 on the GitHub ARM
+  # runner images), exiting non-zero even when every test passed (Integration Build
+  # ARM SQLite, Acceptance Tests ARM SQLite on 2026-12-09). The vstest message itself
+  # documents this switch; CI runners are single-user, so skipping the check is safe.
+  VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION: "1"
 
 jobs:
   # Docs-only skip (Scorecard semantics):
@@ -900,7 +906,10 @@ jobs:
     name: Acceptance Tests
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to Ubuntu 26.04, which Playwright 1.54.1 does not
+    # support ("Playwright does not support chromium on ubuntu26.04-x64"). Matches the
+    # ubuntu-24.04-arm image already used successfully by acceptance-tests-arm.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
       group: acceptance-tests-${{ github.ref }}-${{ github.sha }}

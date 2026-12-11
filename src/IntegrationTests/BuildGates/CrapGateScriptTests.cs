@@ -107,24 +107,38 @@ public class CrapGateScriptTests
             return existing;
         }
 
-        using var install = Process.Start(new ProcessStartInfo
+        var logs = string.Empty;
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            FileName = "dotnet",
-            ArgumentList = { "tool", "install", "-g", "dotnet-script", "--version", "2.0.0" },
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false
-        });
-        install.ShouldNotBeNull();
-        install.WaitForExit(120_000).ShouldBeTrue();
-        var logs = install.StandardError.ReadToEnd() + install.StandardOutput.ReadToEnd();
+            using var install = Process.Start(new ProcessStartInfo
+            {
+                FileName = "dotnet",
+                ArgumentList = { "tool", "install", "-g", "dotnet-script", "--version", "2.0.0" },
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
+            });
+            install.ShouldNotBeNull();
+            install.WaitForExit(120_000).ShouldBeTrue();
+            logs = install.StandardError.ReadToEnd() + install.StandardOutput.ReadToEnd();
+            if (File.Exists(installed) || FindOnPath(fileName) != null)
+            {
+                break;
+            }
+
+            // The dotnet CLI has been observed to crash transiently while installing a
+            // global tool on some CI runner images ("The type initializer for
+            // 'Microsoft.DotNet.Cli.TransactionalAction' threw an exception") while the
+            // identical install succeeds on other runners in the same workflow run.
+        }
+
         if (File.Exists(installed))
         {
             return installed;
         }
 
         var pathLookup = FindOnPath(fileName);
-        pathLookup.ShouldNotBeNull($"dotnet-script not found after install. {logs}");
+        pathLookup.ShouldNotBeNull($"dotnet-script not found after install (3 attempts). {logs}");
         return pathLookup;
     }
 
