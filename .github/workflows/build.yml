@@ -111,7 +111,6 @@ jobs:
       pull-requests: write
     env:
       BUILD_CONFIGURATION: Release
-      DOTNET_ROLL_FORWARD: LatestMajor
 
     steps:
       # Checkout code
@@ -135,6 +134,26 @@ jobs:
           echo "$version" > build_version.txt
           echo "Build version: $version"
           echo "github.ref=${{ github.ref }}"
+
+      # dotnet-script must exist before the build-gate tests run: the tests only
+      # verify it is found, they do not install it. Installing a global tool from
+      # inside the test process is what failed on this runner image with the known
+      # "TransactionalAction type initializer" dotnet CLI bug (dotnet/sdk#55604);
+      # the same install succeeds here in a plain step, and the job-level
+      # DOTNET_ROLL_FORWARD=LatestMajor (removed) used to roll the tool-install
+      # host onto a runtime whose type initializer throws.
+      - name: Install dotnet-script global tool
+        shell: pwsh
+        run: |
+          $tools = Join-Path $HOME ".dotnet" "tools"
+          if (-not (Test-Path (Join-Path $tools "dotnet-script"))) {
+            & dotnet tool install -g dotnet-script --version 2.0.0
+            if ($LASTEXITCODE -ne 0) { throw "dotnet-script install failed (exit $LASTEXITCODE)" }
+          }
+          if (-not (Test-Path (Join-Path $tools "dotnet-script"))) {
+            throw "dotnet-script shim not found at $tools after install"
+          }
+          Write-Host "dotnet-script installed at $tools"
 
       - name: Run CI Build
         shell: pwsh
