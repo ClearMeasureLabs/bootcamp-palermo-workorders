@@ -1,3 +1,5 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
+
 namespace ClearMeasure.Bootcamp.UI.Api;
 
 /// <summary>
@@ -9,9 +11,21 @@ public static class FeatureFlagsCatalog
     /// All known feature flags and whether each is currently enabled.
     /// </summary>
     public static IReadOnlyDictionary<string, bool> All { get; } =
-        new Dictionary<string, bool>(StringComparer.Ordinal)
+        CreateAll();
+
+    private static IReadOnlyDictionary<string, bool> CreateAll()
+    {
+        var all = new Dictionary<string, bool>(StringComparer.Ordinal)
         {
             ["SampleFeatureA"] = true,
             ["SampleFeatureB"] = false
         };
+
+        foreach (var (name, enabled) in FeatureFlagCatalog.Defaults)
+        {
+            all[name] = enabled;
+        }
+
+        return all;
+    }
 }

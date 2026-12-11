@@ -37,6 +37,15 @@ public class FeatureFlagsControllerTests
     }
 
     [Test]
+    public void All_Should_IncludeCoreFeatureFlags_When_CatalogRead()
+    {
+        FeatureFlagsCatalog.All.ShouldContainKey(ClearMeasure.Bootcamp.Core.FeatureFlags.FeatureFlagNames.QrCodes);
+        FeatureFlagsCatalog.All[ClearMeasure.Bootcamp.Core.FeatureFlags.FeatureFlagNames.QrCodes].ShouldBeTrue();
+        FeatureFlagsCatalog.All.ShouldContainKey(
+            ClearMeasure.Bootcamp.Core.FeatureFlags.FeatureFlagNames.WorkOrderPrint);
+    }
+
+    [Test]
     public void All_Should_BeNonNull_When_CatalogAccessed()
     {
         FeatureFlagsCatalog.All.ShouldNotBeNull();

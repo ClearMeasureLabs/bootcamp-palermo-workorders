@@ -1,0 +1,125 @@
+.print-layout {
+    background: #ffffff;
+    color: #1a202c;
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.print-container {
+    max-width: 720px;
+    margin: 0 auto;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.print-header {
+    border-bottom: 2px solid #1a202c;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+}
+
+.print-header h1 {
+    font-size: 1.5rem;
+    margin: 0 0 0.25rem 0;
+}
+
+.print-status {
+    font-size: 0.95rem;
+    color: #4a5568;
+}
+
+.print-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.print-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.print-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #718096;
+}
+
+.print-value {
+    font-size: 0.95rem;
+    word-break: break-word;
+}
+
+.print-field:nth-child(n+3) {
+    grid-column: 1 / -1;
+}
+
+.print-qr {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+}
+
+.print-qr-label {
+    font-size: 0.85rem;
+    color: #4a5568;
+}
+
+.print-qr svg {
+    height: 160px;
+    width: 160px;
+}
+
+.signature-section {
+    border-top: 1px solid #cbd5e0;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+}
+
+.signature-line {
+    align-items: baseline;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.signature-label {
+    font-size: 0.9rem;
+}
+
+.signature-blank {
+    color: #a0aec0;
+    letter-spacing: 0.1em;
+}
+
+.print-actions {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.btn-print {
+    background: #2b6cb0;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0.5rem 1.5rem;
+}
+
+.btn-print:hover {
+    background: #2c5282;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .print-layout {
+        padding: 0;
+    }
+}
