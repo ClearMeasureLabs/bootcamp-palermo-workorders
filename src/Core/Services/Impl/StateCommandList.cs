@@ -11,22 +11,20 @@ public class StateCommandList
             GetAllStateCommands(workOrder, currentUser));
         commands.RemoveAll(obj => !obj.IsValid());
 
-        return commands.ToArray();
+        return [.. commands];
     }
 
     public virtual IStateCommand[] GetAllStateCommands(WorkOrder workOrder, Employee currentUser)
     {
-        var commands = new List<IStateCommand>
-        {
+        return
+        [
             new SaveDraftCommand(workOrder, currentUser),
             new DraftToAssignedCommand(workOrder, currentUser),
             new AssignedToInProgressCommand(workOrder, currentUser),
             new InProgressToAssignedCommand(workOrder, currentUser),
             new InProgressToCompleteCommand(workOrder, currentUser),
             new AssignedToCancelledCommand(workOrder, currentUser)
-        };
-
-        return commands.ToArray();
+        ];
     }
 
     public IStateCommand GetMatchingCommand(WorkOrder order, Employee currentUser, string name)

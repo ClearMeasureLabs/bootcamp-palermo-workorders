@@ -31,9 +31,11 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         SortBy = sortBy;
     }
 
+    private static readonly WorkOrderStatus[] AllItems = [Draft, Assigned, InProgress, Complete, Cancelled];
+
     public static WorkOrderStatus[] GetAllItems()
     {
-        return [Draft, Assigned, InProgress, Complete, Cancelled];
+        return AllItems;
     }
 
     public string Code { get; }

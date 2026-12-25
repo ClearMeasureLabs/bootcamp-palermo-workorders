@@ -47,7 +47,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchAssignee(employee1);
         var orders = await repository.Handle(specification);
@@ -84,7 +84,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchCreator(creator1);
         var orders = await repository.Handle(specification);
@@ -125,7 +125,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchStatus(WorkOrderStatus.Assigned);
         specification.MatchCreator(employee2);
@@ -168,7 +168,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchStatus(WorkOrderStatus.Assigned);
         var orders = await repository.Handle(specification);
@@ -194,7 +194,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
         var orders = await repository.Handle(new WorkOrderSpecificationQuery());
 
         orders.Length.ShouldBe(2);
@@ -230,7 +230,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
 
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchCreator(creator);
@@ -282,7 +282,7 @@ public class WorkOrderSpecificationHandlerTests
         }
 
         var dataContext = TestHost.GetRequiredService<DataContext>();
-        var repository = new WorkOrderSearchHandler(dataContext);
+        var repository = new WorkOrderSearchHandler(dataContext, TimeProvider.System);
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchOverdueOnly(true);
         var orders = await repository.Handle(specification);

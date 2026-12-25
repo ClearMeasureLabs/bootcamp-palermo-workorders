@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 
-public class WorkOrderQueryHandler(DataContext context) :
+public class WorkOrderQueryHandler(DataContext context, TimeProvider time) :
     IRequestHandler<WorkOrderByNumberQuery, WorkOrder?>
 {
     public async Task<WorkOrder?> GetWorkOrderAsync(string number)
@@ -19,7 +19,7 @@ public class WorkOrderQueryHandler(DataContext context) :
 
     public async Task<WorkOrder[]> GetWorkOrdersAsync(WorkOrderSearchSpecification specification)
     {
-        var query = WorkOrderQueryFilters.Apply(context.Set<WorkOrder>(), specification);
+        var query = WorkOrderQueryFilters.Apply(context.Set<WorkOrder>(), specification, time);
         return await query.ToArrayAsync();
     }
 

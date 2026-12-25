@@ -46,7 +46,7 @@ public class WeatherForecastControllerTests
     private static WeatherForecastController CreateController()
     {
         var httpContext = new DefaultHttpContext();
-        return new WeatherForecastController(NullLogger<WeatherForecastController>.Instance)
+        return new WeatherForecastController(NullLogger<WeatherForecastController>.Instance, TimeProvider.System)
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext }
         };

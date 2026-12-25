@@ -10,7 +10,7 @@ public class ForecastQueryHandlerTests
     [Test]
     public async Task Handle_ShouldReturnFiveForecasts_WithRequiredFields()
     {
-        var handler = new ForecastQueryHandler();
+        var handler = new ForecastQueryHandler(TimeProvider.System);
 
         var forecasts = await handler.Handle(new ForecastQuery(), CancellationToken.None);
 

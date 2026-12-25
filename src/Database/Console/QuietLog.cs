@@ -1,4 +1,5 @@
 using DbUp.Engine.Output;
+using Spectre.Console;
 
 namespace ClearMeasure.Bootcamp.Database.Console;
 
@@ -23,24 +24,27 @@ public class QuietLog : IUpgradeLog
         var message = string.Format(format, args);
         if (message.Contains(".sql", StringComparison.OrdinalIgnoreCase))
         {
-            System.Console.WriteLine(message);
+            AnsiConsole.MarkupLine(message.EscapeMarkup());
         }
     }
 
     public void LogWarning(string format, params object[] args)
     {
-        System.Console.WriteLine("[WARNING] " + string.Format(format, args));
+        var message = $"[WARNING] {string.Format(format, args)}";
+        AnsiConsole.MarkupLine($"[yellow]{message.EscapeMarkup()}[/]");
     }
 
     public void LogError(string format, params object[] args)
     {
-        System.Console.Error.WriteLine("[ERROR] " + string.Format(format, args));
+        var message = $"[ERROR] {string.Format(format, args)}";
+        AnsiConsole.MarkupLine($"[red]{message.EscapeMarkup()}[/]");
     }
 
     public void LogError(Exception ex, string format, params object[] args)
     {
-        System.Console.Error.WriteLine("[ERROR] " + string.Format(format, args));
+        var message = $"[ERROR] {string.Format(format, args)}";
+        AnsiConsole.MarkupLine($"[red]{message.EscapeMarkup()}[/]");
         var detail = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message;
-        System.Console.Error.WriteLine(detail);
+        AnsiConsole.MarkupLine($"[red]{detail.EscapeMarkup()}[/]");
     }
 }

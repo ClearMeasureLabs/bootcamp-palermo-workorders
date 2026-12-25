@@ -4,20 +4,18 @@ using Microsoft.Extensions.Logging;
 
 namespace ClearMeasure.Bootcamp.DataAccess.Mappings;
 
-public class DataContext : DbContext
+public class DataContext(
+    IDatabaseConfiguration config,
+    bool enableSensitiveDataLogging = false,
+    ILogger<DataContext>? logger = null) : DbContext
 {
-    private readonly IDatabaseConfiguration _config;
-    private readonly bool _enableSensitiveDataLogging;
-
-    public DataContext(IDatabaseConfiguration config, bool enableSensitiveDataLogging = false, ILogger<DataContext>? logger = null)
-    {
-        _config = config;
-        _enableSensitiveDataLogging = enableSensitiveDataLogging;
-        logger?.LogDebug("DataContext initialized");
-    }
+    private readonly IDatabaseConfiguration _config = config;
+    private readonly bool _enableSensitiveDataLogging = enableSensitiveDataLogging;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
+        logger?.LogDebug("DataContext initialized");
+
         // S3: Only enable sensitive data logging when explicitly enabled (Development environment) to prevent PII leakage
         if (_enableSensitiveDataLogging)
         {

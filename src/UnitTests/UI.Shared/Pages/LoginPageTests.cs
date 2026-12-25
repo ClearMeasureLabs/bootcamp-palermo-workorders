@@ -56,6 +56,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -82,6 +83,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -107,6 +109,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -131,6 +134,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -149,6 +153,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -167,6 +172,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -187,6 +193,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -209,6 +216,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(gatedBus);
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
         var component = ctx.Render<Login>();
 
         component.FindAll("option")
@@ -240,6 +248,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -266,6 +275,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -284,6 +294,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -302,6 +313,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -321,6 +333,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -342,6 +355,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -360,6 +374,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -379,6 +394,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -397,6 +413,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -415,6 +432,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -433,6 +451,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -451,6 +470,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -469,6 +489,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -487,6 +508,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
         ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
@@ -509,6 +531,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -527,6 +550,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -545,6 +569,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -563,6 +588,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -581,6 +607,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -599,6 +626,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -617,6 +645,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -636,6 +665,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -654,6 +684,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -672,6 +703,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -690,6 +722,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -710,6 +743,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -733,6 +767,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -751,6 +786,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -772,6 +808,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -789,6 +826,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -811,6 +849,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBusWithMiddleNameEmployee());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -832,6 +871,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -851,6 +891,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment(""));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 

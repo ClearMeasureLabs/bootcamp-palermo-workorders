@@ -11,7 +11,8 @@ internal static class WorkOrderQueryFilters
         Employee? assignee,
         Employee? creator,
         WorkOrderStatus? status,
-        bool overdueOnly = false)
+        bool overdueOnly = false,
+        TimeProvider? timeProvider = null)
     {
         if (assignee != null)
         {
@@ -30,15 +31,16 @@ internal static class WorkOrderQueryFilters
 
         if (overdueOnly)
         {
-            query = ApplyOverdueFilter(query);
+            query = ApplyOverdueFilter(query, timeProvider);
         }
 
         return query;
     }
 
-    private static IQueryable<WorkOrder> ApplyOverdueFilter(IQueryable<WorkOrder> query)
+    private static IQueryable<WorkOrder> ApplyOverdueFilter(IQueryable<WorkOrder> query, TimeProvider? timeProvider)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+        var clock = timeProvider ?? TimeProvider.System;
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().DateTime.Date);
         var draft = WorkOrderStatus.Draft;
         var assigned = WorkOrderStatus.Assigned;
         var inProgress = WorkOrderStatus.InProgress;
@@ -49,11 +51,14 @@ internal static class WorkOrderQueryFilters
 
     public static IQueryable<WorkOrder> Apply(
         IQueryable<WorkOrder> query,
-        WorkOrderSearchSpecification specification) =>
-        Apply(query, specification.Assignee, specification.Creator, specification.Status);
+        WorkOrderSearchSpecification specification,
+        TimeProvider? timeProvider = null) =>
+        Apply(query, specification.Assignee, specification.Creator, specification.Status, timeProvider: timeProvider);
 
     public static IQueryable<WorkOrder> Apply(
         IQueryable<WorkOrder> query,
-        WorkOrderSpecificationQuery specification) =>
-        Apply(query, specification.Assignee, specification.Creator, specification.Status, specification.OverdueOnly);
+        WorkOrderSpecificationQuery specification,
+        TimeProvider? timeProvider = null) =>
+        Apply(query, specification.Assignee, specification.Creator, specification.Status,
+            specification.OverdueOnly, timeProvider);
 }
