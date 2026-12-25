@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Services;
 
@@ -16,13 +17,13 @@ public class WorkOrderBuilderTests
         var creator = new Employee();
         var workOrder = builder.CreateNewWorkOrder(creator);
 
-        Assert.That(workOrder.Creator, Is.EqualTo(creator));
-        Assert.That(workOrder.Number, Is.EqualTo("124"));
-        Assert.That(workOrder.Assignee, Is.Null);
-        Assert.That(workOrder.Title, Is.Empty);
-        Assert.That(workOrder.Description, Is.Empty);
-        Assert.That(workOrder.Status, Is.EqualTo(WorkOrderStatus.Draft));
-        Assert.That(workOrder.RoomNumber, Is.Null);
+        workOrder.Creator.ShouldBe(creator);
+        workOrder.Number.ShouldBe("124");
+        workOrder.Assignee.ShouldBeNull();
+        workOrder.Title.ShouldBeEmpty();
+        workOrder.Description.ShouldBeEmpty();
+        workOrder.Status.ShouldBe(WorkOrderStatus.Draft);
+        workOrder.RoomNumber.ShouldBeNull();
     }
 }
 

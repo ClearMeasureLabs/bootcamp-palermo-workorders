@@ -1,11 +1,14 @@
 using Bunit;
+using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Palermo.BlazorMvc;
 using Toolbelt.Blazor.Extensions.DependencyInjection;
+using StubUiBus = ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages.StubUiBus;
 
 namespace ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 
@@ -26,8 +29,8 @@ public class WorkOrderManageContextFactory
         creator ??= new Employee("jpalermo", "Jeffrey", "Palermo", "jp@example.com") { Id = Guid.NewGuid() };
         workOrderId ??= Guid.NewGuid();
 
-        ctx.Services.AddSingleton<IBus>(bus ?? new StubBus());
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IBus>((serviceProvider) => bus ?? new StubBus());
+        ctx.Services.AddSingleton<IUiBus>((serviceProvider) => new StubUiBus());
         ctx.Services.AddSingleton(TimeProvider.System);
         ctx.Services.AddSingleton<IWorkOrderBuilder>(new StubWorkOrderBuilder(workOrderId, creator, title, description, instructions));
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(creator));
@@ -49,8 +52,8 @@ public class WorkOrderManageContextFactory
         var ctx = new BunitContext();
         currentUser ??= new Employee("jpalermo", "Jeffrey", "Palermo", "jp@example.com") { Id = Guid.NewGuid() };
 
-        ctx.Services.AddSingleton<IBus>(bus ?? new StubBus(workOrderByNumber: existingWorkOrder));
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IBus>((serviceProvider) => bus ?? new StubBus(workOrderByNumber: existingWorkOrder));
+        ctx.Services.AddSingleton<IUiBus>((serviceProvider) => new StubUiBus());
         ctx.Services.AddSingleton(TimeProvider.System);
         ctx.Services.AddSingleton<IWorkOrderBuilder>(new StubWorkOrderBuilder());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(currentUser));

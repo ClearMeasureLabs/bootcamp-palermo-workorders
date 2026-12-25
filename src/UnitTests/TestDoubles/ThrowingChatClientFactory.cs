@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 /// Chat client factory that returns a chat client whose GetChatClient call throws the given exception.
 /// Use with a message argument to simulate provider failures in handler tests.
 /// </summary>
-public class ThrowingChatClientFactory(Exception exception) : LlmGateway.ChatClientFactory(null!)
+public class ThrowingChatClientFactory(Exception exception) : ClearMeasure.Bootcamp.LlmGateway.ChatClientFactory(null!)
 {
     public override Task<IChatClient> GetChatClient() =>
         Task.FromResult<IChatClient>(new ThrowingChatClient(exception));
