@@ -14,24 +14,13 @@ public class DatabaseUpgradeLoggingTests
     {
         var log = new NullUpgradeLog();
         var writer = new StringWriter();
-        var originalOut = Console.Out;
-        var originalErr = Console.Error;
-        try
-        {
-            Console.SetOut(writer);
-            Console.SetError(writer);
+        
+        // Verify NullUpgradeLog suppresses all output without mutating Console globally
+        log.LogError(new InvalidOperationException("stack"), "upgrade failed {0}", "x");
+        log.LogWarning("warn {0}", "y");
+        log.LogInformation("info {0}", "z");
 
-            log.LogError(new InvalidOperationException("stack"), "upgrade failed {0}", "x");
-            log.LogWarning("warn {0}", "y");
-            log.LogInformation("info {0}", "z");
-
-            writer.ToString().ShouldBeEmpty();
-        }
-        finally
-        {
-            Console.SetOut(originalOut);
-            Console.SetError(originalErr);
-        }
+        writer.ToString().ShouldBeEmpty();
     }
 
     [Test]

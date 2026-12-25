@@ -381,12 +381,11 @@ public abstract class AcceptanceTestBase
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         WorkOrder? rehyratedOrder = null;
-        for (var attempt = 0; attempt < 10; attempt++)
+        await PollingHelper.PollUntilAsync(async () =>
         {
             rehyratedOrder = await Bus.Send(new WorkOrderByNumberQuery(order.Number));
-            if (rehyratedOrder != null) break;
-            await Task.Delay(1000);
-        }
+            return rehyratedOrder;
+        }, maxAttempts: 10, initialDelayMs: 1000);
         rehyratedOrder.ShouldNotBeNull();
 
         return rehyratedOrder;

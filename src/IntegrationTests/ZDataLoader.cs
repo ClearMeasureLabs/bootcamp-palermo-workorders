@@ -5,18 +5,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests;
 
-[TestFixture]
-public class ZDataLoader
+[SetUpFixture]
+public class ZDataLoaderFixture
 {
-    [Test]
-    public void LoadData()
+    [OneTimeSetUp]
+    public void RunBeforeAnyTests()
     {
-        new DatabaseTests().Clean();
+        // Clean database before seeding demo data
         using (var context = TestHost.GetRequiredService<DbContext>())
         {
-            DemoEmployeeSeeder.Seed(context);
+            DatabaseCleaner.Clean(context);
         }
 
+        // Seed demo employees
+        using (var context = TestHost.GetRequiredService<DbContext>())
+        {
+            DemoDataLoader.Load(context);
+        }
+
+        // Load Christmas Concert Work Orders
         LoadChristmasConcertWorkOrders();
     }
 
