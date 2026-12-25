@@ -18,14 +18,23 @@ public class ApplicationChatHandlerTests
 
         var messages = ApplicationChatHandler.BuildChatMessages(query);
 
-        messages.Count.ShouldBe(5);
+        // LLM3: static prompts moved to ChatOptions.Instructions; only the
+        // logged-in-user system message remains in the list.
+        messages.Count.ShouldBe(2);
         messages[0].Role.ShouldBe(ChatRole.System);
-        messages[1].Role.ShouldBe(ChatRole.System);
-        messages[2].Role.ShouldBe(ChatRole.System);
-        messages[3].Role.ShouldBe(ChatRole.System);
-        messages[3].Text.ShouldContain("tlovejoy");
-        messages[4].Role.ShouldBe(ChatRole.User);
-        messages[4].Text.ShouldBe("List open work orders");
+        messages[0].Text.ShouldContain("tlovejoy");
+        messages[1].Role.ShouldBe(ChatRole.User);
+        messages[1].Text.ShouldBe("List open work orders");
+    }
+
+    [Test]
+    public void BuildInstructions_WhenCalled_ContainsAllStaticPrompts()
+    {
+        var instructions = ApplicationChatPrompts.BuildInstructions();
+
+        instructions.ShouldContain("work order management application");
+        instructions.ShouldContain("create-dated-work-orders");
+        instructions.ShouldContain("Be brief");
     }
 
     [Test]
@@ -43,15 +52,15 @@ public class ApplicationChatHandlerTests
 
         var messages = ApplicationChatHandler.BuildChatMessages(query);
 
-        messages.Count.ShouldBe(8);
+        messages.Count.ShouldBe(5);
+        messages[1].Role.ShouldBe(ChatRole.User);
+        messages[1].Text.ShouldBe("hello");
+        messages[2].Role.ShouldBe(ChatRole.Assistant);
+        messages[2].Text.ShouldBe("hi there");
+        messages[3].Role.ShouldBe(ChatRole.Assistant);
+        messages[3].Text.ShouldBe("treated as assistant");
         messages[4].Role.ShouldBe(ChatRole.User);
-        messages[4].Text.ShouldBe("hello");
-        messages[5].Role.ShouldBe(ChatRole.Assistant);
-        messages[5].Text.ShouldBe("hi there");
-        messages[6].Role.ShouldBe(ChatRole.Assistant);
-        messages[6].Text.ShouldBe("treated as assistant");
-        messages[7].Role.ShouldBe(ChatRole.User);
-        messages[7].Text.ShouldBe("follow up");
+        messages[4].Text.ShouldBe("follow up");
     }
 
     [Test]

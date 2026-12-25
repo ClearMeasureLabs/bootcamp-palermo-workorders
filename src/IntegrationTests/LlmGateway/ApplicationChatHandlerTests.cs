@@ -262,8 +262,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
                         "tlovejoy",
                         "gwillie");
                     await TestContext.Out.WriteLineAsync($"Deterministic assign fallback: {fallbackResult}");
-                    fallbackResult.ShouldNotContain("cannot be executed");
-                    fallbackResult.ShouldNotContain("No work order found");
+                    fallbackResult.Status.ShouldNotBeNullOrWhiteSpace();
                     workOrder = await WaitForWorkOrderAsync(
                         workOrderNumber,
                         wo => wo.Status == WorkOrderStatus.Assigned,
@@ -302,8 +301,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
                         "AssignedToInProgressCommand",
                         "gwillie");
                     await TestContext.Out.WriteLineAsync($"Deterministic in-progress fallback: {fallbackResult}");
-                    fallbackResult.ShouldNotContain("cannot be executed");
-                    fallbackResult.ShouldNotContain("No work order found");
+                    fallbackResult.Status.ShouldNotBeNullOrWhiteSpace();
                     workOrder = await WaitForWorkOrderAsync(
                         workOrderNumber,
                         wo => wo.Status == WorkOrderStatus.InProgress,
@@ -339,8 +337,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
                     "Shelve",
                     "gwillie");
                 await TestContext.Out.WriteLineAsync($"Deterministic shelve fallback: {fallbackResult}");
-                fallbackResult.ShouldNotContain("cannot be executed");
-                fallbackResult.ShouldNotContain("No work order found");
+                fallbackResult.Status.ShouldNotBeNullOrWhiteSpace();
                 workOrder = await WaitForWorkOrderAsync(
                     workOrderNumber,
                     wo => wo.Status == WorkOrderStatus.Assigned,

@@ -1,11 +1,12 @@
 using System.Reflection;
-using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
+using ClearMeasure.Bootcamp.McpServer.Contracts;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer;
@@ -35,10 +36,10 @@ public class McpWorkOrderToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await WorkOrderTools.ListWorkOrders(bus);
 
-        result.ShouldContain("WO-001");
-        result.ShouldContain("WO-002");
-        result.ShouldContain("Fix sink");
-        result.ShouldContain("Paint wall");
+        result.Select(w => w.Number).ShouldContain("WO-001");
+        result.Select(w => w.Number).ShouldContain("WO-002");
+        result.Select(w => w.Title).ShouldContain("Fix sink");
+        result.Select(w => w.Title).ShouldContain("Paint wall");
     }
 
     [Test]
@@ -57,8 +58,8 @@ public class McpWorkOrderToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await WorkOrderTools.ListWorkOrders(bus, "Assigned");
 
-        result.ShouldContain("WO-002");
-        result.ShouldNotContain("WO-001");
+        result.Select(w => w.Number).ShouldContain("WO-002");
+        result.Select(w => w.Number).ShouldNotContain("WO-001");
     }
 
     [Test]
@@ -166,8 +167,8 @@ public class McpWorkOrderToolTests
             creatorUsername: "tlovejoy",
             assigneeUsername: "not-a-person");
 
-        unknownCreator.ShouldBe("[]");
-        unknownAssignee.ShouldBe("[]");
+        unknownCreator.ShouldBeEmpty();
+        unknownAssignee.ShouldBeEmpty();
         await using var verificationContext = TestHost.GetRequiredService<DbContext>();
         (await verificationContext.Set<Employee>().CountAsync()).ShouldBe(employeeCount);
     }
@@ -207,22 +208,20 @@ public class McpWorkOrderToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await WorkOrderTools.GetWorkOrder(bus, "WO-100");
 
-        using var document = JsonDocument.Parse(result);
-        var detail = document.RootElement;
-        detail.GetProperty("Number").GetString().ShouldBe("WO-100");
-        detail.GetProperty("Title").GetString().ShouldBe("Test order");
-        detail.GetProperty("Description").GetString().ShouldBe("A description");
-        detail.GetProperty("Instructions").GetString().ShouldBe("preschool quiet");
-        detail.GetProperty("RoomNumber").GetString().ShouldBe("101");
-        detail.GetProperty("DueDate").GetString().ShouldBe("2026-09-12");
-        detail.GetProperty("Status").GetString().ShouldBe("Draft");
-        detail.GetProperty("Creator").GetString().ShouldBe("John Doe");
-        detail.GetProperty("CreatorUsername").GetString().ShouldBe("user1");
-        detail.GetProperty("Assignee").ValueKind.ShouldBe(JsonValueKind.Null);
-        detail.GetProperty("AssigneeUsername").ValueKind.ShouldBe(JsonValueKind.Null);
-        detail.GetProperty("CreatedDate").GetDateTime().ShouldBe(createdDate);
-        detail.GetProperty("AssignedDate").ValueKind.ShouldBe(JsonValueKind.Null);
-        detail.GetProperty("CompletedDate").ValueKind.ShouldBe(JsonValueKind.Null);
+        result.Number.ShouldBe("WO-100");
+        result.Title.ShouldBe("Test order");
+        result.Description.ShouldBe("A description");
+        result.Instructions.ShouldBe("preschool quiet");
+        result.RoomNumber.ShouldBe("101");
+        result.DueDate.ShouldBe("2026-09-12");
+        result.Status.ShouldBe("Draft");
+        result.Creator.ShouldBe("John Doe");
+        result.CreatorUsername.ShouldBe("user1");
+        result.Assignee.ShouldBeNull();
+        result.AssigneeUsername.ShouldBeNull();
+        result.CreatedDate.ShouldBe(createdDate);
+        result.AssignedDate.ShouldBeNull();
+        result.CompletedDate.ShouldBeNull();
     }
 
     [Test]
@@ -245,21 +244,18 @@ public class McpWorkOrderToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await WorkOrderTools.GetWorkOrder(bus, "WO-101");
 
-        using var document = JsonDocument.Parse(result);
-        var instructions = document.RootElement.GetProperty("Instructions");
-        instructions.ValueKind.ShouldBe(JsonValueKind.String);
-        instructions.GetString().ShouldBe(string.Empty);
-        result.ShouldContain("\"Instructions\": \"\"");
-        result.ShouldNotContain("\"Instructions\": \"null\"");
+        result.Instructions.ShouldBe(string.Empty);
     }
 
     [Test]
     public async Task ShouldReturnNotFoundForMissingWorkOrder()
     {
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.GetWorkOrder(bus, "NONEXISTENT");
 
-        result.ShouldBe("No work order found with number 'NONEXISTENT'.");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.GetWorkOrder(bus, "NONEXISTENT"));
+
+        exception.Message.ShouldBe("No work order found with number 'NONEXISTENT'.");
     }
 
     [Test]
@@ -282,9 +278,9 @@ public class McpWorkOrderToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await WorkOrderTools.ListWorkOrders(bus);
 
-        using var document = JsonDocument.Parse(result);
-        var summary = document.RootElement.EnumerateArray().Single();
-        summary.TryGetProperty("Instructions", out _).ShouldBeFalse();
+        // The typed summary contract must not expose the Instructions field at all.
+        typeof(WorkOrderSummaryDto).GetProperty("Instructions").ShouldBeNull();
+        result.Single().Title.ShouldBe("Summary shape");
     }
 
     [Test]
@@ -311,9 +307,9 @@ public class McpWorkOrderToolTests
         var numberGenerator = new WorkOrderNumberGenerator();
         var result = await WorkOrderTools.CreateWorkOrder(bus, numberGenerator, "New Work Order", "Fix the broken window", "creator1");
 
-        result.ShouldContain("New Work Order");
-        result.ShouldContain("Fix the broken window");
-        result.ShouldContain("Draft");
+        result.Title.ShouldBe("New Work Order");
+        result.Description.ShouldBe("Fix the broken window");
+        result.Status.ShouldBe("Draft");
     }
 
     [Test]
@@ -321,9 +317,11 @@ public class McpWorkOrderToolTests
     {
         var bus = TestHost.GetRequiredService<IBus>();
         var numberGenerator = new WorkOrderNumberGenerator();
-        var result = await WorkOrderTools.CreateWorkOrder(bus, numberGenerator, "Title", "Description", "nonexistent_user");
 
-        result.ShouldContain("not found");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.CreateWorkOrder(bus, numberGenerator, "Title", "Description", "nonexistent_user"));
+
+        exception.Message.ShouldContain("not found");
     }
 
     [Test]
@@ -338,10 +336,12 @@ public class McpWorkOrderToolTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-300", "FakeCommand", "user1");
 
-        result.ShouldContain("Unknown command");
-        result.ShouldContain("Available commands");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-300", "FakeCommand", "user1"));
+
+        exception.Message.ShouldContain("Unknown command");
+        exception.Message.ShouldContain("Available commands");
     }
 
     [Test]
@@ -363,7 +363,7 @@ public class McpWorkOrderToolTests
         var wo = context2.Set<WorkOrder>().Single(w => w.Number == "WO-002");
 
         wo.Status.ShouldBe(WorkOrderStatus.Cancelled);
-        result.ShouldContain("Cancelled");
+        result.Status.ShouldBe("Cancelled");
     }
 
     [Test]
@@ -393,7 +393,7 @@ public class McpWorkOrderToolTests
         var wo = context2.Set<WorkOrder>().Single(w => w.Number == "WO-778");
 
         wo.Status.ShouldBe(WorkOrderStatus.Assigned);
-        result.ShouldContain("Assigned");
+        result.Status.ShouldBe("Assigned");
     }
 
     [Test]
@@ -415,9 +415,11 @@ public class McpWorkOrderToolTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-400", "DraftToAssignedCommand", "creator1");
 
-        result.ShouldContain("requires an assigneeUsername");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-400", "DraftToAssignedCommand", "creator1"));
+
+        exception.Message.ShouldContain("requires an assigneeUsername");
     }
 
     [Test]
@@ -448,7 +450,7 @@ public class McpWorkOrderToolTests
         var wo = await context2.Set<WorkOrder>().SingleAsync(w => w.Number == "WO-779");
 
         wo.Status.ShouldBe(WorkOrderStatus.Assigned);
-        result.ShouldContain("Assigned");
+        result.Status.ShouldBe("Assigned");
     }
 
     [Test]
@@ -480,7 +482,7 @@ public class McpWorkOrderToolTests
             "creator1",
             "worker1");
 
-        assignResult.ShouldContain("Assigned");
+        assignResult.Status.ShouldBe("Assigned");
 
         var beginResult = await WorkOrderTools.ExecuteWorkOrderCommand(
             bus,
@@ -488,7 +490,7 @@ public class McpWorkOrderToolTests
             "AssignedToInProgressCommand",
             "worker1");
 
-        beginResult.ShouldContain("In Progress");
+        beginResult.Status.ShouldBe("In Progress");
 
         await using var context2 = TestHost.GetRequiredService<DbContext>();
         var wo = await context2.Set<WorkOrder>().SingleAsync(w => w.Number == "WO-402");
@@ -501,9 +503,11 @@ public class McpWorkOrderToolTests
     public async Task ShouldReturnNotFoundWhenExecutingWorkOrderCommandForMissingWorkOrder()
     {
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.ExecuteWorkOrderCommand(bus, "MISSING-WO", "AssignedToCancelledCommand", "user1");
 
-        result.ShouldContain("No work order found");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.ExecuteWorkOrderCommand(bus, "MISSING-WO", "AssignedToCancelledCommand", "user1"));
+
+        exception.Message.ShouldContain("No work order found");
     }
 
     [Test]
@@ -518,9 +522,11 @@ public class McpWorkOrderToolTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-501", "AssignedToCancelledCommand", "ghost");
 
-        result.ShouldContain("Employee with username 'ghost' not found");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-501", "AssignedToCancelledCommand", "ghost"));
+
+        exception.Message.ShouldContain("Employee with username 'ghost' not found");
     }
 
     [Test]
@@ -542,14 +548,15 @@ public class McpWorkOrderToolTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.ExecuteWorkOrderCommand(
+
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.ExecuteWorkOrderCommand(
             bus,
             "WO-503",
             "DraftToAssignedCommand",
             "creator1",
-            "missing-assignee");
+            "missing-assignee"));
 
-        result.ShouldContain("Assignee with username 'missing-assignee' not found");
+        exception.Message.ShouldContain("Assignee with username 'missing-assignee' not found");
     }
 
     [Test]
@@ -564,10 +571,12 @@ public class McpWorkOrderToolTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-504", "AssignedToCancelledCommand", "user1");
 
-        result.ShouldContain("cannot be executed");
-        result.ShouldContain("Draft");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.ExecuteWorkOrderCommand(bus, "WO-504", "AssignedToCancelledCommand", "user1"));
+
+        exception.Message.ShouldContain("cannot be executed");
+        exception.Message.ShouldContain("Draft");
     }
 
     [Test]
@@ -598,7 +607,7 @@ public class McpWorkOrderToolTests
             "InProgressToCompleteCommand",
             "worker1");
 
-        result.ShouldContain("Complete");
+        result.Status.ShouldBe("Complete");
 
         await using var context2 = TestHost.GetRequiredService<DbContext>();
         var wo = await context2.Set<WorkOrder>().SingleAsync(w => w.Number == "WO-505");
@@ -645,13 +654,8 @@ public class McpWorkOrderToolTests
             Status = status
         };
 
-    private static string[] ExtractNumbers(string json)
-    {
-        using var document = JsonDocument.Parse(json);
-        return document.RootElement.EnumerateArray()
-            .Select(item => item.GetProperty("Number").GetString()!)
-            .ToArray();
-    }
+    private static string[] ExtractNumbers(IReadOnlyList<WorkOrderSummaryDto> workOrders) =>
+        workOrders.Select(w => w.Number!).ToArray();
 
     private static string?[] ParameterNames(string methodName)
     {

@@ -7,7 +7,6 @@ using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
-using System.Text.Json;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess.Handlers;
 
@@ -165,12 +164,10 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
         byNumber.AssignedDate.ShouldNotBeNull();
         byNumber.Assignee!.UserName.ShouldBe("gwillie");
 
-        var getJson = await WorkOrderTools.GetWorkOrder(bus, "SVASG1");
-        using var doc = JsonDocument.Parse(getJson);
-        var detail = doc.RootElement;
-        detail.GetProperty("Status").GetString().ShouldBe("Assigned");
-        detail.GetProperty("AssignedDate").ValueKind.ShouldNotBe(JsonValueKind.Null);
-        detail.GetProperty("AssigneeUsername").GetString().ShouldBe("gwillie");
+        var detail = await WorkOrderTools.GetWorkOrder(bus, "SVASG1");
+        detail.Status.ShouldBe("Assigned");
+        detail.AssignedDate.ShouldNotBeNull();
+        detail.AssigneeUsername.ShouldBe("gwillie");
     }
 
     [Test]

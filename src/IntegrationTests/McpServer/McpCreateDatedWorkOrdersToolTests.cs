@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer;
@@ -40,9 +41,9 @@ public class McpCreateDatedWorkOrdersToolTests
             "Weekly Saturday mow",
             saturdayCount: 10);
 
-        result.ShouldContain("Created 10 work orders");
-        result.ShouldContain("2026-08-29");
-        result.ShouldContain("2026-10-31");
+        result.CreatedCount.ShouldBe(10);
+        result.WorkOrders[0].DueDate.ShouldBe("2026-08-29");
+        result.WorkOrders[^1].DueDate.ShouldBe("2026-10-31");
 
         await using var context = TestHost.GetRequiredService<DbContext>();
         (await context.Set<WorkOrder>().CountAsync()).ShouldBe(10);
@@ -63,9 +64,9 @@ public class McpCreateDatedWorkOrdersToolTests
             "desc",
             dueDates: "2026-09-05,2026-09-12");
 
-        result.ShouldContain("Created 2 work orders");
-        result.ShouldContain("2026-09-05");
-        result.ShouldContain("2026-09-12");
+        result.CreatedCount.ShouldBe(2);
+        result.WorkOrders[0].DueDate.ShouldBe("2026-09-05");
+        result.WorkOrders[1].DueDate.ShouldBe("2026-09-12");
     }
 
     [Test]
@@ -77,16 +78,17 @@ public class McpCreateDatedWorkOrdersToolTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.CreateDatedWorkOrders(
+
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.CreateDatedWorkOrders(
             bus,
             TimeProvider.System,
             "tlovejoy",
             "missing",
             "Mow",
             "desc",
-            saturdayCount: 3);
+            saturdayCount: 3));
 
-        result.ShouldContain("not found");
+        exception.Message.ShouldContain("not found");
         await using var db = TestHost.GetRequiredService<DbContext>();
         (await db.Set<WorkOrder>().CountAsync()).ShouldBe(0);
     }

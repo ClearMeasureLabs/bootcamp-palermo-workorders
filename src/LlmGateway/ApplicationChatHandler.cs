@@ -15,7 +15,14 @@ public class ApplicationChatHandler(ChatClientFactory factory, IToolProvider too
     public async Task<ApplicationChatResult> Handle(ApplicationChatQuery request, CancellationToken cancellationToken)
     {
         var tools = await toolProvider.GetToolsAsync();
-        var chatOptions = new ChatOptions { Tools = tools };
+
+        // LLM3: static system prompts travel via ChatOptions.Instructions instead of
+        // inline system messages; only the logged-in-user context stays in the message list.
+        var chatOptions = new ChatOptions
+        {
+            Tools = tools,
+            Instructions = ApplicationChatPrompts.BuildInstructions()
+        };
         var chatMessages = BuildChatMessages(request);
 
         IChatClient client = await factory.GetChatClient();
@@ -60,29 +67,15 @@ public class ApplicationChatHandler(ChatClientFactory factory, IToolProvider too
     }
 
     /// <summary>
-    /// Builds the system, history, and user messages for an application chat turn.
+    /// Builds the logged-in-user context, history, and user messages for an application
+    /// chat turn. The static system prompts live in <see cref="ApplicationChatPrompts"/>
+    /// and are passed via <see cref="ChatOptions.Instructions"/>.
     /// </summary>
     internal static List<ChatMessage> BuildChatMessages(ApplicationChatQuery request)
     {
         var chatMessages = new List<ChatMessage>
         {
-            new(ChatRole.System, "You are a helpful AI assistant for a work order management application. " +
-                                 "You can help with general questions, look up work orders, find employees, " +
-                                 "and assist with any tasks related to managing work orders."),
-            new(ChatRole.System,
-                "When asked to schedule multiple dated work orders (for example next N Saturdays), " +
-                "you MUST call create-dated-work-orders ONCE before replying. " +
-                "Pass creatorUsername set to the logged-in user, the assignee username, title, description, and saturdayCount. " +
-                "Do not call create-work-order repeatedly. Do not only acknowledge the request. " +
-                "If the assignee cannot be found, create nothing. " +
-                "Your final reply MUST list every created work order number and due date using yyyy-MM-dd " +
-                "(copy every line from the tool result). " +
-                "Asking twice creates another full set; do not deduplicate."),
-            new(ChatRole.System,
-                "Be brief for ordinary questions (about 3 sentences). " +
-                "When listing tool results (especially dated work orders), include EVERY item with yyyy-MM-dd dates — " +
-                "listing overrides the brief-answer limit."),
-            new(ChatRole.System, $"Currently logged in user is {request.CurrentUsername}"),
+            new(ChatRole.System, ApplicationChatPrompts.LoggedInUserPrompt(request.CurrentUsername)),
         };
 
         foreach (var history in request.ChatHistory)

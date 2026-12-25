@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer;
@@ -30,10 +31,10 @@ public class McpEmployeeToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await EmployeeTools.ListEmployees(bus);
 
-        result.ShouldContain("jdoe");
-        result.ShouldContain("jsmith");
-        result.ShouldContain("John");
-        result.ShouldContain("Jane");
+        result.Select(e => e.UserName).ShouldContain("jdoe");
+        result.Select(e => e.UserName).ShouldContain("jsmith");
+        result.Select(e => e.FirstName).ShouldContain("John");
+        result.Select(e => e.FirstName).ShouldContain("Jane");
     }
 
     [Test]
@@ -42,7 +43,7 @@ public class McpEmployeeToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await EmployeeTools.ListEmployees(bus);
 
-        result.ShouldContain("[]");
+        result.ShouldBeEmpty();
     }
 
     [Test]
@@ -57,10 +58,10 @@ public class McpEmployeeToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await EmployeeTools.GetEmployee(bus, "jdoe");
 
-        result.ShouldContain("jdoe");
-        result.ShouldContain("John");
-        result.ShouldContain("Doe");
-        result.ShouldContain("john@test.com");
+        result.UserName.ShouldBe("jdoe");
+        result.FirstName.ShouldBe("John");
+        result.LastName.ShouldBe("Doe");
+        result.EmailAddress.ShouldBe("john@test.com");
     }
 
     [Test]
@@ -75,15 +76,17 @@ public class McpEmployeeToolTests
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await EmployeeTools.GetEmployee(bus, "mjdoe");
 
-        result.ShouldContain("\"MiddleName\": \"Jane\"");
+        result.MiddleName.ShouldBe("Jane");
     }
 
     [Test]
     public async Task ShouldReturnNotFoundForMissingEmployee()
     {
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await EmployeeTools.GetEmployee(bus, "nonexistent");
 
-        result.ShouldContain("No employee found");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => EmployeeTools.GetEmployee(bus, "nonexistent"));
+
+        exception.Message.ShouldContain("No employee found");
     }
 }

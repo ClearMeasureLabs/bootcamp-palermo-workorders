@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Lamar.Microsoft.DependencyInjection;
 using ChurchBulletin.ServiceDefaults;
+using ModelContextProtocol.AspNetCore;
 
 namespace ClearMeasure.Bootcamp.McpServer;
 
@@ -49,7 +50,12 @@ public static class McpServerApplication
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.AddSerilogJsonConsole();
+        // MCP4: give the standalone host the shared service defaults (OpenTelemetry
+        // including the ModelContextProtocol ActivitySource, health checks, service
+        // discovery, and resilient HTTP clients). AddServiceDefaults also wires the
+        // Serilog JSON console sink, so the explicit AddSerilogJsonConsole call is not
+        // repeated here.
+        builder.AddServiceDefaults();
 
         builder.Host.UseLamar(registry => { registry.IncludeRegistry<McpServiceRegistry>(); });
 
@@ -83,7 +89,8 @@ public static class McpServerApplication
     {
         if (useHttp)
         {
-            mcpBuilder.WithHttpTransport();
+            // MCP2: pin the session mode explicitly instead of relying on the SDK default.
+            mcpBuilder.WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless);
         }
         else
         {

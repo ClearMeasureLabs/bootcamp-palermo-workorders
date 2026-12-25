@@ -71,8 +71,16 @@ public class McpTestHelper(ChatClientFactory factory) : IAsyncDisposable
 
     public static string ExtractJsonValue(string json, string propertyName)
     {
-        var searchPattern = $"\"{propertyName}\": \"";
+        // Typed MCP tool results are serialized compactly (no whitespace after the
+        // colon); older hand-serialized results were indented. Tolerate both.
+        var searchPattern = $"\"{propertyName}\":\"";
         var startIndex = json.IndexOf(searchPattern, StringComparison.Ordinal);
+        if (startIndex < 0)
+        {
+            searchPattern = $"\"{propertyName}\": \"";
+            startIndex = json.IndexOf(searchPattern, StringComparison.Ordinal);
+        }
+
         if (startIndex < 0) return string.Empty;
 
         startIndex += searchPattern.Length;

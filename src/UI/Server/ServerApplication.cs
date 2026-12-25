@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using ChurchBulletin.ServiceDefaults;
+using ModelContextProtocol.AspNetCore;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -125,7 +126,7 @@ public static class ServerApplication
             {
                 options.ServerInfo = new() { Name = "ChurchBulletin", Version = McpServerApplication.ResolveServerVersion() };
             })
-            .WithHttpTransport()
+            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
             .WithTools<WorkOrderTools>()
             .WithTools<EmployeeTools>()
             .WithResources<ReferenceResources>();
