@@ -8,15 +8,17 @@ using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
+using ClearMeasure.Bootcamp.UI.Api.MinimalApi;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
-using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using ChurchBulletin.ServiceDefaults;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.AspNetCore;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
@@ -90,12 +92,24 @@ public static class ServerApplication
         builder.Services.AddSingleton<IdempotencyProbeState>();
         builder.Services.AddApiRateLimiting(builder.Configuration);
         builder.Services.AddApiRequestTimeouts(builder.Configuration);
-        builder.Services.Configure<ApiKeyAuthenticationOptions>(
-            builder.Configuration.GetSection(ApiKeyAuthenticationOptions.SectionName));
+        builder.Services.AddAuthentication()
+            .AddScheme<ApiKeyAuthenticationHandlerOptions, ApiKeyAuthenticationHandler>(
+                ApiKeyAuthenticationHandler.SchemeName,
+                options =>
+                {
+                    builder.Configuration
+                        .GetSection(ApiKeyAuthenticationHandlerOptions.SectionName)
+                        .Bind(options);
+                    options.ValidationKey = options.ValidationKey?.Trim() ?? string.Empty;
+                });
+        builder.Services.AddAuthorization(options =>
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .AddAuthenticationSchemes(ApiKeyAuthenticationHandler.SchemeName)
+                .AddRequirements(ApiKeyFallbackAuthorizationRequirement.Instance)
+                .Build());
+        builder.Services.AddSingleton<IAuthorizationHandler, ApiKeyFallbackAuthorizationHandler>();
         builder.Services.Configure<DiagnosticsFeatureFlagsOptions>(
             builder.Configuration.GetSection(DiagnosticsFeatureFlagsOptions.SectionName));
-        builder.Services.PostConfigure<ApiKeyAuthenticationOptions>(o =>
-            o.ValidationKey = string.IsNullOrWhiteSpace(o.ValidationKey) ? null : o.ValidationKey.Trim());
         builder.Services.AddRequestDecompression();
         builder.Services.Configure<RequestBodyBufferingOptions>(
             builder.Configuration.GetSection(RequestBodyBufferingOptions.SectionName));
@@ -196,7 +210,8 @@ public static class ServerApplication
         app.UseWhen(
             context => ApiRateLimitingExtensions.ShouldApplyToPath(context.Request.Path),
             branch => branch.UseRequestTimeouts());
-        app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.UseMachineClientStatusCodeProblemDetails();
 
         if (app.Services.IsServerCorsActive())
@@ -210,9 +225,10 @@ public static class ServerApplication
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();
-        app.UseMiddleware<RateLimitingMiddleware>();
+        app.UseRateLimiter();
         app.UseOutputCache();
         app.MapRazorPages();
+        MapTrivialApiEndpoints(app);
         MapApiControllers(app);
         MapIdempotencyProbes(app);
         app.MapGrpcService<WorkOrdersGrpcService>();
@@ -289,6 +305,11 @@ public static class ServerApplication
         var apiControllers = app.MapControllers();
         ApiControllerMapping.ApplyRequestTimeout(app, apiControllers);
         ApiControllerMapping.ApplyCorsWhenActive(app, apiControllers);
+    }
+
+    private static void MapTrivialApiEndpoints(WebApplication app)
+    {
+        app.MapTrivialEndpoints();
     }
 
     private static void MapIdempotencyProbes(WebApplication app)
