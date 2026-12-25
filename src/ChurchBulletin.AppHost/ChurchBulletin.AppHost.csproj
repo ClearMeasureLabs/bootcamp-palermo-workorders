@@ -11,6 +11,9 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <!-- Pin YamlDotNet above the vulnerable transitive 18.1.0 (GHSA-r5w3-c3gf-w53h, fixed in 18.1.2)
+         pulled by Aspire.Hosting.*; explicit reference wins over transitive resolution. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup>
