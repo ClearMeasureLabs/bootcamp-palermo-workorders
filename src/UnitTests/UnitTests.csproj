@@ -28,7 +28,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AngleSharp" Version="1.7.2" />
+		<PackageReference Include="AngleSharp" Version="1.10.5" />
 		<PackageReference Include="AutoBogus.Conventions" Version="2.13.1" />
 		<PackageReference Include="coverlet.msbuild" Version="10.1.0">
 			<PrivateAssets>all</PrivateAssets>
