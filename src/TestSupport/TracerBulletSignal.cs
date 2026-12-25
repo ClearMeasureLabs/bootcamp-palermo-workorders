@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 /// <summary>
 /// Thread-safe signaling mechanism for the NServiceBus tracer bullet test.
@@ -30,7 +30,7 @@ public static class TracerBulletSignal
     }
 
     /// <summary>
-    /// Called by <see cref="Handlers.TracerBulletReplyHandler"/> when a reply arrives.
+    /// Called by <see cref="TracerBulletReplyHandler"/> when a reply arrives.
     /// Completes the <see cref="TaskCompletionSource{TResult}"/> so the waiting test unblocks.
     /// </summary>
     public static void Complete(Guid correlationId)

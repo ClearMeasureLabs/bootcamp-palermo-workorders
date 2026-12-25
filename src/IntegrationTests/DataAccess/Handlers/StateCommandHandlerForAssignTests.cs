@@ -1,7 +1,6 @@
 ﻿using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -27,7 +26,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
             await context.SaveChangesAsync();
         }
 
-        var command = RemotableRequestTests.SimulateRemoteObject(new DraftToAssignedCommand(o, currentUser));
+        var command = RemotableRequestSimulator.SimulateRemoteObject(new DraftToAssignedCommand(o, currentUser));
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
 
@@ -60,7 +59,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
         }
 
         var command = new DraftToAssignedCommand(o, currentUser);
-        var remotedCommand = RemotableRequestTests.SimulateRemoteObject(command);
+        var remotedCommand = RemotableRequestSimulator.SimulateRemoteObject(command);
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
         var result = await handler.Handle(remotedCommand);
@@ -88,7 +87,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
             await context.SaveChangesAsync();
         }
 
-        var remotedOrder = RemotableRequestTests.SimulateRemoteObject(o);
+        var remotedOrder = RemotableRequestSimulator.SimulateRemoteObject(o);
         var command = new DraftToAssignedCommand(remotedOrder, currentUser);
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();

@@ -1,7 +1,6 @@
 ﻿using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -31,7 +30,7 @@ public class StateCommandHandlerForCompleteTests : IntegratedTestBase
         o.Description = "new desc";
         o.RoomNumber = "new room";
         var command = new InProgressToCompleteCommand(o, currentUser);
-        var remotedCommand = RemotableRequestTests.SimulateRemoteObject(command);
+        var remotedCommand = RemotableRequestSimulator.SimulateRemoteObject(command);
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
         var result = await handler.Handle(remotedCommand);

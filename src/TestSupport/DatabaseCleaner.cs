@@ -2,7 +2,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.DemoData;
 using Microsoft.EntityFrameworkCore;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 /// <summary>
 /// Static helper for cleaning database state in integration tests.
@@ -44,6 +44,6 @@ public static class DemoDataLoader
     /// </summary>
     public static void Load(DbContext context)
     {
-        DemoEmployeeSeeder.Seed(context);
+        DemoDataSeeder.Seed(context);
     }
 }

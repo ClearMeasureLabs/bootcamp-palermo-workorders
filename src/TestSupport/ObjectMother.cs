@@ -5,7 +5,7 @@ using AutoBogus.Conventions;
 using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
 
-namespace ClearMeasure.Bootcamp.UnitTests;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 public static class ObjectMother
 {

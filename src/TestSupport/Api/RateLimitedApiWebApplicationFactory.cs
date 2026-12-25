@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ClearMeasure.Bootcamp.UnitTests.Api;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 /// <summary>
 /// Hosts UI.Server with a very low API rate limit for exercising 429 responses.

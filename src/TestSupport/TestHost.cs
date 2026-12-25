@@ -3,11 +3,9 @@ using ClearMeasure.Bootcamp.Core.Model.Messages;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.DataAccess.Messaging;
-using ClearMeasure.Bootcamp.IntegrationTests.Handlers;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UI.Server;
-using ClearMeasure.Bootcamp.UnitTests;
 using Lamar.Microsoft.DependencyInjection;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +14,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NServiceBus.Features;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 public static class TestHost
 {

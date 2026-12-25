@@ -65,6 +65,7 @@
 		<ProjectReference Include="..\UI.Shared\UI.Shared.csproj" />
 		<ProjectReference Include="..\McpServer\McpServer.csproj" />
 		<ProjectReference Include="..\Worker\Worker.csproj" />
+		<ProjectReference Include="..\TestSupport\TestSupport.csproj" />
 	</ItemGroup>
 
 	<!-- Coverlet/Cecil cannot instrument Core.dll unless HealthChecks.Abstractions (and siblings) sit beside it. -->

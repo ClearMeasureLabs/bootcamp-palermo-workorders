@@ -16,15 +16,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<None Remove="appsettings.test.json" />
 		<None Remove="coverage.cobertura.xml" />
 		<None Remove="coverage.json" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Content Include="appsettings.test.json">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </Content>
 	  <None Include="BuildGates\Fixtures\*.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
@@ -59,7 +55,8 @@
 	<ItemGroup>
 		<ProjectReference Include="..\McpServer\McpServer.csproj" />
 		<ProjectReference Include="..\UI\Server\UI.Server.csproj" />
-		<ProjectReference Include="..\UnitTests\UnitTests.csproj" />
+		<ProjectReference Include="..\Worker\Worker.csproj" />
+		<ProjectReference Include="..\TestSupport\TestSupport.csproj" />
 	</ItemGroup>
 
   <ItemGroup>

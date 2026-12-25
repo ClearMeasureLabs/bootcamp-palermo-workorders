@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using ClearMeasure.Bootcamp.UnitTests.UI.Server;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.Api;

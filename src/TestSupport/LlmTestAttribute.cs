@@ -2,7 +2,7 @@ using NUnit.Framework.Interfaces;
 using NUnit.Framework.Internal;
 using NUnit.Framework.Internal.Commands;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests.TestSupport;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 /// <summary>
 /// Marks a test that depends on a live LLM. The test body is attempted up to <see cref="TryCount"/> times.

@@ -1,7 +1,7 @@
 using ClearMeasure.Bootcamp.Core;
 using Microsoft.Extensions.Configuration;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 public class TestDatabaseConfiguration : IDatabaseConfiguration
 {

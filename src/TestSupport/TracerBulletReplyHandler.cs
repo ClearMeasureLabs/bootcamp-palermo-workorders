@@ -1,6 +1,6 @@
 using ClearMeasure.Bootcamp.Core.Model.Messages;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests.Handlers;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 /// <summary>
 /// Handles <see cref="TracerBulletReplyMessage"/> replies arriving from the Worker endpoint.

@@ -4,7 +4,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 
-namespace ClearMeasure.Bootcamp.UnitTests;
+namespace ClearMeasure.Bootcamp.TestSupport;
 
 internal class BogusOverrides : AutoGeneratorOverride
 {

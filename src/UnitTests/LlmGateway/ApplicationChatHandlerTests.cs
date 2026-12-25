@@ -1,6 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.LlmGateway;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
@@ -127,7 +126,7 @@ public class ApplicationChatHandlerTests
     public void ApplicationChatResult_ShouldRoundTripThroughWebServiceMessage()
     {
         var dto = new ApplicationChatResult("WO-1 due 2026-08-29\nWO-2 due 2026-09-05");
-        var rehydrated = RemotableRequestTests.SimulateRemoteObject(dto);
+        var rehydrated = RemotableRequestSimulator.SimulateRemoteObject(dto);
         rehydrated.Text.ShouldBe(dto.Text);
     }
 
