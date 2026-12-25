@@ -30,7 +30,7 @@ public class CanConnectToLlmServerHealthCheck(
 
     private HealthCheckResult LogUnavailable(ChatClientAvailabilityResult availability)
     {
-        logger.LogDebug(availability.Message);
+        logger.LogDebug("Chat client unavailable: {Message}", availability.Message);
         return LlmHealthEvaluator.FromAvailability(availability);
     }
 

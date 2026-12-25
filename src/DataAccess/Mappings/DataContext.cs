@@ -11,7 +11,7 @@ public class DataContext : DbContext
     public DataContext(IDatabaseConfiguration config, ILogger<DataContext>? logger = null)
     {
         _config = config;
-        logger?.LogDebug(ToString());
+        logger?.LogDebug("DataContext instance created: {Instance}", ToString());
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -41,6 +41,6 @@ public class DataContext : DbContext
 
     public sealed override string ToString()
     {
-        return base.ToString() + "-" + GetHashCode();
+        return $"{base.ToString()}-{GetHashCode()}";
     }
 }
