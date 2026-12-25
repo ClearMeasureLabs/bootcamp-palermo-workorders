@@ -24,13 +24,13 @@ public class UIClientServiceRegistry : ServiceRegistry
 
         this.AddScoped<IUiBus>(_ => new MvcBus(NullLogger<MvcBus>.Instance));
         this.AddScoped<IUserSession, UserSession>();
-        this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<RemotableBus>());
+        
+        // Register MediatR handlers from UI.Client assembly (includes RemotableBus, health checks, and registry)
+        this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UIClientServiceRegistry>());
+        
         this.AddTransient<IPublisherGateway>(sp =>
             new PublisherGateway(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<IConfiguration>()));
         this.AddTransient<IBus, RemotableBus>();
-
-        this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UIClientServiceRegistry>());
-        this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CanConnectToLlmServerHealthCheck>());
         
         
         this.AddSingleton<ChatClientFactory>();

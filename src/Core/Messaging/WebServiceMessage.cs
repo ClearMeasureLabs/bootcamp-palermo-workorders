@@ -36,8 +36,34 @@ public class WebServiceMessage
 
     public object GetBodyObject()
     {
-        var type = Type.GetType(TypeName, true)!;
+        var type = ResolveType();
         var value = Body;
         return JsonSerializer.Deserialize(value, type, _jsonSerializerOptions)!;
+    }
+
+    /// <summary>
+    /// Resolves <see cref="TypeName"/> against the <see cref="RemotableTypeAllowlist"/>.
+    /// Rejects unknown types with a <see cref="InvalidOperationException"/> so callers
+    /// (SingleApiController, validation middleware) can map it to 400 Bad Request.
+    /// </summary>
+    internal Type ResolveType()
+    {
+        if (string.IsNullOrWhiteSpace(TypeName))
+        {
+            throw new InvalidOperationException(
+                "WebServiceMessage.TypeName is required to resolve the deserialization target type.");
+        }
+
+        if (!RemotableTypeAllowlist.IsAllowed(TypeName))
+        {
+            throw new InvalidOperationException(
+                $"Message type '{TypeName}' is not on the remotable type allowlist.");
+        }
+
+        var type = Type.GetType(TypeName, throwOnError: true)
+            ?? throw new InvalidOperationException(
+                $"Allowlisted type '{TypeName}' could not be resolved.");
+
+        return type;
     }
 }

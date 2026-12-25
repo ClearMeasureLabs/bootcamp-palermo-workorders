@@ -10,16 +10,16 @@ public class WorkOrderChatHandlerTests : LlmTestBase
 {
     [Test]
     [LlmTest]
-    public async Task Handle_WithValidWorkOrder_ReturnsChatResponse()
+    public async Task Handle_WithValidWorkOrder_ReturnsChatResult()
     {
         var workOrder = Faker<WorkOrder>();
         var handler = TestHost.GetRequiredService<WorkOrderChatHandler>();
-        var query = new WorkOrderChatQuery("What is the number of this work order??", workOrder);
+        var query = new WorkOrderChatQuery("What is the number of this work order??", workOrder.Number!);
 
-        ChatResponse response;
+        Core.Queries.WorkOrderChatResult result;
         try
         {
-            response = await handler.Handle(query, CancellationToken.None);
+            result = await handler.Handle(query, CancellationToken.None);
         }
         catch (Exception ex)
         {
@@ -27,15 +27,14 @@ public class WorkOrderChatHandlerTests : LlmTestBase
             return;
         }
 
-        var responseText = response.Messages.LastOrDefault()?.Text;
-        await TestContext.Out.WriteLineAsync($"LLM response: {responseText}");
+        await TestContext.Out.WriteLineAsync($"LLM response: {result.Text}");
 
-        if (response.Messages.Count == 0 || string.IsNullOrWhiteSpace(responseText))
+        if (string.IsNullOrWhiteSpace(result.Text))
         {
             Assert.Inconclusive("LLM returned empty response");
         }
 
-        if (!responseText.Contains(workOrder.Number!, StringComparison.OrdinalIgnoreCase))
+        if (!result.Text.Contains(workOrder.Number!, StringComparison.OrdinalIgnoreCase))
         {
             Assert.Inconclusive(
                 $"LLM response did not contain work order number '{workOrder.Number}'");
@@ -49,12 +48,12 @@ public class WorkOrderChatHandlerTests : LlmTestBase
         new ZDataLoader().LoadData();
         var workOrder = Faker<WorkOrder>();
         var handler = TestHost.GetRequiredService<WorkOrderChatHandler>();
-        var query = new WorkOrderChatQuery("list all employees", workOrder);
+        var query = new WorkOrderChatQuery("list all employees", workOrder.Number!);
 
-        ChatResponse response;
+        Core.Queries.WorkOrderChatResult result;
         try
         {
-            response = await handler.Handle(query, CancellationToken.None);
+            result = await handler.Handle(query, CancellationToken.None);
         }
         catch (Exception ex)
         {
@@ -62,18 +61,17 @@ public class WorkOrderChatHandlerTests : LlmTestBase
             return;
         }
 
-        var responseText = response.Messages.LastOrDefault()?.Text;
-        await TestContext.Out.WriteLineAsync($"LLM response: {responseText}");
+        await TestContext.Out.WriteLineAsync($"LLM response: {result.Text}");
 
-        if (response.Messages.Count == 0 || string.IsNullOrWhiteSpace(responseText))
+        if (string.IsNullOrWhiteSpace(result.Text))
         {
             Assert.Inconclusive("LLM returned empty response");
         }
 
-        if (!responseText.Contains("Lovejoy", StringComparison.OrdinalIgnoreCase))
+        if (!result.Text.Contains("Lovejoy", StringComparison.OrdinalIgnoreCase))
         {
             Assert.Inconclusive(
-                $"LLM response did not contain 'Lovejoy'. Response: {responseText}");
+                $"LLM response did not contain 'Lovejoy'. Response: {result.Text}");
         }
     }
 }

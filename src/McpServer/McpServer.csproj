@@ -18,7 +18,7 @@
 		<PackageReference Include="ModelContextProtocol" Version="2.5.0" />
 		<PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
 		<PackageReference Include="Lamar.Microsoft.DependencyInjection" Version="15.0.1" />
-		<PackageReference Include="MediatR" Version="12.4.1" />
+		<PackageReference Include="MediatR" Version="13.1.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
 		<!-- Pin SQLitePCLRaw to 3.0.5: resolves NU1903 (GHSA-2m69-gcr7-jv3q, <=2.1.11) and matches EF Core Sqlite 11 requirement. -->

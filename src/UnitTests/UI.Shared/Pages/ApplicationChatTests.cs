@@ -19,7 +19,7 @@ public class ApplicationChatTests
     [Test]
     public async Task ShouldRenderChatShellAndInputElements()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<ApplicationChat>();
 
@@ -33,7 +33,7 @@ public class ApplicationChatTests
     [Test]
     public async Task ShouldRenderUsageHintUnderHeading()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<ApplicationChat>();
 
@@ -44,7 +44,7 @@ public class ApplicationChatTests
     [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnChatHeading()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<ApplicationChat>();
 
@@ -55,7 +55,7 @@ public class ApplicationChatTests
     [Test]
     public async Task ShouldRenderChatHistoryViewportAfterSendingMessage()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<ApplicationChat>();
         await component.Find($"[data-testid='{ApplicationChat.Elements.ChatInput}']").ChangeAsync(new() { Value = "first prompt" });
@@ -72,7 +72,7 @@ public class ApplicationChatTests
     [Test]
     public async Task ShouldKeepPromptInputAvailableAfterManyMessages()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<ApplicationChat>();
 
@@ -95,7 +95,7 @@ public class ApplicationChatTests
     [Test]
     public async Task ShouldSendMessageWhenEnterKeyPressed()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var component = ctx.Render<ApplicationChat>();
 
         var chatInput = component.Find($"[data-testid='{ApplicationChat.Elements.ChatInput}']");
@@ -110,7 +110,7 @@ public class ApplicationChatTests
         });
     }
 
-    private static BunitContext CreateContext()
+    private static async Task<BunitContext> CreateContext()
     {
         var ctx = new BunitContext();
         ctx.JSInterop.SetupVoid("scrollToBottom", _ => true).SetVoidResult();
@@ -118,7 +118,7 @@ public class ApplicationChatTests
         ctx.Services.AddSingleton<IBus>(new ApplicationChatStubBus());
 
         var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        provider.Login("hsimpson").GetAwaiter().GetResult();
+        await provider.Login("hsimpson");
         ctx.Services.AddSingleton(provider);
 
         return ctx;
