@@ -30,7 +30,7 @@ public class EmployeeQueryHandlerTests
         var dataContext = TestHost.GetRequiredService<DataContext>();
         var handler = new EmployeeQueryHandler(dataContext);
         var employee = await handler.Handle(new EmployeeByUserNameQuery("1"));
-        Assert.That(employee.Id, Is.EqualTo(one.Id));
+        employee.Id.ShouldBe(one.Id);
     }
 
     [Test]
@@ -53,11 +53,11 @@ public class EmployeeQueryHandlerTests
         var handler = new EmployeeQueryHandler(dataContext);
         var employees = await handler.Handle(new EmployeeGetAllQuery());
 
-        Assert.That(employees.Length, Is.EqualTo(3));
-        Assert.That(employees[0].UserName, Is.EqualTo("1"));
-        Assert.That(employees[0].FirstName, Is.EqualTo("first1"));
-        Assert.That(employees[0].LastName, Is.EqualTo("last1"));
-        Assert.That(employees[0].EmailAddress, Is.EqualTo("email1"));
+        employees.Length.ShouldBe(3);
+        employees[0].UserName.ShouldBe("1");
+        employees[0].FirstName.ShouldBe("first1");
+        employees[0].LastName.ShouldBe("last1");
+        employees[0].EmailAddress.ShouldBe("email1");
     }
 
     [Test]

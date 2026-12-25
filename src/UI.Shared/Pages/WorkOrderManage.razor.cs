@@ -5,7 +5,6 @@ using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Microsoft.AspNetCore.Components;
-using Palermo.BlazorMvc;
 using Microsoft.JSInterop;
 using System.Globalization;
 using Toolbelt.Blazor.SpeechRecognition;
@@ -361,4 +360,4 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     }
 }
 
-public record WorkOrderChangedEvent(StateCommandResult Result) : IUiBusEvent;
+public record WorkOrderChangedEvent(StateCommandResult Result);

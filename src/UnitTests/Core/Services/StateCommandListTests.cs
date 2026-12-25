@@ -51,7 +51,7 @@ public class StateCommandListTests
 
         var commands = stubFacilitator.GetValidStateCommands(null!, null!);
 
-        Assert.That(commands.Length, Is.EqualTo(2));
+        commands.Length.ShouldBe(2);
     }
 
     [Test]
@@ -77,7 +77,7 @@ public class StateCommandListTests
 
         var commands = stubFacilitator.GetMatchingCommand(workOrder, employee, "Save");
 
-        Assert.That(commands, Is.SameAs(expected));
+        commands.ShouldBeSameAs(expected);
         }
 
     private class StubStateCommandList : StateCommandList

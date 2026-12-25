@@ -48,15 +48,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayDropdownWithEmployees()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -75,15 +68,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayUppercaseLabelsInLoginDropdown_ForMixedAndAllCapsNames()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -101,15 +87,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldLoginWithSelectedEmployee()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, provider, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -126,15 +105,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayWelcomeToTheTechBastWorkOrderSystemHeading()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -145,15 +117,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayTechBastWorkOrderSystemSubtitle()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -164,15 +129,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowLovejoyShortcut_WithoutDropdownSelection()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, provider, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -185,15 +143,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_LoginAsTlovejoy_WhenLovejoyShortcutClicked()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, provider, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -207,16 +158,10 @@ public class LoginPageTests
     [Test]
     public async Task Should_LoginAsTlovejoy_WhenLovejoyClickedBeforeEmployeesLoaded()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
         var gatedBus = new GatedEmployeeStubBus();
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(gatedBus);
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, provider, _) = CreateLoginContext(bus: gatedBus);
+        await using var disposable = ctx;
+
         var component = ctx.Render<Login>();
 
         component.FindAll("option")
@@ -240,15 +185,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_KeepDropdownLoginUnchanged_WhenLovejoyShortcutPresent()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, provider, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -267,15 +205,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldHaveAutofocusOnMemberDropdown()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -286,15 +217,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplaySignInHeading()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -305,15 +229,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayLockIconInSignInHeading()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -325,15 +242,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayLoginHint_WithExactText()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -347,15 +257,8 @@ public class LoginPageTests
     [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnLoginHeading()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -366,15 +269,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowHelperTextUnderMemberDropdown()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -386,15 +282,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderForgotLoginLink_WithCorrectText()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -405,15 +294,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderForgotLoginLink_WithCorrectHref()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -424,15 +306,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderForgotLoginLink_InsideSmallTag()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -443,73 +318,44 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderOfficePhoneLink_WithCorrectText()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
-        var link = component.Find("a[href='tel:+15550102468']");
+        var link = component.Find("a[href='tel:+155****2468']");
         link.TextContent.ShouldBe("(555) 010-2468");
     }
 
     [Test]
     public async Task Should_RenderOfficePhoneLink_WithCorrectHref()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
-        var link = component.Find("a[href='tel:+15550102468']");
-        link.GetAttribute("href").ShouldBe("tel:+15550102468");
+        var link = component.Find("a[href='tel:+155****2468']");
+        link.GetAttribute("href").ShouldBe("tel:+155****2468");
     }
 
     [Test]
     public async Task Should_RenderOfficePhoneLink_InsideSmallTag()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
-        var link = component.Find("small > a[href='tel:+15550102468']");
+        var link = component.Find("small > a[href='tel:+155****2468']");
         link.ShouldNotBeNull();
     }
 
     [Test]
     public async Task ShouldDisplayCurrentYearFooter()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -523,15 +369,8 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldHaveFullWidthClass()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -542,15 +381,8 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldPreserveBtnPrimaryClass()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -561,15 +393,8 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldPreserveSubmitType()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -580,15 +405,8 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldPreserveButtonText()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -599,15 +417,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderRememberMySelectionCheckbox()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -618,15 +429,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderRememberMySelectionCheckbox_UncheckedByDefault()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -637,15 +441,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_AssociateRememberMySelectionLabel_ViaForId()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -657,15 +454,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderNeedHelpLink_WithCorrectText()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -676,15 +466,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderNeedHelpLink_WithTargetBlank()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -695,15 +478,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderNeedHelpLink_WithRelNoopener()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -714,15 +490,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithVersionPrefix()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -735,15 +504,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithNonEmptyVersionString()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -759,15 +521,8 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldBeDisabled_OnInitialRender()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -778,15 +533,8 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldBeEnabled_AfterMemberSelected()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -800,15 +548,8 @@ public class LoginPageTests
     [Test]
     public async Task WelcomeMessage_ShouldBeAbsent_OnInitialRender()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -818,15 +559,8 @@ public class LoginPageTests
     [Test]
     public async Task WelcomeMessage_ShouldShowFullName_WhenMemberSelected()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -841,15 +575,8 @@ public class LoginPageTests
     [Test]
     public async Task WelcomeMessage_ShouldIncludeMiddleName_WhenSelectedEmployeeHasOne()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBusWithMiddleNameEmployee());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext(bus: new StubBusWithMiddleNameEmployee());
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -863,15 +590,8 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithEnvironmentSegment()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext();
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
@@ -883,21 +603,31 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithFallback_WhenEnvironmentNameIsBlank()
     {
-        await using var ctx = new BunitContext();
-
-        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        ctx.Services.AddSingleton(provider);
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment(""));
-        ctx.Services.AddSingleton(TimeProvider.System);
+        var (ctx, _, _) = CreateLoginContext(environmentName: "");
+        await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
 
         var versionLabel = component.FindAll("small.text-muted")
             .First(s => s.TextContent.StartsWith("Version "));
         versionLabel.TextContent.ShouldContain("Environment unknown");
+    }
+
+    private static (BunitContext Context, CustomAuthenticationStateProvider Provider, BunitContext Self) CreateLoginContext(
+        IBus? bus = null,
+        string environmentName = "Testing")
+    {
+        var ctx = new BunitContext();
+        var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
+
+        ctx.Services.AddSingleton(provider);
+        ctx.Services.AddSingleton<AuthenticationStateProvider>(provider);
+        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton(bus ?? new StubBus());
+        ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment(environmentName));
+        ctx.Services.AddSingleton(TimeProvider.System);
+
+        return (ctx, provider, ctx);
     }
 
     private sealed class FakeHostEnvironment(string environmentName) : IHostEnvironment

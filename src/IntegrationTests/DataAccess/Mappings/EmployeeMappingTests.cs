@@ -31,7 +31,7 @@ public class EmployeeMappingTests
                 .Include("Roles")
                 .Single(e => e.Id == emp1.Id);
 
-            Assert.That(rehydratedEmployee.Roles.Count, Is.EqualTo(2));
+            rehydratedEmployee.Roles.Count.ShouldBe(2);
         }
     }
 
@@ -52,7 +52,7 @@ public class EmployeeMappingTests
         using (var context = TestHost.GetRequiredService<DbContext>())
         {
             var rehydrated = context.Set<Employee>().Single(e => e.Id == emp.Id);
-            Assert.That(rehydrated.LastName, Is.EqualTo(longLastName));
+            rehydrated.LastName.ShouldBe(longLastName);
         }
     }
 

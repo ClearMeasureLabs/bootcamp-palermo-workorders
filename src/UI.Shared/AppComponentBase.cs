@@ -1,12 +1,14 @@
 using ClearMeasure.Bootcamp.Core;
 using Microsoft.AspNetCore.Components;
-using Palermo.BlazorMvc;
 
 namespace ClearMeasure.Bootcamp.UI.Shared;
 
-public class AppComponentBase : MvcComponentBase
+/// <summary>
+/// Base class for shared UI components. Inherits <see cref="ComponentBase"/> directly
+/// (ARCH2: replaces the former Palermo.BlazorMvc MvcComponentBase dependency) and exposes
+/// the application <see cref="IBus"/> for sending queries/commands and publishing events.
+/// </summary>
+public class AppComponentBase : ComponentBase
 {
-    protected IUiBus EventBus => base.Bus;
-
-    [Inject] public new IBus Bus { get; set; } = null!;
+    [Inject] public IBus Bus { get; set; } = null!;
 }
