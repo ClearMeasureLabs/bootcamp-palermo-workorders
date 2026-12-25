@@ -10,7 +10,8 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-    <PackageReference Include="Azure.Core" Version="1.46.1" />
+    <!-- Azure.Core is pulled transitively (1.44.1, no known vulnerabilities);
+         the previous explicit 1.46.1 pin was not CVE-driven and has been removed. -->
     <PackageReference Include="MediatR" Version="13.1.0" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.1" />
