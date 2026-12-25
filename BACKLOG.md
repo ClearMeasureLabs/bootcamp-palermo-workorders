@@ -168,8 +168,8 @@
 
 | ID | File | Issue | Fix | Effort |
 |----|------|-------|-----|--------|
-| ARCH1 | `UI/Client`, `UI/Server`, `UI.Shared` | Classic Blazor WASM-only (no SSR/enhanced nav) | Migrate to Blazor Web App with `@rendermode` | L |
-| ARCH2 | `UI.Shared/AppComponentBase.cs` + ~10 components | `Palermo.BlazorMvc` third-party dependency | Remove; use `ComponentBase` + `EventCallback`/MediatR | M |
+| ~~ARCH1~~ | `UI/Client`, `UI/Server`, `UI.Shared` | ~~Classic Blazor WASM-only~~ | **SKIPPED (user decision 2026-12-25):** keep the WASM + BlazorMvc + RemotableBus architecture. A Blazor Web App `@rendermode` migration would replace the WASM/RemotableBus model and conflict with keeping BlazorMvc. Do NOT action. | — |
+| ~~ARCH2~~ | `UI.Shared/AppComponentBase.cs` + ~10 components | ~~Palermo.BlazorMvc dependency~~ | **MOOT (user decision):** BlazorMvc is KEPT and upgraded to 3.0.0 (modernized for net11 + AOT). Do NOT remove it. | — |
 | ARCH3 | `UI/Api/Controllers` (7 trivial controllers) | Single-action MVC controllers | Convert to minimal APIs | M |
 | ARCH4 | `UI/Server/RateLimiting/*` (~200 lines) | Hand-rolled rate-limiting middleware | Built-in `AddRateLimiter` + `PartitionedRateLimiter` | M |
 | ARCH5 | `UI/Server/ApiKeyAuthenticationMiddleware.cs` | Custom API-key auth middleware | `AuthenticationHandler` pattern | M |
@@ -190,26 +190,22 @@
 
 ---
 
-## RECOMMENDED IMPLEMENTATION SEQUENCE
+## RECOMMENDED IMPLEMENTATION SEQUENCE (status as of 2026-12-25)
 
-### Wave 1 (P0 Security + critical bugs) — dispatch immediately
-1. S1-S5 (security fixes)
-2. B1-B2 (runtime bugs)
-3. Asp1-Asp5 (Aspire 17 migration — also fixes S1)
+### DONE
+- Wave 1: S1-S5 (security), B1-B2 (bugs), Asp1-Asp5 (Aspire 17) ✅
+- Wave 2: A1-A7 (sync-over-async), B5-B6 (flakiness), D1-D8 (deps), T1-T4/C1-C5/PC1-PC2/EF1-EF2 (code quality), L1-L7/SC1-SC3/M1-M5 (logging+misc) ✅
+- Wave 3: MCP1-MCP4, LLM1-LLM3, TT1-TT10 (test modernization + dedup), ARCH3-ARCH5 (minimal APIs/rate-limit/auth) ✅
+- Extras: BlazorMvc 3.0.0 upgrade, round-trip allowlist test fix ✅
 
-### Wave 2 (P1 correctness + quick wins)
-4. A1-A7 (sync-over-async tests)
-5. B3-B6 (test flakiness)
-6. D1-D8 (dependency modernization)
-7. T1-T4, C1-C5, PC1-PC2, EF1-EF2 (code quality)
+### IN PROGRESS (dispatched 2026-12-25)
+- ARCH6 (TestSupport library extraction) — running
+- B3/B4 (acceptance-test flakiness: shared browser + retry tightening) — running
 
-### Wave 3 (P2 modernization)
-8. MCP1-MCP4, LLM1-LLM3 (MCP/LLM modernization)
-9. L1-L7, SC1-SC3, M1-M5 (logging + misc)
-10. TT1-TT10 (test modernization)
+### SKIPPED / MOOT (do NOT action)
+- ~~ARCH1~~ Blazor Web App migration — SKIPPED (user decision: keep WASM+BlazorMvc+RemotableBus)
+- ~~ARCH2~~ Remove BlazorMvc — MOOT (BlazorMvc kept + upgraded to 3.0.0)
 
-### Wave 4 (P2 architecture — larger refactors)
-11. ARCH1-ARCH6 (architecture refactors)
-
-### Wave 5 (P3 opportunistic)
-12. P3a-P3f (low priority)
+### REMAINING (low priority / opportunistic)
+- P3a-P3f: mostly assessed as no-action or blocked (P3b AutoInclude fine, P3c breaking, P3f waits on Shouldly 5 GA). P3d/P3e already done.
+- Environmental test gaps (not code regressions): BuildGates tests need `pwsh`; one employee-ordering test needs ICU (culture-aware sort). Both pass on a normal machine.
