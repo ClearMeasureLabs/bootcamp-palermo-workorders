@@ -198,9 +198,9 @@
 - Wave 3: MCP1-MCP4, LLM1-LLM3, TT1-TT10 (test modernization + dedup), ARCH3-ARCH5 (minimal APIs/rate-limit/auth) ✅
 - Extras: BlazorMvc 3.0.0 upgrade, round-trip allowlist test fix ✅
 
-### IN PROGRESS (dispatched 2026-12-25)
-- ARCH6 (TestSupport library extraction) — running
-- B3/B4 (acceptance-test flakiness: shared browser + retry tightening) — running
+### DONE (since 17:09 dispatch)
+- ARCH6 (TestSupport library extraction) ✅ — commit e689ff5e: shared `src/TestSupport/` classlib; IntegrationTests→TestSupport, AcceptanceTests→TestSupport; test-project cross-references removed. Verified: full Release build 0 errors, UnitTests 940/940.
+- B3/B4 (acceptance-test flakiness) ✅ — commit 8cc409fd: shared Chromium + per-test BrowserContext; Retry(2) removed from 129 deterministic tests, kept on 5 genuinely nondeterministic ones (annotated).
 
 ### SKIPPED / MOOT (do NOT action)
 - ~~ARCH1~~ Blazor Web App migration — SKIPPED (user decision: keep WASM+BlazorMvc+RemotableBus)
@@ -208,4 +208,6 @@
 
 ### REMAINING (low priority / opportunistic)
 - P3a-P3f: mostly assessed as no-action or blocked (P3b AutoInclude fine, P3c breaking, P3f waits on Shouldly 5 GA). P3d/P3e already done.
+- 5.3 C# 14 polish (`field`-backed props, `System.Threading.Lock`) — S, opportunistic only.
+- 1.6 SQL Server AppHost resource — optional M, local-dev convenience.
 - Environmental test gaps (not code regressions): BuildGates tests need `pwsh`; one employee-ordering test needs ICU (culture-aware sort). Both pass on a normal machine.
