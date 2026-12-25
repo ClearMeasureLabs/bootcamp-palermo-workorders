@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Http;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -64,9 +65,15 @@ public class AutoReformatAgentService : BackgroundService
         {
             return false;
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
         {
-            _logger.LogError(ex, "Error in AutoReformatAgentService execution");
+            _logger.LogWarning(ex, "HTTP error in AutoReformatAgentService execution");
+            await Task.Delay(TimeSpan.FromSeconds(30), _timeProvider, stoppingToken);
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Database error in AutoReformatAgentService execution");
             await Task.Delay(TimeSpan.FromSeconds(30), _timeProvider, stoppingToken);
             return true;
         }
@@ -87,9 +94,9 @@ public class AutoReformatAgentService : BackgroundService
                 await TryReformatSingleWorkOrderAsync(agent, workOrder, cancellationToken);
             }
         }
-        catch (Exception ex)
+        catch (DbUpdateException ex)
         {
-            _logger.LogError(ex, "Error retrieving draft work orders for reformatting");
+            _logger.LogError(ex, "Database error retrieving draft work orders for reformatting");
         }
     }
 
@@ -110,9 +117,9 @@ public class AutoReformatAgentService : BackgroundService
                 await ApplyReformatAsync(workOrder, result, cancellationToken);
             }
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
         {
-            _logger.LogError(ex, "Error reformatting WorkOrder {WorkOrderNumber}", workOrder.Number);
+            _logger.LogWarning(ex, "HTTP error reformatting WorkOrder {WorkOrderNumber}", workOrder.Number);
         }
     }
 
@@ -132,9 +139,9 @@ public class AutoReformatAgentService : BackgroundService
 
             _logger.LogInformation("Successfully reformatted WorkOrder {WorkOrderNumber}", workOrder.Number);
         }
-        catch (Exception ex)
+        catch (DbUpdateException ex)
         {
-            _logger.LogError(ex, "Error saving reformatted WorkOrder {WorkOrderNumber}", workOrder.Number);
+            _logger.LogError(ex, "Database error saving reformatted WorkOrder {WorkOrderNumber}", workOrder.Number);
         }
     }
 }

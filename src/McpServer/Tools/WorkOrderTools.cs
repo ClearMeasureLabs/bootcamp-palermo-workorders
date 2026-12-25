@@ -110,9 +110,10 @@ public class WorkOrderTools
             return JsonSerializer.Serialize(FormatWorkOrderDetail(result.WorkOrder),
                 new JsonSerializerOptions { WriteIndented = true });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return $"Error creating work order: {ex.Message}";
+            // Return generic error to avoid leaking internal details to MCP client
+            return "Error creating work order. Please check the server logs for details.";
         }
     }
 
@@ -148,9 +149,10 @@ public class WorkOrderTools
 
             return DatedWorkOrderScheduling.FormatResult(result);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return $"Error creating dated work orders: {ex.Message}";
+            // Return generic error to avoid leaking internal details to MCP client
+            return "Error creating dated work orders. Please check the server logs for details.";
         }
     }
 

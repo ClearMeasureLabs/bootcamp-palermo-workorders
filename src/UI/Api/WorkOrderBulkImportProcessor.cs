@@ -125,9 +125,11 @@ internal sealed class WorkOrderBulkImportProcessor(IBus bus, IWorkOrderNumberGen
             var saveResult = await bus.Send(new SaveDraftCommand(workOrder, creator));
             return new WorkOrderBulkImportRowResult(row.LineNumber, true, saveResult.WorkOrder.Number, null);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return new WorkOrderBulkImportRowResult(row.LineNumber, false, null, ex.Message);
+            // Return generic error to avoid leaking internal details to API response
+            return new WorkOrderBulkImportRowResult(row.LineNumber, false, null,
+                "An error occurred while saving the work order. Please check the server logs.");
         }
     }
 }

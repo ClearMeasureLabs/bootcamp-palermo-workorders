@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.LlmGateway;
 using Microsoft.Extensions.AI;
+using System.Net.Http;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -33,9 +34,9 @@ internal static class ReformatWorkOrderRunner
         {
             return await RunCoreAsync(chatClientFactory, logger, workOrder);
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
         {
-            logger.LogError(ex, "Error reformatting WorkOrder {WorkOrderNumber}", workOrder.Number);
+            logger.LogError(ex, "HTTP error reformatting WorkOrder {WorkOrderNumber}", workOrder.Number);
             return null;
         }
     }

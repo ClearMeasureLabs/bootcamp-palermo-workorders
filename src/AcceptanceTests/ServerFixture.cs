@@ -15,7 +15,7 @@ public class ServerFixture
     private const int WaitTimeoutSeconds = 60;
 
     private static string BuildConfiguration =>
-        AppDomain.CurrentDomain.BaseDirectory.Contains(
+        AppContext.BaseDirectory.Contains(
             Path.DirectorySeparatorChar + "Release" + Path.DirectorySeparatorChar)
             ? "Release"
             : "Debug";
