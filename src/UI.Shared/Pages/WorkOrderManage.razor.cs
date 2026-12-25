@@ -45,6 +45,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private IEnumerable<IStateCommand> ValidCommands { get; set; } = new List<IStateCommand>();
     private string? SelectedCommand { get; set; }
 
+    private string _lastLoadedId = string.Empty;
+
     [Parameter] public string? Id { get; set; }
 
     [SupplyParameterFromQuery] public string? Mode { get; set; }
@@ -59,8 +61,21 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         await LoadUserOptions();
+        _lastLoadedId = Id ?? string.Empty;
         await LoadWorkOrder();
 
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // OnParametersSetAsync fires after OnInitializedAsync on initial render,
+        // and fires again on subsequent parameter changes. Guard against double-load
+        // by comparing the incoming Id against the last loaded Id.
+        if (Id == _lastLoadedId)
+            return;
+
+        _lastLoadedId = Id ?? string.Empty;
+        await LoadWorkOrder();
     }
 
     protected override Task OnAfterRenderAsync(bool firstRender)

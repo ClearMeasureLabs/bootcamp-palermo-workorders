@@ -1,3 +1,4 @@
+using System.Reflection;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Lamar.Microsoft.DependencyInjection;
@@ -10,6 +11,24 @@ namespace ClearMeasure.Bootcamp.McpServer;
 /// </summary>
 public static class McpServerApplication
 {
+    /// <summary>
+    /// Resolves the MCP server version from the assembly informational version,
+    /// stripping any source-commit suffix (e.g. "1.2.3+abcdef" -> "1.2.3").
+    /// Falls back to "1.0.0" when the attribute is absent.
+    /// </summary>
+    public static string ResolveServerVersion()
+    {
+        var informational = typeof(McpServerApplication).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (string.IsNullOrWhiteSpace(informational))
+        {
+            return "1.0.0";
+        }
+
+        var plusIndex = informational.IndexOf('+');
+        return plusIndex >= 0 ? informational[..plusIndex] : informational;
+    }
+
     /// <summary>
     /// Determines whether the MCP server should use HTTP transport.
     /// </summary>
@@ -40,7 +59,7 @@ public static class McpServerApplication
                 options.ServerInfo = new()
                 {
                     Name = "ChurchBulletin",
-                    Version = "1.0.0"
+                    Version = ResolveServerVersion()
                 };
             })
             .WithTools<WorkOrderTools>()

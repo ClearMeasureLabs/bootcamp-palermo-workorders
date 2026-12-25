@@ -23,10 +23,6 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
 		<!-- Pin SQLitePCLRaw to 3.0.5: resolves NU1903 (GHSA-2m69-gcr7-jv3q, <=2.1.11) and matches EF Core Sqlite 11 requirement. -->
 		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.2" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.15.1" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.1" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.15.2" />
 	</ItemGroup>
 
 	<ItemGroup>

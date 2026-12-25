@@ -24,7 +24,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldDisplayTechBastWorkOrderSystemHeaderTitle()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -37,7 +37,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldDisplaySidebarBrandAsTechBast()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -49,7 +49,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderNavRailToggleWithExpandedStateByDefault()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -66,7 +66,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldToggleNavRailCollapseAndUpdateAriaOnWideLayout()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -96,7 +96,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderCorrectIconForNavVisibility()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -118,7 +118,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldUseOverlayOpenClassOnNarrowViewportWhenNavVisible()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -148,7 +148,7 @@ public class MainLayoutTests
     [Test]
     public async Task MainLayout_AfterFirstRender_ShouldCallThemeInitialize_WhenImplemented()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var themeModule = ctx.JSInterop.SetupModule(ThemePreferenceService.ThemeJsModulePath);
         themeModule.Setup<string>("getTheme").SetResult("light");
         themeModule.SetupVoid("syncDomFromTheme", _ => true).SetVoidResult();
@@ -161,7 +161,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderLoginLink_WithBlinkClass_WhenUserIsNotAuthenticated()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -177,7 +177,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldExposeBlinkIdOnSameAnchorAsBlinkClassAndTestId_WhenUserIsNotAuthenticated()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -195,7 +195,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldNotExposeBlinkId_WhenUserIsAuthenticated()
     {
-        await using var ctx = CreateContext(authenticateAsUser: "hsimpson");
+        await using var ctx = await CreateContext(authenticateAsUser: "hsimpson");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -207,7 +207,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldPreserveLoginLinkHref_WhenBlinkClassApplied()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -220,7 +220,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldNotRenderLoginLink_WhenUserIsAuthenticated()
     {
-        await using var ctx = CreateContext(authenticateAsUser: "hsimpson");
+        await using var ctx = await CreateContext(authenticateAsUser: "hsimpson");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -232,7 +232,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldNotExposeBlinkClass_WhenUserIsAuthenticated()
     {
-        await using var ctx = CreateContext(authenticateAsUser: "hsimpson");
+        await using var ctx = await CreateContext(authenticateAsUser: "hsimpson");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -244,7 +244,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderCopyrightFooter_WithCurrentYear_OrganizationAndLink_WhenNotAuthenticated()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -265,7 +265,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderCopyrightFooter_WhenAuthenticated()
     {
-        await using var ctx = CreateContext(authenticateAsUser: "hsimpson");
+        await using var ctx = await CreateContext(authenticateAsUser: "hsimpson");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -280,7 +280,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderSoftwareVersion_WithinSiteFooter()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -295,7 +295,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderSoftwareVersion_WhenUserIsAuthenticated()
     {
-        await using var ctx = CreateContext(authenticateAsUser: "hsimpson");
+        await using var ctx = await CreateContext(authenticateAsUser: "hsimpson");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -310,7 +310,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderFooterNote_WithinSiteFooter()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -325,7 +325,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderCompanyLink_WithAccessibleAttributes_WhenExternalLinkUsesNewTab()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -342,7 +342,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldInvokeFocusOnNavRailToggleWhenClosingOverlayOnNarrowViewport()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -363,7 +363,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderBackdrop_WhenNarrowAndNavOpen()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -384,7 +384,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldNotRenderBackdrop_WhenNarrowAndNavClosed()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -402,7 +402,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldNotRenderBackdrop_OnWideViewport()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -419,7 +419,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldDismissNavWhenBackdropClicked()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -446,7 +446,7 @@ public class MainLayoutTests
     [Test]
     public async Task DarkModeToggle_ShouldRender_WithSunIcon_WhenLightMode()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -459,7 +459,7 @@ public class MainLayoutTests
     [Test]
     public async Task DarkModeToggle_ShouldRender_WithMoonIcon_WhenDarkMode()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var themeModule = ctx.JSInterop.SetupModule(ThemePreferenceService.ThemeJsModulePath);
         themeModule.Setup<string>("getTheme").SetResult("dark");
         themeModule.SetupVoid("syncDomFromTheme", _ => true).SetVoidResult();
@@ -476,7 +476,7 @@ public class MainLayoutTests
     [Test]
     public async Task DarkModeToggle_Click_ShouldFlipIsDarkMode()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var themeModule = ctx.JSInterop.SetupModule(ThemePreferenceService.ThemeJsModulePath);
         themeModule.Setup<string>("getTheme").SetResult("light");
         themeModule.SetupVoid("syncDomFromTheme", _ => true).SetVoidResult();
@@ -504,7 +504,7 @@ public class MainLayoutTests
     [Test]
     public async Task DarkModeToggle_ShouldBeVisible_WhenUserIsNotAuthenticated()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -515,7 +515,7 @@ public class MainLayoutTests
     [Test]
     public async Task DarkModeToggle_ShouldBeVisible_WhenUserIsAuthenticated()
     {
-        await using var ctx = CreateContext(authenticateAsUser: "hsimpson");
+        await using var ctx = await CreateContext(authenticateAsUser: "hsimpson");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -527,7 +527,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderGitSha_WithCorrectHref_WhenEndpointReturnsValidSha()
     {
-        await using var ctx = CreateContext(gitSha: "abc1234def5678901");
+        await using var ctx = await CreateContext(gitSha: "abc1234def5678901");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -542,7 +542,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldTruncateGitSha_ToSevenChars_ForDisplayText()
     {
-        await using var ctx = CreateContext(gitSha: "abc1234def5678901");
+        await using var ctx = await CreateContext(gitSha: "abc1234def5678901");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -554,7 +554,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderEnvironmentName_FromEndpointResponse()
     {
-        await using var ctx = CreateContext(environmentName: "Staging");
+        await using var ctx = await CreateContext(environmentName: "Staging");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -566,7 +566,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderUnknown_ForGitSha_WhenEndpointThrows()
     {
-        await using var ctx = CreateContext(simulateHttpError: true);
+        await using var ctx = await CreateContext(simulateHttpError: true);
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -578,7 +578,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderUnknown_ForEnvironmentName_WhenEndpointThrows()
     {
-        await using var ctx = CreateContext(simulateHttpError: true);
+        await using var ctx = await CreateContext(simulateHttpError: true);
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -590,7 +590,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderUnknown_ForGitSha_WhenResponseOmitsGitShaProperty()
     {
-        await using var ctx = CreateContext(rawJsonBody: "{\"version\":\"1.0.0\"}");
+        await using var ctx = await CreateContext(rawJsonBody: "{\"version\":\"1.0.0\"}");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -602,7 +602,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderUnknown_ForEnvironmentName_WhenResponseOmitsEnvironmentNameProperty()
     {
-        await using var ctx = CreateContext(rawJsonBody: "{\"version\":\"1.0.0\"}");
+        await using var ctx = await CreateContext(rawJsonBody: "{\"version\":\"1.0.0\"}");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -614,7 +614,7 @@ public class MainLayoutTests
     [Test]
     public async Task ShouldRenderUnknown_ForGitSha_WhenResponseBodyIsMalformedJson()
     {
-        await using var ctx = CreateContext(rawJsonBody: "{not valid json");
+        await using var ctx = await CreateContext(rawJsonBody: "{not valid json");
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
         var layout = component.FindComponent<MainLayout>();
@@ -623,7 +623,7 @@ public class MainLayoutTests
         element.TextContent.Trim().ShouldBe("unknown");
     }
 
-    private static BunitContext CreateContext(
+    private static async Task<BunitContext> CreateContext(
         string? authenticateAsUser = null,
         string? gitSha = null,
         string? environmentName = null,
@@ -646,7 +646,7 @@ public class MainLayoutTests
         var customAuth = new CustomAuthenticationStateProvider(new StubUserSessionStore());
         if (authenticateAsUser != null)
         {
-            customAuth.Login(authenticateAsUser).GetAwaiter().GetResult();
+            await customAuth.Login(authenticateAsUser);
         }
 
         ctx.Services.AddSingleton(customAuth);

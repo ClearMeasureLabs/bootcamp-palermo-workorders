@@ -3,6 +3,7 @@ using Asp.Versioning;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.DataAccess.Messaging;
+using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UI.Api;
@@ -122,7 +123,7 @@ public static class ServerApplication
         builder.Services
             .AddMcpServer(options =>
             {
-                options.ServerInfo = new() { Name = "ChurchBulletin", Version = "1.0.0" };
+                options.ServerInfo = new() { Name = "ChurchBulletin", Version = McpServerApplication.ResolveServerVersion() };
             })
             .WithHttpTransport()
             .WithTools<WorkOrderTools>()

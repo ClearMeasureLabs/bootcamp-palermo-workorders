@@ -20,7 +20,7 @@ public class TestHostConfigurationTests
     {
         var keyName = "ConnectionStrings:TestConnectionString";
         var config = TestHost.GetRequiredService<IConfiguration>();
-        var testValue = "test value" + new Random();
+        var testValue = "test value" + Random.Shared.Next();
         config.GetValue<string>(keyName).ShouldNotBe(testValue);
         Console.WriteLine(testValue);
 
