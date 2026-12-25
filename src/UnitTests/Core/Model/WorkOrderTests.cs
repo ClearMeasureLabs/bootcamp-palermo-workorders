@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 
@@ -9,22 +10,22 @@ public class WorkOrderTests
     public void PropertiesShouldInitializeToProperDefaults()
     {
         var workOrder = new WorkOrder();
-        Assert.That(workOrder.Id, Is.EqualTo(Guid.Empty));
-        Assert.That(workOrder.Title, Is.EqualTo(string.Empty));
-        Assert.That(workOrder.Description, Is.EqualTo(string.Empty));
-        Assert.That(workOrder.Instructions, Is.EqualTo(string.Empty));
-        Assert.That(workOrder.Status, Is.EqualTo(WorkOrderStatus.Draft));
-        Assert.That(workOrder.Number, Is.EqualTo(null));
-        Assert.That(workOrder.Creator, Is.EqualTo(null));
-        Assert.That(workOrder.Assignee, Is.EqualTo(null));
-        Assert.That(workOrder.DueDate, Is.Null);
+        workOrder.Id.ShouldBe(Guid.Empty);
+        workOrder.Title.ShouldBe(string.Empty);
+        workOrder.Description.ShouldBe(string.Empty);
+        workOrder.Instructions.ShouldBe(string.Empty);
+        workOrder.Status.ShouldBe(WorkOrderStatus.Draft);
+        workOrder.Number.ShouldBeNull();
+        workOrder.Creator.ShouldBeNull();
+        workOrder.Assignee.ShouldBeNull();
+        workOrder.DueDate.ShouldBeNull();
     }
 
     [Test]
     public void ToStringShouldReturnWoNumber()
     {
         var order = new WorkOrder() { Number = "456" };
-        Assert.That(order.ToString(), Is.EqualTo("Work Order 456"));
+        order.ToString().ShouldBe("Work Order 456");
     }
 
     [Test]
@@ -44,14 +45,14 @@ public class WorkOrderTests
         workOrder.Creator = creator;
         workOrder.Assignee = assignee;
 
-        Assert.That(workOrder.Id, Is.EqualTo(guid));
-        Assert.That(workOrder.Title, Is.EqualTo("Title"));
-        Assert.That(workOrder.Description, Is.EqualTo("Description"));
-        Assert.That(workOrder.Instructions, Is.EqualTo("Bring ladder and safety gear"));
-        Assert.That(workOrder.Status, Is.EqualTo(WorkOrderStatus.Complete));
-        Assert.That(workOrder.Number, Is.EqualTo("Number"));
-        Assert.That(workOrder.Creator, Is.EqualTo(creator));
-        Assert.That(workOrder.Assignee, Is.EqualTo(assignee));
+        workOrder.Id.ShouldBe(guid);
+        workOrder.Title.ShouldBe("Title");
+        workOrder.Description.ShouldBe("Description");
+        workOrder.Instructions.ShouldBe("Bring ladder and safety gear");
+        workOrder.Status.ShouldBe(WorkOrderStatus.Complete);
+        workOrder.Number.ShouldBe("Number");
+        workOrder.Creator.ShouldBe(creator);
+        workOrder.Assignee.ShouldBe(assignee);
     }
 
     [Test]
@@ -59,7 +60,7 @@ public class WorkOrderTests
     {
         var workOrder = new WorkOrder() { Status = WorkOrderStatus.Assigned };
 
-        Assert.That(workOrder.FriendlyStatus, Is.EqualTo("Assigned"));
+        workOrder.FriendlyStatus.ShouldBe("Assigned");
     }
 
     [Test]
@@ -67,7 +68,7 @@ public class WorkOrderTests
     {
         var longText = new string('x', WorkOrder.DescriptionMaxLength + 1);
         var order = new WorkOrder() { Description = longText };
-        Assert.That(order.Description.Length, Is.EqualTo(WorkOrder.DescriptionMaxLength));
+        order.Description.Length.ShouldBe(WorkOrder.DescriptionMaxLength);
     }
 
     [Test]
@@ -75,20 +76,20 @@ public class WorkOrderTests
     {
         var longText = new string('x', WorkOrder.InstructionsMaxLength + 1);
         var order = new WorkOrder() { Instructions = longText };
-        Assert.That(order.Instructions.Length, Is.EqualTo(WorkOrder.InstructionsMaxLength));
+        order.Instructions.Length.ShouldBe(WorkOrder.InstructionsMaxLength);
     }
 
     [Test]
     public void ShouldReturnEmptyStringWhenInstructionsSetToNull()
     {
         var order = new WorkOrder() { Instructions = null };
-        Assert.That(order.Instructions, Is.EqualTo(string.Empty));
+        order.Instructions.ShouldBe(string.Empty);
     }
 
     [Test]
     public void InstructionsMaxLength_ShouldBe4000()
     {
-        Assert.That(WorkOrder.InstructionsMaxLength, Is.EqualTo(4000));
+        WorkOrder.InstructionsMaxLength.ShouldBe(4000);
     }
 
     [Test]
@@ -96,6 +97,6 @@ public class WorkOrderTests
     {
         var order = new WorkOrder() { Status = WorkOrderStatus.Draft };
         order.ChangeStatus(WorkOrderStatus.Assigned);
-        Assert.That(order.Status, Is.EqualTo(WorkOrderStatus.Assigned));
+        order.Status.ShouldBe(WorkOrderStatus.Assigned);
     }
 }

@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
 using Shouldly;
 using Toolbelt.Blazor.Extensions.DependencyInjection;
+using ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 
@@ -205,75 +206,5 @@ public class WorkOrderManageSpeechTests
         await component.Find($"[data-testid='{WorkOrderManage.Elements.SpeakTitle}']").ClickAsync(new());
 
         translationService.LastText.ShouldBeNull();
-    }
-
-    private class StubBus() : Bus(null!)
-    {
-        public override Task Publish(INotification notification) => Task.CompletedTask;
-
-        public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
-        {
-            if (request is EmployeeGetAllQuery)
-            {
-                var employees = Array.Empty<Employee>();
-                return Task.FromResult<TResponse>((TResponse)(object)employees);
-            }
-
-            if (request is WorkOrderAttachmentsQuery)
-            {
-                var attachments = Array.Empty<WorkOrderAttachment>();
-                return Task.FromResult<TResponse>((TResponse)(object)attachments);
-            }
-
-            throw new NotImplementedException($"Unhandled request type: {request.GetType().Name}");
-        }
-    }
-
-    private class StubWorkOrderBuilder : IWorkOrderBuilder
-    {
-        public WorkOrder CreateNewWorkOrder(Employee creator)
-        {
-            return new WorkOrder
-            {
-                Id = Guid.NewGuid(),
-                Number = "WO-TEST",
-                Status = WorkOrderStatus.Draft,
-                Creator = creator,
-                Title = "Test title"
-            };
-        }
-    }
-
-    private class StubWorkOrderBuilderEmptyTitle : IWorkOrderBuilder
-    {
-        public WorkOrder CreateNewWorkOrder(Employee creator)
-        {
-            return new WorkOrder
-            {
-                Id = Guid.NewGuid(),
-                Number = "WO-TEST",
-                Status = WorkOrderStatus.Draft,
-                Creator = creator,
-                Title = ""
-            };
-        }
-    }
-
-    private class StubUserSession(Employee user) : IUserSession
-    {
-        public Task<Employee?> GetCurrentUserAsync() => Task.FromResult<Employee?>(user);
-    }
-
-    private class StubTranslationService : ITranslationService
-    {
-        public string? LastText { get; private set; }
-        public string? LastTargetLanguage { get; private set; }
-
-        public Task<string> TranslateAsync(string text, string targetLanguageCode)
-        {
-            LastText = text;
-            LastTargetLanguage = targetLanguageCode;
-            return Task.FromResult(text);
-        }
     }
 }

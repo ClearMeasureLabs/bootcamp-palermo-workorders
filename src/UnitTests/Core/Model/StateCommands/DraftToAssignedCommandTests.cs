@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
 
@@ -18,7 +19,7 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
         };
 
         var command = new DraftToAssignedCommand(order, employee);
-        Assert.That(command.IsValid(), Is.False);
+        command.IsValid().ShouldBeFalse();
     }
 
     [Test]
@@ -33,7 +34,7 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
         };
 
         var command = new DraftToAssignedCommand(order, differentEmployee);
-        Assert.That(command.IsValid(), Is.False);
+        command.IsValid().ShouldBeFalse();
     }
 
     [Test]
@@ -47,7 +48,7 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
         };
 
         var command = new DraftToAssignedCommand(order, employee);
-        Assert.That(command.IsValid(), Is.True);
+        command.IsValid().ShouldBeTrue();
     }
 
     [Test]
@@ -64,8 +65,8 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
         var command = new DraftToAssignedCommand(order, employee);
         command.Execute(new StateCommandContext());
 
-        Assert.That(order.Status, Is.EqualTo(WorkOrderStatus.Assigned));
-        Assert.That(order.AssignedDate, Is.Not.Null);
+        order.Status.ShouldBe(WorkOrderStatus.Assigned);
+        order.AssignedDate.ShouldNotBeNull();
     }
 
     protected override StateCommandBase GetStateCommand(WorkOrder order, Employee employee)

@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
 using Shouldly;
 using Toolbelt.Blazor.Extensions.DependencyInjection;
+using ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 
@@ -106,74 +107,5 @@ public class WorkOrderManageSubmitTests
             bus.LastCommand.ShouldNotBeNull();
             navigationManager.Uri.ShouldContain("/workorder/search");
         });
-    }
-
-    private sealed class StubSubmitBus(WorkOrder? existing = null) : Bus(null!)
-    {
-        public object? LastCommand { get; private set; }
-        public int WorkOrderByNumberHits { get; private set; }
-
-        public override Task Publish(INotification notification) => Task.CompletedTask;
-
-        public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
-        {
-            if (request is EmployeeGetAllQuery)
-            {
-                return Task.FromResult((TResponse)(object)Array.Empty<Employee>());
-            }
-
-            if (request is WorkOrderAttachmentsQuery)
-            {
-                return Task.FromResult((TResponse)(object)Array.Empty<WorkOrderAttachment>());
-            }
-
-            if (request is WorkOrderByNumberQuery)
-            {
-                WorkOrderByNumberHits++;
-                return Task.FromResult((TResponse)(object)(existing ?? throw new InvalidOperationException("missing")));
-            }
-
-            if (request is EmployeeByUserNameQuery byUser)
-            {
-                var employee = new Employee(byUser.Username, "A", "B", "a@b.com");
-                return Task.FromResult((TResponse)(object)employee);
-            }
-
-            if (request is IStateCommand)
-            {
-                LastCommand = request;
-                var wo = existing ?? new WorkOrder { Number = "WO-TEST", Status = WorkOrderStatus.Draft };
-                var result = new StateCommandResult(wo);
-                return Task.FromResult((TResponse)(object)result);
-            }
-
-            throw new NotImplementedException(request.GetType().Name);
-        }
-    }
-
-    private sealed class StubWorkOrderBuilder(Employee creator) : IWorkOrderBuilder
-    {
-        public WorkOrder CreateNewWorkOrder(Employee current)
-        {
-            return new WorkOrder
-            {
-                Id = Guid.NewGuid(),
-                Number = "WO-NEW",
-                Status = WorkOrderStatus.Draft,
-                Creator = creator,
-                Title = "",
-                Description = ""
-            };
-        }
-    }
-
-    private sealed class StubUserSession(Employee user) : IUserSession
-    {
-        public Task<Employee?> GetCurrentUserAsync() => Task.FromResult<Employee?>(user);
-    }
-
-    private sealed class StubTranslationService : ITranslationService
-    {
-        public Task<string> TranslateAsync(string text, string targetLanguageCode) => Task.FromResult(text);
     }
 }

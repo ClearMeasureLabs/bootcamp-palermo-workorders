@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
 
@@ -18,7 +19,7 @@ public class AssignedToCancelledCommandTests : StateCommandBaseTests
         };
 
         var command = new AssignedToCancelledCommand(order, employee);
-        Assert.That(command.IsValid(), Is.False);
+        command.IsValid().ShouldBeFalse();
     }
 
     [Test]
@@ -32,7 +33,7 @@ public class AssignedToCancelledCommandTests : StateCommandBaseTests
         };
 
         var command = new AssignedToCancelledCommand(order, new Employee());
-        Assert.That(command.IsValid(), Is.False);
+        command.IsValid().ShouldBeFalse();
     }
 
     [Test]
@@ -46,7 +47,7 @@ public class AssignedToCancelledCommandTests : StateCommandBaseTests
         };
 
         var command = new AssignedToCancelledCommand(order, employee);
-        Assert.That(command.IsValid(), Is.True);
+        command.IsValid().ShouldBeTrue();
     }
 
     [Test]
@@ -63,7 +64,7 @@ public class AssignedToCancelledCommandTests : StateCommandBaseTests
         var command = new AssignedToCancelledCommand(order, employee);
         command.Execute(new StateCommandContext());
 
-        Assert.That(order.Status, Is.EqualTo(WorkOrderStatus.Cancelled));
+        order.Status.ShouldBe(WorkOrderStatus.Cancelled);
     }
 
     protected override StateCommandBase GetStateCommand(WorkOrder order, Employee employee)
