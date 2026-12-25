@@ -487,6 +487,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment("Testing"));
+        ctx.Services.AddSingleton(TimeProvider.System);
 
         var component = ctx.Render<Login>();
 
@@ -494,7 +495,7 @@ public class LoginPageTests
             .First(d => d.QuerySelector("small.text-muted")?.TextContent
                 .Contains("TechBast Work Order System") == true);
         footerDiv.QuerySelector("small.text-muted")!.TextContent
-            .ShouldBe("TechBast Work Order System · " + DateTime.Now.Year);
+            .ShouldBe("TechBast Work Order System · " + TimeProvider.System.GetUtcNow().Year);
     }
 
     [Test]
