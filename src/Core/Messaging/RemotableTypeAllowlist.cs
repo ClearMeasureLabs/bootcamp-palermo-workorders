@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
 namespace ClearMeasure.Bootcamp.Core.Messaging;
 
 /// <summary>
@@ -35,7 +37,8 @@ public static class RemotableTypeAllowlist
 
     /// <summary>
     /// Registers a type as remotable. Called once at host startup from the
-    /// service-registry layer for types in assemblies Core cannot reference.
+    /// service-registry layer for types in assemblies Core cannot reference,
+    /// and by test setups that need private stub types to round-trip.
     /// </summary>
     /// <typeparam name="T">The remotable type to register.</typeparam>
     public static void Register<T>()
@@ -116,6 +119,23 @@ public static class RemotableTypeAllowlist
             Add<ClearMeasure.Bootcamp.Core.Model.Employee>();
             Add<ClearMeasure.Bootcamp.Core.Model.Role>();
             Add<ClearMeasure.Bootcamp.Core.Model.WeatherForecast>();
+            Add<HealthStatus>();
+
+            // --- Primitive/common response payloads ---
+            // Requests like EmployeeGetAllQuery return arrays (Employee[], WeatherForecast[])
+            // and simple values (string) that cross the remoting boundary.
+            Add<string>();
+            Add<int>();
+            Add<long>();
+            Add<bool>();
+            Add<double>();
+            Add<float>();
+            Add<decimal>();
+            Add<Guid>();
+            Add<DateTime>();
+            Add<DateTimeOffset>();
+            Add<DateOnly>();
+            Add<TimeSpan>();
 
             // --- LlmGateway remotable types (registered here via direct reference) ---
             // These live in LlmGateway which Core does not reference, but the

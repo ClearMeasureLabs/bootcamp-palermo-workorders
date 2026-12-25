@@ -10,6 +10,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Client;
 [TestFixture]
 public class RemotableBusTests
 {
+    [OneTimeSetUp]
+    public void OneTimeSetUp()
+    {
+        RemotableTypeAllowlist.Register(typeof(TestRemotableRequest), typeof(TestRemotableEvent));
+    }
+
     [Test]
     public async Task Should_SendRemoteableRequest_CallsGateway()
     {

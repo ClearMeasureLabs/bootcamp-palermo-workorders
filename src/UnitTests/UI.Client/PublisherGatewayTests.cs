@@ -12,6 +12,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Client;
 [TestFixture]
 public class PublisherGatewayTests
 {
+    [OneTimeSetUp]
+    public void OneTimeSetUp()
+    {
+        RemotableTypeAllowlist.Register(typeof(TestRemotableRequest), typeof(TestRemotableEvent));
+    }
+
     [Test]
     public async Task Publish_WithRemotableRequest_WrapsInWebServiceMessageAndSendsToTopic()
     {

@@ -12,6 +12,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.Worker;
 [TestFixture]
 public class WorkerRemotableBusTests
 {
+    [OneTimeSetUp]
+    public void OneTimeSetUp()
+    {
+        RemotableTypeAllowlist.Register(typeof(TestRemotableRequest), typeof(TestRemotableResponse), typeof(TestRemotableEvent));
+    }
+
     [Test]
     public async Task Send_WhenRemotableRequest_ShouldReturnDeserializedBody()
     {

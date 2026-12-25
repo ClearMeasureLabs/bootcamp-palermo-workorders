@@ -27,6 +27,37 @@ public class WebServiceMessageValidationMiddlewareWebTests
     }
 
     [Test]
+    public async Task Should_Return400_When_TypeNameIsNotOnAllowlist()
+    {
+        await using var factory = new WebServiceMessageValidationWebApplicationFactory();
+        using var client = factory.CreateClient();
+
+        // S2: attacker-controlled TypeName naming an arbitrary loadable type must be rejected.
+        var message = new WebServiceMessage
+        {
+            TypeName = "System.Diagnostics.Process, System.Private.CoreLib",
+            Body = "{}"
+        };
+        var response = await PostSingleApiAsync(client, message);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var json = await response.Content.ReadAsStringAsync();
+        json.ShouldContain("Invalid message payload or type.");
+    }
+
+    [Test]
+    public async Task Should_Return400_When_TypeNameIsEmpty()
+    {
+        await using var factory = new WebServiceMessageValidationWebApplicationFactory();
+        using var client = factory.CreateClient();
+
+        var message = new WebServiceMessage { TypeName = "", Body = "{}" };
+        var response = await PostSingleApiAsync(client, message);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Test]
     public async Task Should_Return200_When_UserLoggedInEventIsValid()
     {
         await using var factory = new WebServiceMessageValidationWebApplicationFactory();

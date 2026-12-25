@@ -54,16 +54,61 @@ public class WebServiceMessage
                 "WebServiceMessage.TypeName is required to resolve the deserialization target type.");
         }
 
-        if (!RemotableTypeAllowlist.IsAllowed(TypeName))
+        if (RemotableTypeAllowlist.IsAllowed(TypeName))
         {
-            throw new InvalidOperationException(
-                $"Message type '{TypeName}' is not on the remotable type allowlist.");
+            return ResolveAllowed(TypeName);
         }
 
-        var type = Type.GetType(TypeName, throwOnError: true)
-            ?? throw new InvalidOperationException(
-                $"Allowlisted type '{TypeName}' could not be resolved.");
+        // Array payloads (e.g. Employee[], WeatherForecast[]) carry the element type name;
+        // validate the element against the allowlist before resolving the array type.
+        var elementType = GetArrayElementTypeOrNull(TypeName);
+        if (elementType is not null && RemotableTypeAllowlist.IsAllowed(elementType))
+        {
+            return ResolveAllowed(TypeName);
+        }
 
+        throw new InvalidOperationException(
+            $"Message type '{TypeName}' is not on the remotable type allowlist.");
+    }
+
+    private static Type ResolveAllowed(string typeName)
+    {
+        var type = Type.GetType(typeName, throwOnError: true)
+            ?? throw new InvalidOperationException(
+                $"Allowlisted type '{typeName}' could not be resolved.");
         return type;
+    }
+
+    private static string? GetArrayElementTypeOrNull(string typeName)
+    {
+        // TypeName format: "Namespace.ElementType[], AssemblyName" or "Namespace.ElementType[][], AssemblyName"
+        var lastBracket = typeName.IndexOf("[]", StringComparison.Ordinal);
+        if (lastBracket < 0)
+        {
+            return null;
+        }
+
+        // Extract just the type name part before the assembly name.
+        var commaIndex = typeName.IndexOf(',', lastBracket);
+        var typePart = commaIndex >= 0 ? typeName[..commaIndex] : typeName;
+
+        // Strip trailing "[]" pairs to get the element type name.
+        while (typePart.EndsWith("[]", StringComparison.Ordinal))
+        {
+            typePart = typePart[..^2];
+        }
+
+        if (string.IsNullOrWhiteSpace(typePart))
+        {
+            return null;
+        }
+
+        // Re-attach the assembly name so the result matches the allowlist format
+        // (allowlist entries are "FullName, AssemblyName").
+        var assemblyName = typeName.Contains(',', StringComparison.Ordinal)
+            ? typeName[(typeName.IndexOf(',', StringComparison.Ordinal) + 1)..].Trim()
+            : null;
+
+        return assemblyName is null ? typePart : typePart + ", " + assemblyName;
     }
 }
