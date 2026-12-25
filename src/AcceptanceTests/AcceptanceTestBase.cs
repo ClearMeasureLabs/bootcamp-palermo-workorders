@@ -39,7 +39,7 @@ public abstract class AcceptanceTestBase
     private bool SkipScreenshotsForSpeed { get; } = ServerFixture.SkipScreenshotsForSpeed;
     protected IBus Bus => TestHost.GetRequiredService<IBus>();
 
-    protected static async Task SkipIfNoChatClient()
+    public static async Task SkipIfNoChatClient()
     {
         var factory = TestHost.GetRequiredService<ChatClientFactory>();
         var availability = await factory.IsChatClientAvailable();

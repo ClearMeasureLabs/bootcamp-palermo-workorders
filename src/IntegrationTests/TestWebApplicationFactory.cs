@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.UI.Server;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.Api;
 
@@ -33,6 +34,6 @@ public abstract class TestWebApplicationFactory : WebApplicationFactory<UiServer
             config.AddInMemoryCollection(GetConfigurationOverrides());
         });
 
-        ConfigureServices(builder.Services);
+        builder.ConfigureServices(ConfigureServices);
     }
 }

@@ -323,7 +323,7 @@ public class LoginPageTests
 
         var component = ctx.Render<Login>();
 
-        var link = component.Find("a[href='tel:+155****2468']");
+        var link = component.Find("a[href='tel:+15550102468']");
         link.TextContent.ShouldBe("(555) 010-2468");
     }
 
@@ -335,8 +335,8 @@ public class LoginPageTests
 
         var component = ctx.Render<Login>();
 
-        var link = component.Find("a[href='tel:+155****2468']");
-        link.GetAttribute("href").ShouldBe("tel:+155****2468");
+        var link = component.Find("a[href='tel:+15550102468']");
+        link.GetAttribute("href").ShouldBe("tel:+15550102468");
     }
 
     [Test]
@@ -347,7 +347,7 @@ public class LoginPageTests
 
         var component = ctx.Render<Login>();
 
-        var link = component.Find("small > a[href='tel:+155****2468']");
+        var link = component.Find("small > a[href='tel:+15550102468']");
         link.ShouldNotBeNull();
     }
 

@@ -511,7 +511,7 @@ public class ServerFixture
                 context.Database.EnsureCreated();
             }
 
-            new ZDataLoader().LoadData();
+            ZDataLoaderFixture.LoadData();
             TestContext.Out.WriteLine("ZDataLoader().LoadData(); - complete");
 
             // Release all pooled connections so the server process opens the

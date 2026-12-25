@@ -165,9 +165,12 @@ public class AutoReformatAgentServiceTests
 
     private sealed class StubUnavailableBus : IBus
     {
-        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request) => throw new NotSupportedException();
+        // B4 (53b7ae0d): WorkOrderReformatAgent.RunAsync now only catches HttpRequestException,
+        // so the stub must throw that type for the agent to return null gracefully.
+        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request) =>
+            throw new HttpRequestException("chat client unavailable");
 
-        public Task<object?> Send(object request) => throw new NotSupportedException();
+        public Task<object?> Send(object request) => throw new HttpRequestException("chat client unavailable");
 
         public Task Publish(INotification notification) => throw new NotSupportedException();
     }

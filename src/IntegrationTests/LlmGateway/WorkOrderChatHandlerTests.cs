@@ -45,7 +45,7 @@ public class WorkOrderChatHandlerTests : LlmTestBase
     [LlmTest]
     public async Task Handle_WithListEmployeesPrompt_ReturnsEmployeeData()
     {
-        new ZDataLoader().LoadData();
+        ZDataLoaderFixture.LoadData();
         var workOrder = Faker<WorkOrder>();
         var handler = TestHost.GetRequiredService<WorkOrderChatHandler>();
         var query = new WorkOrderChatQuery("list all employees", workOrder.Number!);

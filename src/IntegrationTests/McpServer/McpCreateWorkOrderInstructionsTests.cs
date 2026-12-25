@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 using ClearMeasure.Bootcamp.McpServer.Tools;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer;

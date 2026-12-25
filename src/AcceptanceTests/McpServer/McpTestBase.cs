@@ -9,7 +9,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.McpServer;
 /// <summary>
 /// Base fixture for MCP acceptance tests. Provides shared connect/teardown boilerplate.
 /// </summary>
-public abstract class McpTestBase : IDisposable
+public abstract class McpTestBase
 {
     protected McpTestHelper? McpHelper { get; private set; }
 
@@ -29,16 +29,15 @@ public abstract class McpTestBase : IDisposable
     }
 
     [TearDown]
-    public void McpTearDown()
+    public async Task McpTearDownAsync()
     {
-        McpHelper?.Dispose();
+        if (McpHelper != null)
+        {
+            await McpHelper.DisposeAsync();
+        }
+
         McpHelper = null;
     }
 
     protected McpTestHelper Helper => McpHelper ?? throw new InvalidOperationException("McpHelper not initialized");
-
-    public void Dispose()
-    {
-        McpHelper?.Dispose();
-    }
 }

@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.DemoData;
 using Microsoft.EntityFrameworkCore;
 

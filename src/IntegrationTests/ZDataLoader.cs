@@ -8,8 +8,12 @@ namespace ClearMeasure.Bootcamp.IntegrationTests;
 [SetUpFixture]
 public class ZDataLoaderFixture
 {
-    [OneTimeSetUp]
-    public void RunBeforeAnyTests()
+    /// <summary>
+    /// Cleans the database, seeds demo employees and Christmas concert work orders.
+    /// Called automatically by <see cref="RunBeforeAnyTests"/> and available for
+    /// tests that need to reset shared state explicitly.
+    /// </summary>
+    public static void LoadData()
     {
         // Clean database before seeding demo data
         using (var context = TestHost.GetRequiredService<DbContext>())
@@ -26,6 +30,9 @@ public class ZDataLoaderFixture
         // Load Christmas Concert Work Orders
         LoadChristmasConcertWorkOrders();
     }
+
+    [OneTimeSetUp]
+    public void RunBeforeAnyTests() => LoadData();
 
     private static void LoadChristmasConcertWorkOrders()
     {

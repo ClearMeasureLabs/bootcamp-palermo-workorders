@@ -34,6 +34,6 @@ public abstract class TestWebApplicationFactory : WebApplicationFactory<UiServer
             config.AddInMemoryCollection(GetConfigurationOverrides());
         });
 
-        ConfigureServices(builder.Services);
+        builder.ConfigureServices(ConfigureServices);
     }
 }
