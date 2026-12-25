@@ -21,10 +21,17 @@ internal static class McpLoopbackHttpClient
             return null;
         }
 
+        // MA0039 is intentionally suppressed here. This is a loopback-only allowance for the
+        // untrusted ASP.NET development certificate: it is gated on IsLoopback above, still
+        // enforces hostname matching (IsAcceptable tolerates only chain-validation errors, not
+        // name mismatches), and every non-loopback endpoint returns null so it falls through to
+        // the shared factory client with normal certificate validation.
+#pragma warning disable MA0039 // Intentional dev-certificate allowance, scoped to loopback.
         var handler = new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = (_, _, _, errors) => IsAcceptable(errors)
         };
+#pragma warning restore MA0039
         return new HttpClient(handler);
     }
 
