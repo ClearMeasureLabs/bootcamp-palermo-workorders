@@ -14,7 +14,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldFindEmployeeByUsername()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var one = new Employee("1", "first1", "last1", "email1");
         var two = new Employee("2", "first2", "last2", "email2");
@@ -36,7 +36,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldGetAllEmployees()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var one = new Employee("1", "first1", "last1", "email1");
         var two = new Employee("2", "first2", "last2", "email2");
@@ -63,7 +63,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldPersistPreferredLanguage()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee = new Employee("testuser", "Test", "User", "test@test.com") { PreferredLanguage = "fr-FR" };
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -82,7 +82,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldPersistDefaultPreferredLanguage()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee = new Employee("testuser", "Test", "User", "test@test.com");
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -101,7 +101,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task Should_ReturnStoredEmployeeNames_Unchanged_When_EmployeeGetAllQueryHandled()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var one = new Employee("1", "first1", "last1", "email1");
         var two = new Employee("2", "First2", "Last2", "email2");
@@ -126,7 +126,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task Should_NotMutateEmployeeRecords_When_LoginPageLoadsEmployees()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var homer = new Employee("hsimpson", "Homer", "Simpson", "homer@test.com");
         await using (var context = TestHost.GetRequiredService<DbContext>())

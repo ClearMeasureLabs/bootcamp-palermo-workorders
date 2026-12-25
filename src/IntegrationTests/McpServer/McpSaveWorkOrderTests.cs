@@ -18,7 +18,7 @@ public class McpSaveWorkOrderTests
     [SetUp]
     public void Setup()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
     }
 
     [Test]

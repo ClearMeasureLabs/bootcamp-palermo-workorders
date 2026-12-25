@@ -9,7 +9,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldSaveRolesWithEmployee()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var role1 = new Role("foo", false, false);
         var role2 = new Role("bar", true, true);
@@ -38,7 +38,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldPersistLastNameUpTo120Characters()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var longLastName = new string('A', 120);
         var emp = new Employee("user120", "First", longLastName, "email120@example.com");
@@ -59,7 +59,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldPersistMiddleName()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var emp = new Employee("usermiddle", "First", "Last", "emailmiddle@example.com") { MiddleName = "Middle" };
 
@@ -79,7 +79,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldPersistNullMiddleName()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var emp = new Employee("usernomiddle", "First", "Last", "emailnomiddle@example.com") { MiddleName = null };
 
@@ -99,7 +99,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldPersistMiddleNameUpTo100Characters()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var longMiddleName = new string('M', 100);
         var emp = new Employee("user100", "First", "Last", "email100@example.com") { MiddleName = longMiddleName };

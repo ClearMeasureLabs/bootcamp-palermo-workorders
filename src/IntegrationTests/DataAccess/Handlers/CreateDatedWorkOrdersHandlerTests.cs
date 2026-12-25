@@ -44,7 +44,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_ShouldPersistNullAndDateWithoutUtcShift()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var withDate = new WorkOrder
@@ -86,7 +86,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_ShouldCreateTenInOneTransaction()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("tlovejoy", "Timothy", "Lovejoy", "t@test.com");
         var assignee = new Employee("gwillie", "Groundskeeper Willie", "MacDougal", "w@test.com");
@@ -128,7 +128,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_WhenAssigneeMissing_CreatesZero()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("tlovejoy", "Timothy", "Lovejoy", "t@test.com");
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -157,7 +157,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_WhenDueDatesEmpty_CreatesZero()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var bus = TestHost.GetRequiredService<IBus>();
         var result = await bus.Send(new CreateDatedWorkOrdersCommand(
@@ -175,7 +175,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_WhenBatchExceedsLimit_CreatesZero()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var dueDates = Enumerable.Range(0, CreateDatedWorkOrdersCommand.MaximumBatchSize + 1)
             .Select(i => new DateOnly(2026, 8, 29).AddDays(i))
@@ -199,7 +199,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_WhenCreatorMissing_CreatesZero()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var assignee = new Employee("gwillie", "Groundskeeper Willie", "MacDougal", "w@test.com");
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -228,7 +228,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_WhenPartialBatchFails_RollsBackAll()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("tlovejoy", "Timothy", "Lovejoy", "t@test.com");
         var assignee = new Employee("gwillie", "Groundskeeper Willie", "MacDougal", "w@test.com");
@@ -270,7 +270,7 @@ public class CreateDatedWorkOrdersHandlerTests
     [Test]
     public async Task Handle_WhenTelemetryPublishFails_ReturnsCommittedWorkOrders()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("tlovejoy", "Timothy", "Lovejoy", "t@test.com");
         var assignee = new Employee("gwillie", "Groundskeeper Willie", "MacDougal", "w@test.com");

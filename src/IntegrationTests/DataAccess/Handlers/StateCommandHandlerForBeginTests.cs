@@ -12,7 +12,7 @@ public class StateCommandHandlerForBeginTests : IntegratedTestBase
     [Test]
     public async Task ShouldBeginWorkOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;

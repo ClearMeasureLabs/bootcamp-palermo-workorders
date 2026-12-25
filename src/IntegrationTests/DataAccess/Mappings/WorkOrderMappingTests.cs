@@ -11,7 +11,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldMapWorkOrderBasicProperties()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -56,7 +56,7 @@ public class WorkOrderMappingTests
     [Test]
     public async Task ShouldSaveWorkOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("1", "1", "1", "1");
         var assignee = new Employee("2", "2", "2", "2");
@@ -106,7 +106,7 @@ public class WorkOrderMappingTests
     [Test]
     public async Task ShouldSaveAuditEntries()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("1", "1", "1", "1");
         var assignee = new Employee("2", "2", "2", "2");
@@ -145,7 +145,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldMapWorkOrderWithCreatorAndAssignee()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var assignee = new Employee("assignee1", "Jane", "Smith", "jane@example.com");
@@ -183,7 +183,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldMapWorkOrderStatusConversion()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -215,7 +215,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldEnforceRequiredProperties()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -238,7 +238,7 @@ public class WorkOrderMappingTests
     {
         SqlServerTestAssumptions.RequireSqlServer();
 
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         // WorkOrder.Description setter truncates to 4000 before EF sees the value, so length violations
@@ -266,7 +266,7 @@ public class WorkOrderMappingTests
     {
         SqlServerTestAssumptions.RequireSqlServer();
 
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -291,7 +291,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldSupportMaxLengthRoomNumber()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var room = new string('R', WorkOrder.RoomNumberMaxLength);
@@ -326,7 +326,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldRoundTripCustomerRep()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -359,7 +359,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldPersistNullCustomerRep()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -392,7 +392,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldSupportMaxLengthCustomerRep()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var customerRep = new string('C', WorkOrder.CustomerRepMaxLength);
@@ -427,7 +427,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldEagerFetchCreatorAndAssigneeByDefault()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var assignee = new Employee("assignee1", "Jane", "Smith", "jane@example.com");
@@ -471,7 +471,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldPersistNullInstructionsForLegacyWorkOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var workOrder = new WorkOrder
@@ -503,7 +503,7 @@ public class WorkOrderMappingTests
     [Test]
     public void ShouldPersistInstructionsAtMaxLength()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("creator1", "John", "Doe", "john@example.com");
         var longInstructions = new string('I', 4001);

@@ -20,7 +20,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldClearAssigneeAndDate_WhenCancelOnExistingAssignedRowAfterRemoting()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = Faker<Employee>();
         creator.UserName = "tlovejoy";
@@ -81,7 +81,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldPersistAssignedStatusAndDate_WhenSaveDraftThenRemotedAssign_OnExistingId()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = Faker<Employee>();
         creator.UserName = "tlovejoy";
@@ -176,7 +176,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldKeepAddPathAssignedDateAndStatusWhenIdEmpty()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
@@ -208,7 +208,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldLeaveNearbyInProgressUnchangedWhenAssigningDifferentDraft()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = Faker<Employee>();
         var assignee = Faker<Employee>();

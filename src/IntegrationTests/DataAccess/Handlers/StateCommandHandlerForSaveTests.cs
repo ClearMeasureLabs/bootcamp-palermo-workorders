@@ -12,7 +12,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldSaveWorkOrderBySavingDraft()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var currentUser = Faker<Employee>();
         currentUser.Id = Guid.NewGuid();
@@ -46,7 +46,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldSaveWorkOrderWithAssigneeAndCreator()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var workOrder = Faker<WorkOrder>();
         var currentUser = Faker<Employee>();
@@ -83,7 +83,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldUpdateWorkOrderWithAssigneeAndCreator()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var workOrder = Faker<WorkOrder>();
         var currentUser = Faker<Employee>();
@@ -124,7 +124,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldUpdateWorkOrderWithAssigneeAndCreatorWithRemotedOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var workOrder = Faker<WorkOrder>();
         var currentUser = Faker<Employee>();

@@ -13,7 +13,7 @@ public class WorkOrderCountByStatusQueryHandlerTests
     [Test]
     public async Task ShouldReturnLiveCountsFromDatabase()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("wocbs_user", "First", "Last", "email@test.com");
 

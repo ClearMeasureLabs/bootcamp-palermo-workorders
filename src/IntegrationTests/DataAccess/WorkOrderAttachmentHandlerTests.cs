@@ -13,7 +13,7 @@ public class WorkOrderAttachmentHandlerTests : IntegratedTestBase
     [Test]
     public async Task AddAttachmentMetadataCommand_ShouldPersistAttachment()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var uploader = new Employee("jpalermo", "Jeffrey", "Palermo", "jp@example.com");
         var workOrder = new WorkOrder { Number = "WO-001", Creator = uploader };
@@ -47,7 +47,7 @@ public class WorkOrderAttachmentHandlerTests : IntegratedTestBase
     [Test]
     public async Task WorkOrderAttachmentsQuery_ShouldReturnAttachmentsForWorkOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var uploader = new Employee("jpalermo", "Jeffrey", "Palermo", "jp@example.com");
         var workOrder = new WorkOrder { Number = "WO-002", Creator = uploader };
@@ -73,7 +73,7 @@ public class WorkOrderAttachmentHandlerTests : IntegratedTestBase
     [Test]
     public async Task WorkOrderAttachmentsQuery_ShouldReturnEmptyForWorkOrderWithNoAttachments()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("jpalermo", "Jeffrey", "Palermo", "jp@example.com");
         var workOrder = new WorkOrder { Number = "WO-003", Creator = creator };

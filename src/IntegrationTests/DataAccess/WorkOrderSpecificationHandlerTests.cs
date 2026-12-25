@@ -20,7 +20,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task ShouldSearchBySpecificationWithAssignee()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee1 = new Employee("1", "1", "1", "1");
         var employee2 = new Employee("2", "2", "2", "2");
@@ -59,7 +59,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task ShouldSearchBySpecificationWithCreator()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator1 = new Employee("1", "1", "1", "1");
         var creator2 = new Employee("2", "2", "2", "2");
@@ -96,7 +96,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task ShouldSearchBySpecificationWithFullSpecification()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee1 = new Employee("1", "1", "1", "1");
         var employee2 = new Employee("2", "2", "2", "2");
@@ -139,7 +139,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task ShouldSearchBySpecificationWithStatus()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee1 = new Employee("1", "1", "1", "1");
         var employee2 = new Employee("2", "2", "2", "2");
@@ -180,7 +180,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task ShouldSearchWithEmptySpecificationAndReturnAll()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee = new Employee("1", "1", "1", "1");
         var order1 = new WorkOrder { Creator = employee, Assignee = employee, Number = "123" };
@@ -205,7 +205,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task SearchShouldReturnHydratedEmployeesWithWorkOrders()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = new Employee("1", "John", "Doe", "john.doe@example.com");
         var assignee = new Employee("2", "Jane", "Smith", "jane.smith@example.com");
@@ -255,7 +255,7 @@ public class WorkOrderSpecificationHandlerTests
     [Test]
     public async Task ShouldReturnOnlyOverdueWorkOrders_WhenOverdueOnlyFilterIsTrue()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee = new Employee("1", "1", "1", "1");
         var overdueOrder = new WorkOrder

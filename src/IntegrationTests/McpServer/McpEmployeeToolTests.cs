@@ -13,7 +13,7 @@ public class McpEmployeeToolTests
     [SetUp]
     public void Setup()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
     }
 
     [Test]
