@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class NavMenuTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task Counter_NavLink_ShouldNotBeVisible()
     {
         await LoginAsCurrentUser();
@@ -17,7 +17,7 @@ public class NavMenuTests : AcceptanceTestBase
         await Expect(counterLink).Not.ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task FetchData_NavLink_ShouldNotBeVisible()
     {
         await LoginAsCurrentUser();
@@ -30,7 +30,7 @@ public class NavMenuTests : AcceptanceTestBase
 
     // Opening the page needs no chat client, unlike the chat tests in AiAgentPageTests, which are
     // Explicit: this is the test that opens the AI Agent screen in every run.
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task AiAgent_NavLink_ShouldOpenAiAgentPage()
     {

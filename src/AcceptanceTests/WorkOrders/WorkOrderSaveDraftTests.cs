@@ -9,7 +9,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderSaveDraftTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLoadScreenForNewWorkOrder()
     {
         await LoginAsCurrentUser();
@@ -17,7 +17,7 @@ public class WorkOrderSaveDraftTests : AcceptanceTestBase
         await Page.WaitForURLAsync("**/workorder/manage?mode=New");
     }
 
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task ShouldCreateNewWorkOrderAndVerifyOnSearchScreen()
     {
@@ -61,7 +61,7 @@ public class WorkOrderSaveDraftTests : AcceptanceTestBase
         rehydratedOrder.CreatedDate.TruncateToMinute().ShouldBe(displayedDate);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSaveWorkOrderWithBlankInstructions()
     {
         await LoginAsCurrentUser();
@@ -98,7 +98,7 @@ public class WorkOrderSaveDraftTests : AcceptanceTestBase
         rehydratedOrder.Instructions.ShouldBe(string.Empty);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldAssignEmployeeAndSave()
     {
         await LoginAsCurrentUser();
@@ -148,7 +148,7 @@ public class WorkOrderSaveDraftTests : AcceptanceTestBase
         rehydratedOrder.CreatedDate.TruncateToMinute().ShouldBe(displayedDate);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task WorkOrderManage_InstructionsTextareaShouldCarryMaxLength4000()
     {
         await LoginAsCurrentUser();
@@ -159,7 +159,7 @@ public class WorkOrderSaveDraftTests : AcceptanceTestBase
         await Expect(instructionsField).ToHaveAttributeAsync("maxlength", WorkOrder.InstructionsMaxLength.ToString());
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRejectInstructionsOverMaxLengthWithValidationMessage()
     {
         await LoginAsCurrentUser();

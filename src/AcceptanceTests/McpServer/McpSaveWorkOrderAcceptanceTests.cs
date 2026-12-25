@@ -41,7 +41,7 @@ public class McpSaveWorkOrderAcceptanceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowSavedTitleAndClearedDueDateOnManageAndSearch()
     {
         await LoginAsTlovejoyAsync();
@@ -98,7 +98,7 @@ public class McpSaveWorkOrderAcceptanceTests : AcceptanceTestBase
         await Expect(dueDateCell).Not.ToHaveClassAsync(new Regex("due-date-today|due-date-overdue"));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowChicagoTodayDueDateWithYellowOnManageAndSearch()
     {
         await LoginAsTlovejoyAsync();
@@ -141,7 +141,7 @@ public class McpSaveWorkOrderAcceptanceTests : AcceptanceTestBase
         (await BackgroundColorAsync(dueDateCell)).ShouldBe(DueTodayBackground);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldTruncate4001CharacterInstructionsOnManageEditWithoutValidationBanner()
     {
         await LoginAsTlovejoyAsync();
@@ -175,7 +175,7 @@ public class McpSaveWorkOrderAcceptanceTests : AcceptanceTestBase
         await Expect(Page.GetByText("Instructions cannot exceed 4000 characters.")).Not.ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldFailSaveForAssignedWorkOrderWithoutChangingManageFields()
     {
         await LoginAsTlovejoyAsync();
@@ -218,7 +218,7 @@ public class McpSaveWorkOrderAcceptanceTests : AcceptanceTestBase
             .ToHaveTextAsync("Assigned");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldFailSaveForNonCreatorWithoutChangingManageFields()
     {
         await LoginAsTlovejoyAsync();

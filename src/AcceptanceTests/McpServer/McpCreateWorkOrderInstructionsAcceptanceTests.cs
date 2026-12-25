@@ -36,7 +36,7 @@ public class McpCreateWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowExplicitInstructionsOnManageEditAfterMcpCreate()
     {
         await LoginAsTlovejoyAsync();
@@ -65,7 +65,7 @@ public class McpCreateWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         await Expect(instructionsField).Not.ToHaveValueAsync(description);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSaveSuccessfullyWhenInstructionsOmittedAfterMcpCreate()
     {
         await LoginAsTlovejoyAsync();
@@ -93,7 +93,7 @@ public class McpCreateWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         await Expect(instructionsField).ToHaveValueAsync(string.Empty);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSaveSuccessfullyWhenInstructionsEmptyAfterMcpCreate()
     {
         await LoginAsTlovejoyAsync();
@@ -122,7 +122,7 @@ public class McpCreateWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         await Expect(instructionsField).ToHaveValueAsync(string.Empty);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldTruncate4001CharacterInstructionsOnManageEditWithoutValidationBanner()
     {
         await LoginAsTlovejoyAsync();

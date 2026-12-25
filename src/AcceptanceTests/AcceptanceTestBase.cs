@@ -21,21 +21,29 @@ public class TestState
 {
     public required IPage Page { get; init; }
     public required IBrowserContext BrowserContext { get; init; }
-    public required IBrowser Browser { get; init; }
     public Employee CurrentUser { get; init; } = null!;
     public required string TestTag { get; init; }
 }
 
 /// <summary>
 /// Base class for acceptance tests supporting parallel execution with ParallelScope.Children.
-/// Each test gets its own browser, page, user, and test tag for complete isolation.
-/// Does not inherit from PageTest to avoid thread-safety issues with Playwright's internal collections.
+/// Each test gets its own isolated BrowserContext (from the single shared browser launched by
+/// ServerFixture), page, user, and test tag. Browser contexts are isolated (separate
+/// cookies/storage) and cheap to create, so the suite launches one Chromium instead of one
+/// per test. Does not inherit from PageTest to avoid thread-safety issues with Playwright's
+/// internal collections.
 /// </summary>
 public abstract class AcceptanceTestBase
 {
     private static readonly ConcurrentDictionary<string, TestState> TestStates = new();
-    
-    private bool? Headless { get; } = ServerFixture.HeadlessTestBrowser;
+
+    /// <summary>
+    /// Consistent timeout budget for element interaction waits in the Click/Input/Select helpers.
+    /// Matches the 30s expect-timeout budget set in ServerFixture.OneTimeSetUp; Playwright's
+    /// auto-retrying waits replace the former triple-poll visibility hacks that masked races.
+    /// </summary>
+    private const int ElementTimeoutMs = 30_000;
+
     private bool SkipScreenshotsForSpeed { get; } = ServerFixture.SkipScreenshotsForSpeed;
     protected IBus Bus => TestHost.GetRequiredService<IBus>();
 
@@ -72,8 +80,6 @@ public abstract class AcceptanceTestBase
     /// </summary>
     protected string TestTag => State.TestTag;
 
-    private static readonly Random RandomPosition = new();
-
     protected virtual bool RequiresBrowser => true;
 
     [SetUp]
@@ -84,23 +90,17 @@ public abstract class AcceptanceTestBase
         var testTag = Guid.NewGuid().ToString("N")[..8];
         var currentUser = CreateTestUser(testTag);
 
-        var x = RandomPosition.Next(0, 1200);
-        var y = RandomPosition.Next(0, 700);
-        var browser = await ServerFixture.Playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
-        {
-            Headless = Headless,
-            SlowMo = ServerFixture.SlowMo,
-            Args = [$"--window-position={x},{y}", "--window-size=800,600"]
-        });
-
-        var browserContext = await browser.NewContextAsync(new BrowserNewContextOptions
+        // Per-test isolation comes from a fresh BrowserContext on the shared browser —
+        // contexts have separate cookies/storage and are cheap to create, so no per-test
+        // browser launch (and no randomized --window-position) is needed.
+        var browserContext = await ServerFixture.SharedBrowser.NewContextAsync(new BrowserNewContextOptions
         {
             BaseURL = ServerFixture.ApplicationBaseUrl,
             IgnoreHTTPSErrors = true,
             ViewportSize = new ViewportSize { Width = 800, Height = 600 }
         });
         browserContext.SetDefaultTimeout(60_000);
-        
+
         await browserContext.Tracing.StartAsync(new TracingStartOptions
         {
             Title = $"{TestContext.CurrentContext.Test.ClassName}.{TestContext.CurrentContext.Test.Name}",
@@ -110,16 +110,15 @@ public abstract class AcceptanceTestBase
         });
 
         var page = await browserContext.NewPageAsync().ConfigureAwait(false);
-        
+
         var state = new TestState
         {
             Page = page,
             BrowserContext = browserContext,
-            Browser = browser,
             CurrentUser = currentUser,
             TestTag = testTag
         };
-        
+
         TestStates[TestId] = state;
 
         const int maxRetries = 3;
@@ -148,7 +147,7 @@ public abstract class AcceptanceTestBase
         await SafeStopTracingAsync(state);
         await SafeCloseAsync(() => state.Page.CloseAsync(), "Page");
         await SafeCloseAsync(() => state.BrowserContext.CloseAsync(), "BrowserContext");
-        await SafeCloseAsync(() => state.Browser.CloseAsync(), "Browser");
+        // The shared browser is owned by ServerFixture and closed in OneTimeTearDown.
     }
 
     private async Task SafeStopTracingAsync(TestState state)
@@ -246,54 +245,24 @@ public abstract class AcceptanceTestBase
     }
 
     /// <summary>
-    /// Clicks an element by data-testid. Uses EvaluateAsync to trigger the click so Playwright does not
-    /// wait for a full page navigation; Blazor WASM uses client-side routing, so navigation never
-    /// "finishes" in the classic sense and would cause a 60s timeout. Callers that need to wait for a
-    /// new view should use WaitForURLAsync or similar after Click.
+    /// Clicks an element by data-testid. Waits once for visibility with the consistent
+    /// <see cref="ElementTimeoutMs"/> budget (Playwright's auto-retrying wait replaces the former
+    /// triple-poll hack), then triggers the click via EvaluateAsync so Playwright does not wait for
+    /// a full page navigation; Blazor WASM uses client-side routing, so navigation never "finishes"
+    /// in the classic sense and would cause a 60s timeout. Callers that need to wait for a new view
+    /// should use WaitForURLAsync or similar after Click.
     /// </summary>
     protected async Task Click(string elementTestId)
     {
         await TakeScreenshotAsync();
         var locator = Page.GetByTestId(elementTestId);
-        await WaitForIfHiddenAsync(locator);
-        await WaitForIfHiddenAsync(locator);
-        await WaitForIfHiddenAsync(locator);
-        await FocusIfVisibleAsync(locator);
-        await BlurIfVisibleAsync(locator);
-        await EvaluateClickIfVisibleAsync(locator);
-    }
-
-    private static async Task WaitForIfHiddenAsync(ILocator locator)
-    {
-        if (!await locator.IsVisibleAsync())
+        await locator.WaitForAsync(new LocatorWaitForOptions
         {
-            await locator.WaitForAsync();
-        }
-    }
-
-    private static async Task FocusIfVisibleAsync(ILocator locator)
-    {
-        if (await locator.IsVisibleAsync())
-        {
-            await locator.FocusAsync();
-        }
-    }
-
-    private static async Task BlurIfVisibleAsync(ILocator locator)
-    {
-        if (await locator.IsVisibleAsync())
-        {
-            await locator.BlurAsync();
-        }
-    }
-
-    private static async Task EvaluateClickIfVisibleAsync(ILocator locator)
-    {
-        if (!await locator.IsVisibleAsync())
-        {
-            return;
-        }
-
+            State = WaitForSelectorState.Visible,
+            Timeout = ElementTimeoutMs
+        });
+        await locator.FocusAsync();
+        await locator.BlurAsync();
         await locator.EvaluateAsync("el => el.click()");
     }
 
@@ -304,46 +273,64 @@ public abstract class AcceptanceTestBase
     protected async Task WaitForNewWorkOrderFormReadyAsync()
     {
         var woNumberLocator = Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber));
-        await Expect(woNumberLocator).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
+        await Expect(woNumberLocator).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = ElementTimeoutMs });
     }
 
     protected async Task Input(string elementTestId, string? value)
     {
         var locator = Page.GetByTestId(elementTestId);
-        if (!await locator.IsVisibleAsync()) await locator.WaitForAsync();
-        if (!await locator.IsVisibleAsync()) await locator.WaitForAsync();
-        if (!await locator.IsVisibleAsync()) await locator.WaitForAsync();
-        await Expect(locator).ToBeVisibleAsync();
+        await locator.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = ElementTimeoutMs
+        });
+        await Expect(locator).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = ElementTimeoutMs });
 
-        // Under parallel load, the Blazor WASM page may render with disabled fields
-        // before the server responds with state commands. Retry with a page reload
-        // if the field is not editable within a short window.
-        if (!await locator.IsEditableAsync())
+        // Under parallel load, the Blazor WASM page may render with disabled fields before the
+        // server responds with state commands. ToBeEditableAsync auto-retries within the
+        // consistent timeout budget; only if the field never becomes editable do we reload once
+        // (stale circuit fallback) and wait again with the same budget.
+        try
+        {
+            await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = ElementTimeoutMs });
+        }
+        catch (PlaywrightException)
         {
             await Page.ReloadAsync();
             await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = ElementTimeoutMs });
         }
 
-        await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = 30_000 });
         await locator.ClearAsync();
         await locator.FillAsync(value ?? "");
         await locator.BlurAsync();
 
-        await Expect(locator).ToHaveValueAsync(value ?? "");
+        await Expect(locator).ToHaveValueAsync(value ?? "", new LocatorAssertionsToHaveValueOptions { Timeout = ElementTimeoutMs });
     }
 
     protected async Task Select(string elementTestId, string? value)
     {
         var locator = Page.GetByTestId(elementTestId);
-        await Expect(locator).ToBeVisibleAsync();
+        await locator.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = ElementTimeoutMs
+        });
+        await Expect(locator).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = ElementTimeoutMs });
 
-        if (!await locator.IsEditableAsync())
+        // Same disabled-field race as Input: wait with the consistent budget, reload once only
+        // if the control never becomes editable.
+        try
+        {
+            await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = ElementTimeoutMs });
+        }
+        catch (PlaywrightException)
         {
             await Page.ReloadAsync();
             await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = ElementTimeoutMs });
         }
 
-        await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = 30_000 });
         await locator.SelectOptionAsync(value ?? "");
     }
 

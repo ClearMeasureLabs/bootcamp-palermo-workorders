@@ -36,6 +36,15 @@ public class ServerFixture
     /// </summary>
     public static IPlaywright Playwright { get; private set; } = null!;
 
+    /// <summary>
+    /// Single Chromium instance shared by all tests. Launched once in <see cref="OneTimeSetUp"/>
+    /// and closed in <see cref="OneTimeTearDown"/>. Per-test isolation comes from a dedicated
+    /// <see cref="IBrowserContext"/> created in AcceptanceTestBase.SetUpAsync — contexts are
+    /// isolated (separate cookies/storage) and cheap, so ~135 browser launches collapse to one.
+    /// IBrowser is safe for concurrent NewContextAsync calls across NUnit worker threads.
+    /// </summary>
+    public static IBrowser SharedBrowser { get; private set; } = null!;
+
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
@@ -56,6 +65,16 @@ public class ServerFixture
         Assertions.SetDefaultExpectTimeout(30_000);
 
         Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
+
+        // Launch the single shared Chromium once for the whole run. Window position is no longer
+        // randomized (per-test BrowserContext isolation makes it unnecessary), and window size is
+        // fixed at 800x600 to match the per-context ViewportSize.
+        SharedBrowser = await Playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+        {
+            Headless = HeadlessTestBrowser,
+            SlowMo = SlowMo,
+            Args = ["--window-size=800,600"]
+        });
 
         if (StartLocalServer)
         {
@@ -533,6 +552,13 @@ public class ServerFixture
         await ProcessCleanupHelper.StopServerProcessAsync(_serverProcess, ApplicationBaseUrl);
         try { _serverProcess?.Dispose(); } catch (ObjectDisposedException) { }
         _serverProcess = null;
+
+        // Close the shared browser before disposing Playwright.
+        if (SharedBrowser != null)
+        {
+            try { await SharedBrowser.CloseAsync(); } catch (Exception ex) { TestContext.Out.WriteLine($"OneTimeTearDown: ignoring shared browser close failure: {ex.GetType().Name}: {ex.Message}"); }
+            SharedBrowser = null!;
+        }
         Playwright.Dispose();
     }
 }

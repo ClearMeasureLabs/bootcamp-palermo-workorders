@@ -14,7 +14,7 @@ public class ClientHealthCheckTests : AcceptanceTestBase
         nameof(HealthStatus.Unhealthy)
     ];
 
-    [Test, Retry(2)]
+    [Test]
     public async Task FirstStartShouldValidateClientHealthChecks()
     {
         await Page.GotoAsync("/_clienthealthcheck");
@@ -25,7 +25,7 @@ public class ClientHealthCheckTests : AcceptanceTestBase
         AcceptableHealthStatuses.ShouldContain(innerTextAsync);
     }
 
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task Should_NavigateToHealthCheck_WhenGearIconClicked()
     {
@@ -43,7 +43,7 @@ public class ClientHealthCheckTests : AcceptanceTestBase
         AcceptableHealthStatuses.ShouldContain(innerTextAsync);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task FirstStartShouldValidateServerHealthChecks()
     {
         await Page.GotoAsync("/_healthcheck");
@@ -53,7 +53,7 @@ public class ClientHealthCheckTests : AcceptanceTestBase
             content.Contains(s, StringComparison.OrdinalIgnoreCase));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task HealthCheckEndpoint_ShouldReturnHealthy()
     {
         await Page.GotoAsync("/_healthcheck");

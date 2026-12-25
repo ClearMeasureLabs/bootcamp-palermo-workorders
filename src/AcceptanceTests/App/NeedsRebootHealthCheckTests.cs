@@ -31,7 +31,7 @@ public class NeedsRebootHealthCheckTests : AcceptanceTestBase
         await client.GetAsync("/_demo/setneedsreboot/false");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SetNeedsRebootTrue_HealthCheckReturnsUnhealthy()
     {
         using var client = CreateHttpClient();
@@ -46,7 +46,7 @@ public class NeedsRebootHealthCheckTests : AcceptanceTestBase
         healthBody.ShouldContain("Unhealthy");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SetNeedsRebootFalse_HealthCheckDoesNotReturnUnhealthy()
     {
         using var client = CreateHttpClient();
@@ -62,7 +62,7 @@ public class NeedsRebootHealthCheckTests : AcceptanceTestBase
         healthBody.ShouldNotContain("Unhealthy");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SetNeedsRebootRoute_ReturnsSummaryText()
     {
         using var client = CreateHttpClient();
@@ -78,7 +78,7 @@ public class NeedsRebootHealthCheckTests : AcceptanceTestBase
         falseText.ShouldBe("NeedsReboot set to False");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SetNeedsRebootTrue_DetailedHealthCheckShowsCorruptionMessage()
     {
         using var client = CreateHttpClient();

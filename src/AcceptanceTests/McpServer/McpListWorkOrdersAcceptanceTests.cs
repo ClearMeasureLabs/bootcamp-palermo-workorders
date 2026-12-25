@@ -38,7 +38,7 @@ public class McpListWorkOrdersAcceptanceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMatchMcpUsernameFiltersToPortalSearch()
     {
         var seededNumbers = await SeedParityWorkOrders();

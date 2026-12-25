@@ -40,7 +40,7 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMatchGetWorkOrderDetailWithManageWhenInstructionsSet()
     {
         await LoginAsTlovejoyAsync();
@@ -120,7 +120,7 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         unknownResult.ShouldBe("No work order found with number 'ZZ9103'.");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMatchEmptyManageInstructionsWithPresentEmptyGetProperty()
     {
         await LoginAsTlovejoyAsync();

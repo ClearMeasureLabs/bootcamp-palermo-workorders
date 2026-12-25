@@ -46,7 +46,7 @@ public class WorkOrderSaveThenAssignPersistenceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldKeepAssignedAfterSaveThenAssign_Reload_WillieAssignedToMe_AndGetWorkOrder()
     {
         var token = TestTag[..4];

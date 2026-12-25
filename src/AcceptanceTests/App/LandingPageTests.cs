@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class LandingPageTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_DisplayChurchTitle_WithDarkGreyColor()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -18,7 +18,7 @@ public class LandingPageTests : AcceptanceTestBase
         titleColor.ShouldBe("rgb(169, 169, 169)");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_DisplayGreetingBanner_WithExpectedText()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);

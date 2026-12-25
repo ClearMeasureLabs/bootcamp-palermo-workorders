@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class NavRailToggleTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldHideAndShowNavigationRail_OnWideViewport_AfterLogin()
     {
         await LoginAsCurrentUser();
@@ -30,7 +30,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         Page.Url.ShouldBe(urlBefore);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldKeepAriaExpandedInSyncWithNavVisibility()
     {
         await LoginAsCurrentUser();
@@ -51,7 +51,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         (await toggle.GetAttributeAsync("title"))!.ShouldContain("Hide");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldExpandContentArea_WhenNavHidden_OnWorkOrderPage()
     {
         await LoginAsCurrentUser();
@@ -70,7 +70,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         Page.Url.ShouldBe(urlBefore);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldOpenAndCloseMobileOverlay_WhenNarrowViewport()
     {
         await LoginAsCurrentUser();
@@ -93,7 +93,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         await Expect(toggle).ToBeFocusedAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowBackdrop_WhenNavOpenOnMobile()
     {
         await LoginAsCurrentUser();
@@ -118,7 +118,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         await Expect(backdrop).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldDismissNavByTappingBackdrop_OnMobile()
     {
         await LoginAsCurrentUser();
@@ -151,7 +151,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         await Expect(backdrop).ToBeHiddenAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowNavRailToggle_OnAnonymousLandingPage()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);

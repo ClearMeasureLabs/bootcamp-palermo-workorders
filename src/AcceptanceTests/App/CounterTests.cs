@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class CounterTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_DisplayCounterPage_WhenNavigatingFromNav()
     {
         await LoginAsCurrentUser();
@@ -18,7 +18,7 @@ public class CounterTests : AcceptanceTestBase
         await Expect(valueLocator).ToHaveTextAsync("0");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowInitialCountZero_WhenOpeningCounterPage()
     {
         await LoginAsCurrentUser();
@@ -31,7 +31,7 @@ public class CounterTests : AcceptanceTestBase
         await Expect(valueLocator).ToHaveTextAsync("0");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_IncrementCount_WhenClickingAddActivity()
     {
         await LoginAsCurrentUser();
@@ -46,7 +46,7 @@ public class CounterTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Counter.Elements.CounterValue))).ToHaveTextAsync("2");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ResetCountToZero_WhenClickingResetCounter()
     {
         await LoginAsCurrentUser();
@@ -62,7 +62,7 @@ public class CounterTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Counter.Elements.CounterValue))).ToHaveTextAsync("0");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_DisplayPageTitle_WhenOnCounterPage()
     {
         await LoginAsCurrentUser();
@@ -73,7 +73,7 @@ public class CounterTests : AcceptanceTestBase
         await Expect(Page).ToHaveTitleAsync(new System.Text.RegularExpressions.Regex("Counter.*Church Activity Tracker"));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_DisplaySubtitleContainingVolunteerService_WhenOnCounterPage()
     {
         await LoginAsCurrentUser();

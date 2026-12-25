@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderCustomerRepTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSaveWorkOrderWith50CharacterCustomerRep()
     {
         await LoginAsCurrentUser();
@@ -48,7 +48,7 @@ public class WorkOrderCustomerRepTests : AcceptanceTestBase
         rehydratedOrder.CustomerRep!.Length.ShouldBe(WorkOrder.CustomerRepMaxLength);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRejectCustomerRepLongerThan50Characters()
     {
         await LoginAsCurrentUser();

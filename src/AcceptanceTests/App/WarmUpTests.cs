@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class WarmUpTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task WarmUp_BlazorWasm_LoginLinkVisible()
     {
         var loginLink = Page.GetByTestId("LoginLink");
