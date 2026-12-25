@@ -217,11 +217,17 @@ public static class ServerApplication
         app.MapGrpcService<WorkOrdersGrpcService>();
         app.MapMcp("/mcp");
         app.MapFallback(FallbackToIndexHtml);
-        app.MapGet("/_demo/setneedsreboot/{value:bool}", (bool value) =>
+
+        // S5: Only expose demo endpoints in Development or Testing environments
+        if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
         {
-            NeedsRebootHealthCheck.NeedsReboot = value;
-            return Results.Text($"NeedsReboot set to {value}");
-        });
+            app.MapGet("/_demo/setneedsreboot/{value:bool}", (bool value) =>
+            {
+                NeedsRebootHealthCheck.NeedsReboot = value;
+                return Results.Text($"NeedsReboot set to {value}");
+            });
+        }
+
         app.MapGet("/_version", () =>
         {
             var version = Assembly.GetExecutingAssembly()

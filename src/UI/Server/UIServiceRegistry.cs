@@ -13,6 +13,7 @@ using FluentValidation;
 using Lamar;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using FunJeffreyCustomEventHealthCheck = ClearMeasure.Bootcamp.UI.Shared.FunJeffreyCustomEventHealthCheck;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
@@ -25,15 +26,23 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddValidatorsFromAssemblyContaining<WebServiceMessageValidator>();
         this.AddValidatorsFromAssemblyContaining<EmployeeGetAllQueryValidator>();
 
-        this.AddScoped<DbContext, DataContext>();
+        this.AddScoped<DbContext, DataContext>(serviceRegistry =>
+        {
+            var env = serviceRegistry.GetService<IHostEnvironment>();
+            var enableSensitiveDataLogging = env?.IsDevelopment() ?? false;
+            return new DataContext(
+                serviceRegistry.GetService<IDatabaseConfiguration>()!,
+                enableSensitiveDataLogging,
+                serviceRegistry.GetService<ILogger<DataContext>>());
+        });
 
         this.AddSingleton<RealtimeNotificationHub>();
         this.AddSingleton<IRealtimeNotificationHub>(sp => sp.GetRequiredService<RealtimeNotificationHub>());
 
+        // Register MediatR handlers from UI.Server assembly
         this.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssemblyContaining<UiServiceRegistry>();
-            cfg.RegisterServicesFromAssemblyContaining<HealthCheck>();
         });
         this.AddTransient<IBus>(provider =>
         {
