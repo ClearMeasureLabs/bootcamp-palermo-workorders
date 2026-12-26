@@ -84,6 +84,9 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddSingleton<WorkOrderSearchState>();
 
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();
+        // InteractiveAuto prerender activates UI.Shared screens on the server. Client
+        // convention scanning registers Core services; the server scan does not include Core.
+        this.AddTransient<IWorkOrderBuilder, WorkOrderBuilder>();
 
         // Register AI agent and background service
         this.AddTransient<WorkOrderReformatAgent>();

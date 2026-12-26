@@ -63,7 +63,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         await LoadUserOptions();
         _lastLoadedId = Id ?? string.Empty;
         await LoadWorkOrder();
-
     }
 
     protected override async Task OnParametersSetAsync()
@@ -78,8 +77,17 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         await LoadWorkOrder();
     }
 
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_workOrder is null)
+        {
+            await LoadWorkOrder();
+            if (_workOrder is not null)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+
         // Notify only when the loaded work order actually changes identity (e.g. after
         // LoadWorkOrder() completes for a new navigation), not on every render. Notifying
         // unconditionally on every render forced listeners of WorkOrderSelectedEvent (such as
@@ -91,12 +99,19 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             _lastNotifiedWorkOrder = _workOrder;
             EventBus.Notify(new WorkOrderSelectedEvent(_workOrder));
         }
-        return base.OnAfterRenderAsync(firstRender);
+
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task LoadWorkOrder()
     {
-        var currentUser = (await UserSession!.GetCurrentUserAsync())!;
+        var currentUser = await UserSession!.GetCurrentUserAsync();
+        if (currentUser is null)
+        {
+            // Prerender has no browser session yet. Interactive render retries after login restore.
+            return;
+        }
+
         _preferredLanguage = currentUser.PreferredLanguage;
         WorkOrder workOrder;
 

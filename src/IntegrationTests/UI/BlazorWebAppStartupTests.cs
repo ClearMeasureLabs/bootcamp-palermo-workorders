@@ -69,6 +69,27 @@ public class BlazorWebAppStartupTests
     }
 
     [Test]
+    public async Task NewWorkOrderRoute_ShouldPrerender_WhenRequested()
+    {
+        var response = await _client!.GetAsync("/workorder/manage?mode=New");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var html = await response.Content.ReadAsStringAsync();
+        html.ShouldContain("TechBast Work Order System");
+    }
+
+    [Test]
+    public async Task UnknownRoute_ShouldRenderNotFoundPage_WhenRequested()
+    {
+        var response = await _client!.GetAsync("/this-route-does-not-exist-1842");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var html = await response.Content.ReadAsStringAsync();
+        html.ShouldContain("nothing at this address");
+        html.ShouldContain("CopyrightFooter");
+    }
+
+    [Test]
     public async Task HandOffScript_ShouldBeServed_WhenRequested()
     {
         // MapStaticAssets must serve the framework hand-off script (the classic pitfall:

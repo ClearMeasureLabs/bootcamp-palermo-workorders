@@ -21,6 +21,7 @@ using ChurchBulletin.ServiceDefaults;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.AspNetCore;
+using Toolbelt.Blazor.Extensions.DependencyInjection;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -80,6 +81,8 @@ public static class ServerApplication
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents()
             .AddInteractiveWebAssemblyComponents();
+        builder.Services.AddSpeechSynthesis();
+        builder.Services.AddSpeechRecognition();
         builder.Services.AddControllersWithViews()
             .AddApplicationPart(typeof(DetailedHealthController).Assembly);
         builder.Services.AddApiVersioning(options =>

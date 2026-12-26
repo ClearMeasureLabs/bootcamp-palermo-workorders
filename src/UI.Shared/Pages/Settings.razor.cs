@@ -17,8 +17,9 @@ public partial class Settings : AppComponentBase
         SettingsSubtitle
     }
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Theme JS is unavailable during static prerender; load it after the interactive render.
         await Theme.InitializeAsync();
     }
 
