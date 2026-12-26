@@ -53,6 +53,7 @@ public partial class MainLayout : IAsyncDisposable
     private IJSObjectReference? _jsModule;
     private IJSObjectReference? _navToggleHelper;
     private bool _themeInitialized;
+    private bool _interactive;
     private bool _isNarrowViewport;
     private bool _viewportSynced;
     private bool _navVisible = true;
@@ -132,6 +133,15 @@ public partial class MainLayout : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // OnAfterRender runs only after the interactive circuit starts. Prerendered
+        // markup is visible before click handlers attach, so the layout publishes
+        // data-interactive once that hand-off has happened.
+        if (!_interactive)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+
         // Prerender runs OnAfterRenderAsync before the circuit can issue JS.
         // Retry until the interactive render can import the nav module and theme.
         if (!await TryInitNavAsync())

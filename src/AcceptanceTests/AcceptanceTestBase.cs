@@ -268,9 +268,23 @@ public abstract class AcceptanceTestBase
             State = WaitForSelectorState.Visible,
             Timeout = ElementTimeoutMs
         });
+        await WaitForInteractiveAsync();
         await locator.FocusAsync();
         await locator.BlurAsync();
         await locator.EvaluateAsync("el => el.click()");
+    }
+
+    /// <summary>
+    /// Waits until the layout reports that the InteractiveAuto circuit is running.
+    /// Static prerender shows the same controls before Blazor attaches handlers.
+    /// </summary>
+    private async Task WaitForInteractiveAsync()
+    {
+        await Page.Locator("[data-interactive='true']").WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Attached,
+            Timeout = ElementTimeoutMs
+        });
     }
 
     /// <summary>
@@ -308,6 +322,7 @@ public abstract class AcceptanceTestBase
             await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = ElementTimeoutMs });
         }
 
+        await WaitForInteractiveAsync();
         await locator.ClearAsync();
         await locator.FillAsync(value ?? "");
         await locator.BlurAsync();
@@ -338,6 +353,7 @@ public abstract class AcceptanceTestBase
             await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = ElementTimeoutMs });
         }
 
+        await WaitForInteractiveAsync();
         await locator.SelectOptionAsync(value ?? "");
     }
 
@@ -374,12 +390,9 @@ public abstract class AcceptanceTestBase
         await Page.WaitForURLAsync("**/workorder/search", new PageWaitForURLOptions { Timeout = 90_000 });
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        WorkOrder? rehyratedOrder = null;
-        await PollingHelper.PollUntilAsync(async () =>
-        {
-            rehyratedOrder = await Bus.Send(new WorkOrderByNumberQuery(order.Number));
-            return rehyratedOrder;
-        }, maxAttempts: 10, initialDelayMs: 1000);
+        var rehyratedOrder = await PollingHelper.PollUntilAsync(async () =>
+            await Bus.Send(new WorkOrderByNumberQuery(order.Number)),
+            maxAttempts: 10, initialDelayMs: 1000);
         rehyratedOrder.ShouldNotBeNull();
 
         return rehyratedOrder;

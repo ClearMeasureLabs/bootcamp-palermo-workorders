@@ -162,31 +162,10 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
             State = WaitForSelectorState.Visible,
             Timeout = 90_000
         });
-        var welcome = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
-        // The shortcut is visible during static prerender, before the Blazor click handler is attached.
-        for (var attempt = 0; attempt < 6 && !await welcome.IsVisibleAsync(); attempt++)
-        {
-            await Click(nameof(Login.Elements.LovejoyShortcut));
-            try
-            {
-                await welcome.WaitForAsync(new LocatorWaitForOptions
-                {
-                    State = WaitForSelectorState.Visible,
-                    Timeout = 5_000
-                });
-            }
-            catch (TimeoutException)
-            {
-                await Page.GotoAsync("/login");
-                await shortcut.WaitForAsync(new LocatorWaitForOptions
-                {
-                    State = WaitForSelectorState.Visible,
-                    Timeout = 90_000
-                });
-            }
-        }
-
-        await Expect(welcome).ToHaveTextAsync("Welcome tlovejoy!");
+        await Click(nameof(Login.Elements.LovejoyShortcut));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Expect(Page.GetByTestId(nameof(Logout.Elements.WelcomeText)))
+            .ToHaveTextAsync("Welcome tlovejoy!");
     }
 
     private async Task NavigateToManageEditAsync(string workOrderNumber)
