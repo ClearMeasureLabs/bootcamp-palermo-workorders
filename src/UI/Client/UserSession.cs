@@ -7,6 +7,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace ClearMeasure.Bootcamp.UI.Client;
 
+// BL0013: GetCurrentUserAsync loads the authentication state on demand and reads the
+// username immediately afterward; it never caches the state, so the "stale authentication
+// state" the analyzer guards against does not apply to this load-then-read pattern.
+#pragma warning disable BL0013
+
 public class UserSession(
     IBus bus,
     CustomAuthenticationStateProvider authProvider,

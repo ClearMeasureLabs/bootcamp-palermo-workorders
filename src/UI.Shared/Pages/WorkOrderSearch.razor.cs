@@ -12,6 +12,11 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
 
 [Route("/workorder/search")]
 [Authorize]
+// BL0013: this component reads authentication state on demand (RestoreAssignedToMeStateAsync /
+// HandleAssignedToMeChanged) and uses the username immediately; it never caches the auth state,
+// so the "stale authentication state" the analyzer guards against does not apply here.
+#pragma warning disable BL0013
+
 public partial class WorkOrderSearch : AppComponentBase
 {
     private string? _sortColumn;
