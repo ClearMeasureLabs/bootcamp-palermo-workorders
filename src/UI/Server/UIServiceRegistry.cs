@@ -51,6 +51,16 @@ public class UiServiceRegistry : ServiceRegistry
             return new ServerRealtimeBus(mediator, hub);
         });
 
+        // Blazor Web App (InteractiveAuto): screens derive from AppComponentBase :
+        // MvcComponentBase, which [Inject]s Palermo.BlazorMvc.IUiBus. The client registers
+        // IUiBus→MvcBus for WASM activation; the SERVER must register it too so server-side
+        // prerender (SSR half of the hand-off) can activate AppComponentBase-derived
+        // components (Routes, layout, pages). Same DI-binding model as IBus above: screens
+        // depend only on the abstraction; DI decides the implementation per hosting side.
+        this.AddScoped<Palermo.BlazorMvc.IUiBus>(_ =>
+            new Palermo.BlazorMvc.MvcBus(
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<Palermo.BlazorMvc.MvcBus>.Instance));
+
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();
 
         // Register AI agent and background service

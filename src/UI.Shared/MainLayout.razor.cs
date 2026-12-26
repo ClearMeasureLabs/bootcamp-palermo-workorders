@@ -102,6 +102,14 @@ public partial class MainLayout : IAsyncDisposable
         {
             // graceful fallback — malformed response, fields remain "unknown"
         }
+        catch (InvalidOperationException)
+        {
+            // Blazor Web App server-side prerender: the injected HttpClient has no
+            // BaseAddress, so the relative "/api/status/environment" URI is invalid.
+            // Leave the footer fields "unknown" for the prerender pass; the InteractiveAuto
+            // hand-off re-runs OnInitialized in WASM (where HttpClient has a BaseAddress)
+            // and populates git-sha/environment there.
+        }
     }
 
     /// <summary>
