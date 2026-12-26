@@ -21,7 +21,6 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    private readonly ILogger<LocalTelemetryFileWriter>? _logger;
     private bool _disposed;
 
     public string TelemetryLogDirectory { get; }
@@ -41,9 +40,8 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="LocalTelemetryFileWriter"/> class.
     /// </summary>
-    public LocalTelemetryFileWriter(IConfiguration? configuration = null, ILogger<LocalTelemetryFileWriter>? logger = null)
+    public LocalTelemetryFileWriter(IConfiguration? configuration = null)
     {
-        _logger = logger;
         _activityListener = new ActivityListener
         {
             ShouldListenTo = _ => true,
@@ -137,13 +135,9 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
             {
                 _tracesWriter.WriteLine(JsonSerializer.Serialize(entry, JsonOptions));
             }
-            catch (IOException ex)
+            catch (Exception)
             {
-                _logger?.LogDebug(ex, "Failed to write trace entry");
-            }
-            catch (ObjectDisposedException)
-            {
-                // Writer was disposed during shutdown — expected, ignore
+                // Ignore write errors to prevent affecting application
             }
         }
     }
@@ -160,13 +154,9 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
             {
                 _eventsWriter.WriteLine(JsonSerializer.Serialize(entry, JsonOptions));
             }
-            catch (IOException ex)
+            catch (Exception)
             {
-                _logger?.LogDebug(ex, "Failed to write event entry");
-            }
-            catch (ObjectDisposedException)
-            {
-                // Writer was disposed during shutdown — expected, ignore
+                // Ignore write errors to prevent affecting application
             }
         }
     }
@@ -199,13 +189,9 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
             {
                 writer.WriteLine(JsonSerializer.Serialize(entry, JsonOptions));
             }
-            catch (IOException ex)
+            catch (Exception)
             {
-                _logger?.LogDebug(ex, "Failed to write JSON line");
-            }
-            catch (ObjectDisposedException)
-            {
-                // Writer was disposed during shutdown — expected, ignore
+                // Best-effort local telemetry file writes must never affect the application.
             }
         }
     }
@@ -222,13 +208,9 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
             {
                 _metricsWriter.WriteLine(JsonSerializer.Serialize(entry, JsonOptions));
             }
-            catch (IOException ex)
+            catch (Exception)
             {
-                _logger?.LogDebug(ex, "Failed to write metric entry");
-            }
-            catch (ObjectDisposedException)
-            {
-                // Writer was disposed during shutdown — expected, ignore
+                // Ignore write errors to prevent affecting application
             }
         }
     }
