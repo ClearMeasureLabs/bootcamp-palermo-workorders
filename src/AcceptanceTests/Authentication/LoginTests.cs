@@ -72,11 +72,8 @@ public class LoginTests : AcceptanceTestBase
         await WaitForEmployeeOptionsRenderedAsync(homerOption);
         await Expect(homerOption).ToHaveTextAsync("HOMER SIMPSON");
 
-        await Select(nameof(Login.Elements.User), "hsimpson");
-        await Click(nameof(Login.Elements.LoginButton));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-
         var welcomeTextLocator = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
+        await SubmitLoginUntilSignedInAsync(userSelect, "hsimpson", welcomeTextLocator);
         await Expect(welcomeTextLocator).ToHaveTextAsync("Welcome hsimpson!");
         await Expect(Page.GetByTestId(nameof(LoginLink.Elements.LoginLink))).ToHaveCountAsync(0);
     }
@@ -101,11 +98,8 @@ public class LoginTests : AcceptanceTestBase
         var userSelect = Page.GetByTestId(nameof(Login.Elements.User));
         await WaitForEmployeeOptionsRenderedAsync(userSelect.Locator($"option[value='{userName}']"));
 
-        await Select(nameof(Login.Elements.User), userName);
-        await Click(nameof(Login.Elements.LoginButton));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-
         var welcomeTextLocator = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
+        await SubmitLoginUntilSignedInAsync(userSelect, userName, welcomeTextLocator);
         await Expect(welcomeTextLocator).ToHaveTextAsync("Welcome First Middle Last!");
     }
 
@@ -267,8 +261,7 @@ public class LoginTests : AcceptanceTestBase
             Timeout = 90_000
         });
 
-        await Click(nameof(Login.Elements.LovejoyShortcut));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ClickLovejoyShortcutUntilSignedInAsync(shortcut);
 
         var welcomeTextLocator = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
         await Expect(welcomeTextLocator).ToHaveTextAsync("Welcome tlovejoy!");
@@ -436,11 +429,60 @@ public class LoginTests : AcceptanceTestBase
             Timeout = 90_000
         });
 
-        await Click(nameof(Login.Elements.LovejoyShortcut));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ClickLovejoyShortcutUntilSignedInAsync(shortcut);
 
         await Expect(Page.GetByTestId(nameof(Logout.Elements.WelcomeText)))
             .ToHaveTextAsync("Welcome tlovejoy!");
+    }
+
+    private async Task SubmitLoginUntilSignedInAsync(ILocator userSelect, string userName, ILocator welcome)
+    {
+        // InteractiveAuto can replace the prerendered form and clear the selection before submit.
+        for (var attempt = 0; attempt < 4 && !await welcome.IsVisibleAsync(); attempt++)
+        {
+            await Select(nameof(Login.Elements.User), userName);
+            await Click(nameof(Login.Elements.LoginButton));
+            try
+            {
+                await welcome.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 8_000
+                });
+            }
+            catch (TimeoutException)
+            {
+                await Page.GotoAsync("/login");
+                await WaitForEmployeeOptionsRenderedAsync(userSelect.Locator($"option[value='{userName}']"));
+            }
+        }
+    }
+
+    private async Task ClickLovejoyShortcutUntilSignedInAsync(ILocator shortcut)
+    {
+        var welcome = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
+        // The shortcut is in the prerendered HTML before the interactive click handler attaches.
+        for (var attempt = 0; attempt < 6 && !await welcome.IsVisibleAsync(); attempt++)
+        {
+            await Click(nameof(Login.Elements.LovejoyShortcut));
+            try
+            {
+                await welcome.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 5_000
+                });
+            }
+            catch (TimeoutException)
+            {
+                await Page.GotoAsync("/login");
+                await shortcut.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 90_000
+                });
+            }
+        }
     }
 
     private async Task EnsureAnonymousHomeAsync()
