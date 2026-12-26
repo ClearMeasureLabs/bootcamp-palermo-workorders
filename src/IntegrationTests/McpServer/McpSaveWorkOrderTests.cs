@@ -40,7 +40,7 @@ public class McpSaveWorkOrderTests
             dueDate: "2026-09-12",
             instructions: instructions);
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
         number.ShouldNotBeNullOrWhiteSpace();
 
         var saveResult = await WorkOrderTools.SaveWorkOrder(
@@ -85,7 +85,7 @@ public class McpSaveWorkOrderTests
             dueDate: dueDate.ToString("yyyy-MM-dd"),
             instructions: instructions);
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(bus, number, "creator1", roomNumber: "Room B");
 
@@ -113,7 +113,7 @@ public class McpSaveWorkOrderTests
             roomNumber: "Room 101",
             instructions: "Has instructions");
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(
             bus,
@@ -145,7 +145,7 @@ public class McpSaveWorkOrderTests
             "Description",
             "creator1");
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(
             bus,
@@ -173,7 +173,7 @@ public class McpSaveWorkOrderTests
             "creator1",
             dueDate: originalDueDate.ToString("yyyy-MM-dd"));
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
@@ -203,7 +203,7 @@ public class McpSaveWorkOrderTests
             "creator1",
             dueDate: originalDueDate.ToString("yyyy-MM-dd"));
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
@@ -234,7 +234,7 @@ public class McpSaveWorkOrderTests
             "creator1",
             dueDate: originalDueDate.ToString("yyyy-MM-dd"));
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
@@ -266,7 +266,7 @@ public class McpSaveWorkOrderTests
             "Description",
             "creator1");
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         var saveResult = await WorkOrderTools.SaveWorkOrder(
             bus,
@@ -297,7 +297,7 @@ public class McpSaveWorkOrderTests
             "Description",
             "creator1");
 
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(bus, number, "creator1", roomNumber: longRoom);
 
@@ -448,7 +448,7 @@ public class McpSaveWorkOrderTests
             "Title",
             "Description",
             "creator1");
-        var number = createResult.Number;
+        var number = createResult.Number!;
 
         var exception = await Should.ThrowAsync<McpException>(
             () => WorkOrderTools.SaveWorkOrder(bus, number, "missing-user", title: "New title"));

@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Reflection;
 using ClearMeasure.Bootcamp.LlmGateway;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.LlmGateway;
@@ -14,7 +15,7 @@ public abstract class LlmTestBase : IntegratedTestBase
     [SetUp]
     public async Task SkipWhenChatClientUnavailable()
     {
-        if (TestContext.CurrentContext.Test.Method?.IsDefined<LlmTestAttribute>(false) != true)
+        if (!IsCurrentTestMarkedAsLlmTest())
         {
             return;
         }
@@ -26,6 +27,23 @@ public abstract class LlmTestBase : IntegratedTestBase
         {
             Assert.Ignore(availability.Message);
         }
+    }
+
+    /// <summary>
+    /// NUnit 4 no longer exposes the runtime <see cref="MethodInfo"/> from <see cref="TestContext"/>
+    /// (only a limited <c>MethodInfoAdapter</c>), so resolve the attribute by declaring type + method name.
+    /// </summary>
+    private static bool IsCurrentTestMarkedAsLlmTest()
+    {
+        var adapter = TestContext.CurrentContext.Test.MethodInfo;
+        if (adapter?.DeclaringType is null)
+        {
+            return false;
+        }
+
+        return adapter.DeclaringType
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .Any(m => m.Name == adapter.Name && m.IsDefined(typeof(LlmTestAttribute), false));
     }
 
     /// <summary>

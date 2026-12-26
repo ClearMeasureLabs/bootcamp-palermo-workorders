@@ -98,7 +98,7 @@ public static class DemoDataSeeder
             {
                 employee = new Employee(demoEmployee.UserName, demoEmployee.FirstName, demoEmployee.LastName,
                     demoEmployee.EmailAddress);
-                if (employee.PreferredLanguage is not null)
+                if (demoEmployee.PreferredLanguage is not null)
                 {
                     employee.PreferredLanguage = demoEmployee.PreferredLanguage;
                 }

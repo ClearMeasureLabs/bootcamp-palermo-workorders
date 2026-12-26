@@ -72,8 +72,10 @@ public class LocalStorageUserSessionStoreTests
         public int RemoveItemCalls { get; private set; }
         public int GetItemCalls { get; private set; }
 
+#pragma warning disable BL0016 -- test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSRuntime overloads
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
             InvokeAsync<TValue>(identifier, CancellationToken.None, args);
+#pragma warning restore BL0016
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args)

@@ -296,11 +296,11 @@ public class SpyUiBus : IUiBus
         LastNotifiedEvent = eventObject;
     }
 
-    public void Register(IListener listener)
+    public void Register(IListener? listener)
     {
     }
 
-    public void UnRegister(IListener listener)
+    public void UnRegister(IListener? listener)
     {
     }
 

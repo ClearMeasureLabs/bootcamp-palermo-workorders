@@ -114,7 +114,7 @@ public static class ApiRateLimitingExtensions
         httpContext.Response.OnStarting(() =>
         {
             var permitLimit = Math.Max(1, opts.PermitLimit);
-            var remaining = limiter.GetStatistics().CurrentAvailablePermits;
+            var remaining = limiter.GetStatistics()?.CurrentAvailablePermits ?? 0;
             httpContext.Response.Headers[HeaderLimit] = permitLimit.ToString(NumberFormatInfo.InvariantInfo);
             httpContext.Response.Headers[HeaderRemaining] =
                 Math.Max(0, remaining).ToString(NumberFormatInfo.InvariantInfo);
