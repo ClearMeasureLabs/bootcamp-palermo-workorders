@@ -71,7 +71,7 @@ public class ThemePreferenceServiceTests
             throw new InvalidOperationException($"Unexpected InvokeAsync: {identifier}");
         }
 
-#pragma warning disable BL0016 -- test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSRuntime overloads
+#pragma warning disable BL0016 // test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSRuntime overloads
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args) =>
             InvokeAsync<TValue>(identifier, args);
@@ -111,7 +111,7 @@ public class ThemePreferenceServiceTests
                 throw new InvalidOperationException($"Unexpected module InvokeAsync: {identifier}");
             }
 
-#pragma warning disable BL0016 -- test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSObjectReference overloads
+#pragma warning disable BL0016 // test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSObjectReference overloads
             public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
                 object?[]? args) =>
                 InvokeAsync<TValue>(identifier, args);

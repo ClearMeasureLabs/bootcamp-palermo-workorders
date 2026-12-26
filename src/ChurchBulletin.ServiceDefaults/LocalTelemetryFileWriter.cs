@@ -29,7 +29,7 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
     private readonly MeterListener _meterListener;
     private readonly Lock _tracesLock = new();
     private readonly Lock _eventsLock = new();
-    private readonly object _logsLock = new();
+    private readonly Lock _logsLock = new();
     private readonly Lock _metricsLock = new();
 
     private StreamWriter? _tracesWriter;
@@ -181,7 +181,7 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
             Exception = exception == null ? null : new LogEntryError(exception)
         };
 
-    private void WriteJsonLine(StreamWriter writer, object gate, object entry)
+    private void WriteJsonLine(StreamWriter writer, Lock gate, object entry)
     {
         lock (gate)
         {
