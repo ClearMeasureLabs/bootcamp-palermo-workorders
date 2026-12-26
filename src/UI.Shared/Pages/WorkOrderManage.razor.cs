@@ -81,21 +81,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     {
         if (_workOrder is null)
         {
-            // Hard navigation prerenders before localStorage can be read. Retry on the
-            // interactive render until the restored session can load the work order.
-            for (var attempt = 0; attempt < 20 && _workOrder is null; attempt++)
-            {
-                await LoadWorkOrder();
-                if (_workOrder is null)
-                {
-                    await Task.Delay(100);
-                }
-            }
-
-            if (_workOrder is not null)
-            {
-                await InvokeAsync(StateHasChanged);
-            }
+            await EnsureWorkOrderLoadedAsync();
         }
 
         // Notify only when the loaded work order actually changes identity (e.g. after
@@ -111,6 +97,27 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         await base.OnAfterRenderAsync(firstRender);
+    }
+
+    /// <summary>
+    /// Hard navigation prerenders before localStorage can be read. Retry until the
+    /// restored session can load the work order, then refresh the view.
+    /// </summary>
+    private async Task EnsureWorkOrderLoadedAsync()
+    {
+        for (var attempt = 0; attempt < 20 && _workOrder is null; attempt++)
+        {
+            await LoadWorkOrder();
+            if (_workOrder is null)
+            {
+                await Task.Delay(100);
+            }
+        }
+
+        if (_workOrder is not null)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     private async Task LoadWorkOrder()
