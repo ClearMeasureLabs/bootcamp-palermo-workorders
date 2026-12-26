@@ -25,7 +25,7 @@ public static class ApiRateLimitingExtensions
     public const string HeaderRemaining = "X-RateLimit-Remaining";
 
     /// <summary>Response header reporting the window reset as a Unix timestamp (seconds).</summary>
-    public const string HeaderReset = "X-RateLimit-Reset";
+    private const string HeaderReset = "X-RateLimit-Reset";
 
     /// <summary>
     /// Binds <see cref="ApiRateLimitingOptions"/> and registers the built-in rate limiter with the
@@ -102,7 +102,7 @@ public static class ApiRateLimitingExtensions
         // response hook that runs after the lease has been acquired (accurate remaining budget).
         AddRateLimitHeaders(httpContext, limiter, opts, window);
 
-        return RateLimitPartition.Get<string>(partitionKey, _ => limiter);
+        return RateLimitPartition.Get(partitionKey, _ => limiter);
     }
 
     private static void AddRateLimitHeaders(

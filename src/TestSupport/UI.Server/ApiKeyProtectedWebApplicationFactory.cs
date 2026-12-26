@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 
-namespace ClearMeasure.Bootcamp.TestSupport;
+namespace ClearMeasure.Bootcamp.TestSupport.UI.Server;
 
 /// <summary>
 /// UI.Server test host with API key validation enabled for <c>/api/*</c> (except public version/time).

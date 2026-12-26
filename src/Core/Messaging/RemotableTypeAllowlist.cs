@@ -1,3 +1,7 @@
+using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.Events;
+using ClearMeasure.Bootcamp.Core.Model.StateCommands;
+using ClearMeasure.Bootcamp.Core.Queries;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace ClearMeasure.Bootcamp.Core.Messaging;
@@ -83,42 +87,42 @@ public static class RemotableTypeAllowlist
             }
 
             // --- IRemotableRequest implementations in Core ---
-            Add<ClearMeasure.Bootcamp.Core.Queries.EmployeeByUserNameQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.EmployeeGetAllQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.ForecastQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.WorkOrderAttachmentsQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.WorkOrderByNumberQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.WorkOrderSpecificationQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.WorkOrderCountByStatusQuery>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.ApplicationChatQuery>();
-            Add<ClearMeasure.Bootcamp.Core.HealthCheckRemotableRequest>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.AddAttachmentMetadataCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.AssignedToCancelledCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.AssignedToInProgressCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.CreateDatedWorkOrdersCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.DraftToAssignedCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.InProgressToAssignedCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.InProgressToCompleteCommand>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.SaveDraftCommand>();
+            Add<EmployeeByUserNameQuery>();
+            Add<EmployeeGetAllQuery>();
+            Add<ForecastQuery>();
+            Add<WorkOrderAttachmentsQuery>();
+            Add<WorkOrderByNumberQuery>();
+            Add<WorkOrderSpecificationQuery>();
+            Add<WorkOrderCountByStatusQuery>();
+            Add<ApplicationChatQuery>();
+            Add<HealthCheckRemotableRequest>();
+            Add<AddAttachmentMetadataCommand>();
+            Add<AssignedToCancelledCommand>();
+            Add<AssignedToInProgressCommand>();
+            Add<CreateDatedWorkOrdersCommand>();
+            Add<DraftToAssignedCommand>();
+            Add<InProgressToAssignedCommand>();
+            Add<InProgressToCompleteCommand>();
+            Add<SaveDraftCommand>();
 
             // --- IRemotableEvent implementations in Core ---
-            Add<ClearMeasure.Bootcamp.Core.Model.Events.UserLoggedInEvent>();
+            Add<UserLoggedInEvent>();
 
             // --- Response DTOs that cross the remoting boundary ---
             // These are returned by the server inside WebServiceMessage.Body and
             // deserialized client-side via GetBodyObject().
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.StateCommandResult>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.CreateDatedWorkOrdersResult>();
-            Add<ClearMeasure.Bootcamp.Core.Model.StateCommands.CreatedDatedWorkOrder>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.ApplicationChatResult>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.ChatHistoryMessage>();
-            Add<ClearMeasure.Bootcamp.Core.Queries.WorkOrderChatResult>();
-            Add<ClearMeasure.Bootcamp.Core.Model.WorkOrder>();
-            Add<ClearMeasure.Bootcamp.Core.Model.WorkOrderAttachment>();
-            Add<ClearMeasure.Bootcamp.Core.Model.WorkOrderStatus>();
-            Add<ClearMeasure.Bootcamp.Core.Model.Employee>();
-            Add<ClearMeasure.Bootcamp.Core.Model.Role>();
-            Add<ClearMeasure.Bootcamp.Core.Model.WeatherForecast>();
+            Add<StateCommandResult>();
+            Add<CreateDatedWorkOrdersResult>();
+            Add<CreatedDatedWorkOrder>();
+            Add<ApplicationChatResult>();
+            Add<ChatHistoryMessage>();
+            Add<WorkOrderChatResult>();
+            Add<WorkOrder>();
+            Add<WorkOrderAttachment>();
+            Add<WorkOrderStatus>();
+            Add<Employee>();
+            Add<Role>();
+            Add<WeatherForecast>();
             Add<HealthStatus>();
 
             // --- Primitive/common response payloads ---
@@ -136,7 +140,7 @@ public static class RemotableTypeAllowlist
             Add<DateTimeOffset>();
             Add<DateOnly>();
             Add<TimeSpan>();
-            Add<System.Collections.Generic.Dictionary<string, int>>();
+            Add<Dictionary<string, int>>();
 
             // --- LlmGateway remotable types (registered here via direct reference) ---
             // These live in LlmGateway which Core does not reference, but the

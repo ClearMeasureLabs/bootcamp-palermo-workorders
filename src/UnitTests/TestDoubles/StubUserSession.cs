@@ -8,5 +8,5 @@ namespace ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 /// </summary>
 public class StubUserSession(Employee? user = null) : IUserSession
 {
-    public Task<Employee?> GetCurrentUserAsync() => Task.FromResult<Employee?>(user);
+    public Task<Employee?> GetCurrentUserAsync() => Task.FromResult(user);
 }

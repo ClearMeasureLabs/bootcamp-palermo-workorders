@@ -9,20 +9,17 @@ public class DataContext(
     bool enableSensitiveDataLogging = false,
     ILogger<DataContext>? logger = null) : DbContext
 {
-    private readonly IDatabaseConfiguration _config = config;
-    private readonly bool _enableSensitiveDataLogging = enableSensitiveDataLogging;
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         logger?.LogDebug("DataContext initialized");
 
         // S3: Only enable sensitive data logging when explicitly enabled (Development environment) to prevent PII leakage
-        if (_enableSensitiveDataLogging)
+        if (enableSensitiveDataLogging)
         {
             optionsBuilder.EnableSensitiveDataLogging();
         }
 
-        var connectionString = _config.GetConnectionString();
+        var connectionString = config.GetConnectionString();
         if (connectionString.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
         {
             optionsBuilder.UseSqlite(connectionString);

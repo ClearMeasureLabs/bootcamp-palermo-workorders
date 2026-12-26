@@ -130,7 +130,7 @@ public class McpCreateWorkOrderInstructionsTests
     private static async Task SeedCreatorAsync()
     {
         var employee = new Employee("creator1", "Jane", "Smith", "jane@test.com");
-        await using var context = TestHost.GetRequiredService<Microsoft.EntityFrameworkCore.DbContext>();
+        await using var context = TestHost.GetRequiredService<DbContext>();
         context.Add(employee);
         await context.SaveChangesAsync();
     }

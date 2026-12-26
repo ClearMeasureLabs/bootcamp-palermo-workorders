@@ -15,19 +15,10 @@ public class ChatClientFactory
     private IChatClient? _cachedClient;
 
     /// <summary>
-    /// Backwards-compatible constructor used by existing callers and tests.
-    /// Configuration is resolved through the bus (<see cref="ChatClientConfigQuery"/>).
-    /// </summary>
-    public ChatClientFactory(IBus bus)
-        : this(bus, options: null)
-    {
-    }
-
-    /// <summary>
     /// LLM1: prefers <see cref="IOptions{T}"/>-bound configuration over the per-call
     /// bus query. The bus remains a fallback for hosts that have not bound the options.
     /// </summary>
-    public ChatClientFactory(IBus? bus, IOptions<ChatClientConfig>? options)
+    public ChatClientFactory(IBus? bus = null, IOptions<ChatClientConfig>? options = null)
     {
         _bus = bus;
         _options = options;

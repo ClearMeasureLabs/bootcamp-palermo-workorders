@@ -8,12 +8,12 @@ namespace ClearMeasure.Bootcamp.LlmGateway;
 /// </summary>
 internal static class ApplicationChatPrompts
 {
-    internal const string GeneralAssistantPrompt =
+    private const string GeneralAssistantPrompt =
         "You are a helpful AI assistant for a work order management application. " +
         "You can help with general questions, look up work orders, find employees, " +
         "and assist with any tasks related to managing work orders.";
 
-    internal const string DatedWorkOrdersPrompt =
+    private const string DatedWorkOrdersPrompt =
         "When asked to schedule multiple dated work orders (for example next N Saturdays), " +
         "you MUST call create-dated-work-orders ONCE before replying. " +
         "Pass creatorUsername set to the logged-in user, the assignee username, title, description, and saturdayCount. " +
@@ -23,7 +23,7 @@ internal static class ApplicationChatPrompts
         "(copy the Number and DueDate fields from the tool result for every created work order). " +
         "Asking twice creates another full set; do not deduplicate.";
 
-    internal const string ResponseStylePrompt =
+    private const string ResponseStylePrompt =
         "Be brief for ordinary questions (about 3 sentences). " +
         "When listing tool results (especially dated work orders), include EVERY item with yyyy-MM-dd dates — " +
         "listing overrides the brief-answer limit.";

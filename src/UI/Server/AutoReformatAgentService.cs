@@ -2,7 +2,6 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using Microsoft.EntityFrameworkCore;
-using System.Net.Http;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 

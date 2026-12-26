@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.IntegrationTests.Api;
+using ClearMeasure.Bootcamp.IntegrationTests;
 using ClearMeasure.Bootcamp.UI.Server;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.Ui;

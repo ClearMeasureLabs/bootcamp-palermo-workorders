@@ -85,7 +85,7 @@ public class ChatClientFactoryAvailabilityTests
     {
         var factory = new ChatClientFactory(bus: null, options: null);
 
-        var ex = await Should.ThrowAsync<InvalidOperationException>(() => factory.IsChatClientAvailable());
+        var ex = await Should.ThrowAsync<InvalidOperationException>(factory.IsChatClientAvailable);
         ex.Message.ShouldContain("not available");
     }
 

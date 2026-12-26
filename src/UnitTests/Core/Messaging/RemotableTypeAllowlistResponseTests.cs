@@ -62,7 +62,7 @@ public class RemotableTypeAllowlistResponseTests
             Body = "{}"
         };
 
-        var ex = Should.Throw<InvalidOperationException>(() => message.GetBodyObject());
+        var ex = Should.Throw<InvalidOperationException>(message.GetBodyObject);
         ex.Message.ShouldContain("allowlist");
     }
 }

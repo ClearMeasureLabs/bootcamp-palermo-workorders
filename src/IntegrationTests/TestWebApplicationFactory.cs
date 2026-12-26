@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ClearMeasure.Bootcamp.IntegrationTests.Api;
+namespace ClearMeasure.Bootcamp.IntegrationTests;
 
 /// <summary>
 /// Parameterized base WebApplicationFactory for UI.Server integration tests.

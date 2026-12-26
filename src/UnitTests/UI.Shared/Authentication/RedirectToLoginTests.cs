@@ -1,5 +1,6 @@
 using Bunit;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
+using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,9 +63,8 @@ public class RedirectToLoginTests
         }
 
         ctx.Services.AddSingleton<AuthenticationStateProvider>(auth);
-        ctx.Services.AddSingleton<IJSRuntime>(ctx.JSInterop.JSRuntime);
-        ctx.Services.AddSingleton<ClearMeasure.Bootcamp.Core.IBus>(
-            new ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages.StubBus());
+        ctx.Services.AddSingleton(ctx.JSInterop.JSRuntime);
+        ctx.Services.AddSingleton<ClearMeasure.Bootcamp.Core.IBus>(new StubBus());
         ctx.Services.AddSingleton<Palermo.BlazorMvc.IUiBus>(
             new Palermo.BlazorMvc.MvcBus(Microsoft.Extensions.Logging.Abstractions.NullLogger<Palermo.BlazorMvc.MvcBus>.Instance));
         return ctx;

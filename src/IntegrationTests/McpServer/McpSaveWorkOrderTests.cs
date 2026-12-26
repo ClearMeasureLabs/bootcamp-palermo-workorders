@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
@@ -82,7 +83,7 @@ public class McpSaveWorkOrderTests
             description,
             "creator1",
             roomNumber: "Room A",
-            dueDate: dueDate.ToString("yyyy-MM-dd"),
+            dueDate: dueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             instructions: instructions);
 
         var number = createResult.Number!;
@@ -151,7 +152,7 @@ public class McpSaveWorkOrderTests
             bus,
             number,
             "creator1",
-            dueDate: expectedDueDate.ToString("yyyy-MM-dd"));
+            dueDate: expectedDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.DueDate.ShouldBe(expectedDueDate);
@@ -171,7 +172,7 @@ public class McpSaveWorkOrderTests
             "Invalid due date",
             "Description",
             "creator1",
-            dueDate: originalDueDate.ToString("yyyy-MM-dd"));
+            dueDate: originalDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var number = createResult.Number!;
 
@@ -201,7 +202,7 @@ public class McpSaveWorkOrderTests
             "Keep this title",
             "Description",
             "creator1",
-            dueDate: originalDueDate.ToString("yyyy-MM-dd"));
+            dueDate: originalDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var number = createResult.Number!;
 
@@ -232,7 +233,7 @@ public class McpSaveWorkOrderTests
             "Keep this title",
             "Description",
             "creator1",
-            dueDate: originalDueDate.ToString("yyyy-MM-dd"));
+            dueDate: originalDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var number = createResult.Number!;
 

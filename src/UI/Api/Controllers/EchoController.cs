@@ -18,12 +18,8 @@ public class EchoController : ControllerBase
 {
     internal const string RedactedValue = "[REDACTED]";
 
-    private static readonly HashSet<string> SensitiveHeaderNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Authorization",
-        "X-Api-Key",
-        "Cookie"
-    };
+    private static readonly HashSet<string> SensitiveHeaderNames =
+        new(["Authorization", "X-Api-Key", "Cookie"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Returns a JSON object reflecting method, path, query, host, protocol, remote IP, and headers

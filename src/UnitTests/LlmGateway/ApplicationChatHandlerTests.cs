@@ -130,7 +130,7 @@ public class ApplicationChatHandlerTests
         rehydrated.Text.ShouldBe(dto.Text);
     }
 
-    private sealed class ThrowingChatClientFactory(Exception exception) : ChatClientFactory(null!)
+    private sealed class ThrowingChatClientFactory(Exception exception) : ChatClientFactory
     {
         public override Task<IChatClient> GetChatClient() =>
             Task.FromResult<IChatClient>(new ThrowingChatClient(exception));

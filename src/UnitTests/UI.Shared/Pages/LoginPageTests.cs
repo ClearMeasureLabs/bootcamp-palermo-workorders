@@ -48,7 +48,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayDropdownWithEmployees()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -68,7 +68,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayUppercaseLabelsInLoginDropdown_ForMixedAndAllCapsNames()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -87,7 +87,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldLoginWithSelectedEmployee()
     {
-        var (ctx, provider, _) = CreateLoginContext();
+        var (ctx, provider) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -105,7 +105,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayWelcomeToTheTechBastWorkOrderSystemHeading()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -117,7 +117,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayTechBastWorkOrderSystemSubtitle()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -129,7 +129,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowLovejoyShortcut_WithoutDropdownSelection()
     {
-        var (ctx, provider, _) = CreateLoginContext();
+        var (ctx, provider) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -143,7 +143,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_LoginAsTlovejoy_WhenLovejoyShortcutClicked()
     {
-        var (ctx, provider, _) = CreateLoginContext();
+        var (ctx, provider) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -159,7 +159,7 @@ public class LoginPageTests
     public async Task Should_LoginAsTlovejoy_WhenLovejoyClickedBeforeEmployeesLoaded()
     {
         var gatedBus = new GatedEmployeeStubBus();
-        var (ctx, provider, _) = CreateLoginContext(bus: gatedBus);
+        var (ctx, provider) = CreateLoginContext(bus: gatedBus);
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -185,7 +185,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_KeepDropdownLoginUnchanged_WhenLovejoyShortcutPresent()
     {
-        var (ctx, provider, _) = CreateLoginContext();
+        var (ctx, provider) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -205,7 +205,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldHaveAutofocusOnMemberDropdown()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -217,7 +217,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplaySignInHeading()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -229,7 +229,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayLockIconInSignInHeading()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -242,7 +242,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayLoginHint_WithExactText()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -257,7 +257,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnLoginHeading()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -269,7 +269,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowHelperTextUnderMemberDropdown()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -282,7 +282,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderForgotLoginLink_WithCorrectText()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -294,7 +294,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderForgotLoginLink_WithCorrectHref()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -306,7 +306,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderForgotLoginLink_InsideSmallTag()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -318,7 +318,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderOfficePhoneLink_WithCorrectText()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -330,7 +330,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderOfficePhoneLink_WithCorrectHref()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -342,7 +342,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderOfficePhoneLink_InsideSmallTag()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -354,7 +354,7 @@ public class LoginPageTests
     [Test]
     public async Task ShouldDisplayCurrentYearFooter()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -369,7 +369,7 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldHaveFullWidthClass()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -381,7 +381,7 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldPreserveBtnPrimaryClass()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -393,7 +393,7 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldPreserveSubmitType()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -405,7 +405,7 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldPreserveButtonText()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -417,7 +417,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderRememberMySelectionCheckbox()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -429,7 +429,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderRememberMySelectionCheckbox_UncheckedByDefault()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -441,7 +441,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_AssociateRememberMySelectionLabel_ViaForId()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -454,7 +454,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderNeedHelpLink_WithCorrectText()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -466,7 +466,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderNeedHelpLink_WithTargetBlank()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -478,7 +478,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_RenderNeedHelpLink_WithRelNoopener()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -490,7 +490,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithVersionPrefix()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -504,7 +504,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithNonEmptyVersionString()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -521,7 +521,7 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldBeDisabled_OnInitialRender()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -533,7 +533,7 @@ public class LoginPageTests
     [Test]
     public async Task EnterThePortalButton_ShouldBeEnabled_AfterMemberSelected()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -548,7 +548,7 @@ public class LoginPageTests
     [Test]
     public async Task WelcomeMessage_ShouldBeAbsent_OnInitialRender()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -559,7 +559,7 @@ public class LoginPageTests
     [Test]
     public async Task WelcomeMessage_ShouldShowFullName_WhenMemberSelected()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -575,7 +575,7 @@ public class LoginPageTests
     [Test]
     public async Task WelcomeMessage_ShouldIncludeMiddleName_WhenSelectedEmployeeHasOne()
     {
-        var (ctx, _, _) = CreateLoginContext(bus: new StubBusWithMiddleNameEmployee());
+        var (ctx, _) = CreateLoginContext(bus: new StubBusWithMiddleNameEmployee());
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -590,7 +590,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithEnvironmentSegment()
     {
-        var (ctx, _, _) = CreateLoginContext();
+        var (ctx, _) = CreateLoginContext();
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -603,7 +603,7 @@ public class LoginPageTests
     [Test]
     public async Task Should_ShowVersionLabel_WithFallback_WhenEnvironmentNameIsBlank()
     {
-        var (ctx, _, _) = CreateLoginContext(environmentName: "");
+        var (ctx, _) = CreateLoginContext(environmentName: "");
         await using var disposable = ctx;
 
         var component = ctx.Render<Login>();
@@ -613,7 +613,7 @@ public class LoginPageTests
         versionLabel.TextContent.ShouldContain("Environment unknown");
     }
 
-    private static (BunitContext Context, CustomAuthenticationStateProvider Provider, BunitContext Self) CreateLoginContext(
+    private static (BunitContext Context, CustomAuthenticationStateProvider Provider) CreateLoginContext(
         IBus? bus = null,
         string environmentName = "Testing")
     {
@@ -627,7 +627,7 @@ public class LoginPageTests
         ctx.Services.AddSingleton<IHostEnvironment>(new FakeHostEnvironment(environmentName));
         ctx.Services.AddSingleton(TimeProvider.System);
 
-        return (ctx, provider, ctx);
+        return (ctx, provider);
     }
 
     private sealed class FakeHostEnvironment(string environmentName) : IHostEnvironment

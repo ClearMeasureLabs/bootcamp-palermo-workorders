@@ -1,7 +1,6 @@
 using ClearMeasure.Bootcamp.UI.Client;
 using Lamar;
 using Lamar.Microsoft.DependencyInjection;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;

@@ -20,21 +20,21 @@ public class ServerFixture
             ? "Release"
             : "Debug";
     public static bool StartLocalServer { get; private set; } = true;
-    public static int SlowMo { get; private set; }
+    private static int SlowMo { get; set; }
     public static string ApplicationBaseUrl { get; private set; } = string.Empty;
     private Process? _serverProcess;
     private Process? _workerProcess;
     private static bool StartWorker { get; set; } = true;
     public static bool WorkerStarted { get; private set; }
     public static bool SkipScreenshotsForSpeed { get; private set; } = true;
-    public static bool HeadlessTestBrowser { get; private set; } = true;
+    private static bool HeadlessTestBrowser { get; set; } = true;
     private static bool DatabaseInitialized { get; set; }
     private static readonly Lock DatabaseLock = new();
     
     /// <summary>
     /// Shared Playwright instance for all tests. Thread-safe for parallel execution.
     /// </summary>
-    public static IPlaywright Playwright { get; private set; } = null!;
+    private static IPlaywright Playwright { get; set; } = null!;
 
     /// <summary>
     /// Single Chromium instance shared by all tests. Launched once in <see cref="OneTimeSetUp"/>
@@ -554,7 +554,7 @@ public class ServerFixture
         _serverProcess = null;
 
         // Close the shared browser before disposing Playwright.
-        if (SharedBrowser != null)
+        if (SharedBrowser is not null)
         {
             try { await SharedBrowser.CloseAsync(); } catch (Exception ex) { TestContext.Out.WriteLine($"OneTimeTearDown: ignoring shared browser close failure: {ex.GetType().Name}: {ex.Message}"); }
             SharedBrowser = null!;

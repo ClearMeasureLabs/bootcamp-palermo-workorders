@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Encodings.Web;
 using ClearMeasure.Bootcamp.UI.Shared;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -13,7 +12,7 @@ namespace ClearMeasure.Bootcamp.UI.Server;
 /// <summary>
 /// Authentication handler that validates the shared API key for protected <c>/api/*</c> endpoints.
 /// Replaces the former <c>ApiKeyAuthenticationMiddleware</c>; registered via
-/// <see cref="Microsoft.Extensions.DependencyInjection.AuthenticationBuilderExtensions.AddScheme{TOptions,THandler}(Microsoft.AspNetCore.Authentication.AuthenticationBuilder, string, Action{TOptions}?)"/>.
+/// <c>AuthenticationBuilder.AddScheme</c>.
 /// </summary>
 /// <remarks>
 /// The handler performs the same path-based rules as the old middleware:
@@ -29,17 +28,13 @@ namespace ClearMeasure.Bootcamp.UI.Server;
 /// endpoint.</item>
 /// </list>
 /// </remarks>
-public sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<ApiKeyAuthenticationHandlerOptions>
+public sealed class ApiKeyAuthenticationHandler(
+    IOptionsMonitor<ApiKeyAuthenticationHandlerOptions> options,
+    ILoggerFactory logger,
+    UrlEncoder encoder)
+    : AuthenticationHandler<ApiKeyAuthenticationHandlerOptions>(options, logger, encoder)
 {
     public const string SchemeName = "ApiKey";
-
-    public ApiKeyAuthenticationHandler(
-        IOptionsMonitor<ApiKeyAuthenticationHandlerOptions> options,
-        ILoggerFactory logger,
-        UrlEncoder encoder)
-        : base(options, logger, encoder)
-    {
-    }
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -132,7 +127,7 @@ internal static class ApiKeyAuthenticationRules
                && !IsPublicVersionOrTimePath(pathValue);
     }
 
-    internal static bool IsApiPath(string pathValue) =>
+    private static bool IsApiPath(string pathValue) =>
         pathValue.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)
         || pathValue.Equals("/api", StringComparison.OrdinalIgnoreCase);
 

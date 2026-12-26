@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using ClearMeasure.Bootcamp.Core;
-using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.McpServer.Contracts;
 using ModelContextProtocol;

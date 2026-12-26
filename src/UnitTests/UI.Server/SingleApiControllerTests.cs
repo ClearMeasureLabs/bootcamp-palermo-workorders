@@ -87,7 +87,9 @@ public class SingleApiControllerTests
     {
         var stubBus = new StubBus();
         var controller = new SingleApiController(stubBus);
-        var message = new WebServiceMessage(new NonRemotableObject { Value = "test" });
+        var payload = new NonRemotableObject { Value = "test" };
+        payload.Value.ShouldBe("test");
+        var message = new WebServiceMessage(payload);
 
         // S2 fix: non-allowlisted type is rejected at deserialization time (400-equivalent)
         // instead of being deserialized and then rejected by the controller's type check.

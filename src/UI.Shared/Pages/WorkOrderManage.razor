@@ -161,7 +161,7 @@
                                     <td data-testid="@Elements.AttachmentContentType">@attachment.ContentType</td>
                                     <td data-testid="@Elements.AttachmentFileSize">@attachment.FileSize</td>
                                     <td data-testid="@Elements.AttachmentUploadedBy">@attachment.UploadedBy?.GetFullName()</td>
-                                    <td data-testid="@Elements.AttachmentUploadedDate">@attachment.UploadedDate.ToString("G")</td>
+                                    <td data-testid="@Elements.AttachmentUploadedDate">@attachment.UploadedDate.ToString("G", CultureInfo.InvariantCulture)</td>
                                 </tr>
                             }
                         </tbody>

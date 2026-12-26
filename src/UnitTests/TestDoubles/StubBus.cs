@@ -13,9 +13,9 @@ namespace ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 /// </summary>
 public class StubBus(WorkOrder[]? workOrderResults = null, WorkOrder? workOrderByNumber = null) : Bus(null!)
 {
-    public int SendCallCount { get; private set; }
-    public WorkOrder[]? WorkOrderResults { get; set; } = workOrderResults;
-    public WorkOrder? WorkOrderByNumber { get; set; } = workOrderByNumber;
+    private int SendCallCount { get; set; }
+    private WorkOrder[]? WorkOrderResults { get; } = workOrderResults;
+    private WorkOrder? WorkOrderByNumber { get; } = workOrderByNumber;
 
     public override Task Publish(INotification notification)
     {
@@ -110,52 +110,6 @@ public class StubBus(WorkOrder[]? workOrderResults = null, WorkOrder? workOrderB
             new Employee("tlovejoy", "Timothy", "Lovejoy Jr", "reverend@firstchurchspringfield.org")
         };
         return (TResponse)(object)employees;
-    }
-}
-
-/// <summary>
-/// Stub bus that captures the last assignee queried.
-/// </summary>
-public class StubBusWithAssigneeCapture : StubBus
-{
-    public string? LastAssigneeQueried { get; private set; }
-
-    public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
-    {
-        if (request is EmployeeByUserNameQuery q)
-        {
-            LastAssigneeQueried = q.Username;
-        }
-
-        return base.Send(request);
-    }
-}
-
-/// <summary>
-/// Stub bus for WorkOrderManage tests with configurable work order by number and attachments.
-/// </summary>
-public class StubWorkOrderManageBus(WorkOrder? workOrderByNumber = null, WorkOrderAttachment[]? attachments = null) : Bus(null!)
-{
-    public override Task Publish(INotification notification) => Task.CompletedTask;
-
-    public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
-    {
-        if (request is EmployeeGetAllQuery)
-        {
-            return Task.FromResult((TResponse)(object)Array.Empty<Employee>());
-        }
-
-        if (request is WorkOrderAttachmentsQuery)
-        {
-            return Task.FromResult((TResponse)(object)(attachments ?? Array.Empty<WorkOrderAttachment>()));
-        }
-
-        if (request is WorkOrderByNumberQuery && workOrderByNumber != null)
-        {
-            return Task.FromResult((TResponse)(object)workOrderByNumber);
-        }
-
-        throw new NotImplementedException($"Unhandled request type: {request.GetType().Name}");
     }
 }
 

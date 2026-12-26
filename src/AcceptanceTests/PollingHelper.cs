@@ -40,34 +40,4 @@ public static class PollingHelper
         return result;
     }
 
-    /// <summary>
-    /// Polls an async predicate with exponential backoff until it returns true or max attempts reached.
-    /// </summary>
-    /// <param name="predicate">The async predicate to poll</param>
-    /// <param name="maxAttempts">Maximum number of polling attempts</param>
-    /// <param name="initialDelayMs">Initial delay in milliseconds (doubles each attempt)</param>
-    /// <param name="maxDelayMs">Maximum delay in milliseconds (caps the exponential growth)</param>
-    /// <returns>True if the predicate succeeded, false otherwise</returns>
-    public static async Task PollUntilAsync(
-        Func<Task<bool>> predicate,
-        int maxAttempts = 10,
-        int initialDelayMs = 100,
-        int maxDelayMs = 2000)
-    {
-        var delay = initialDelayMs;
-
-        for (var attempt = 0; attempt < maxAttempts; attempt++)
-        {
-            if (await predicate())
-            {
-                return;
-            }
-
-            if (attempt < maxAttempts - 1)
-            {
-                await Task.Delay(delay);
-                delay = Math.Min(delay * 2, maxDelayMs);
-            }
-        }
-    }
 }

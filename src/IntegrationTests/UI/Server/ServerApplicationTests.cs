@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.IntegrationTests.Api;
+using ClearMeasure.Bootcamp.IntegrationTests;
 using ClearMeasure.Bootcamp.UI.Server;
 using Microsoft.Extensions.Configuration;
 using Shouldly;

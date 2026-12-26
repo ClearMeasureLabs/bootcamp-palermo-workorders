@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.TestDoubles;
 /// </summary>
 public class StubWorkOrderBuilder(Guid? workOrderId = null, Employee? creator = null, string? title = null, string? description = null, string? instructions = null) : IWorkOrderBuilder
 {
-    public string? Number { get; set; } = "WO-TEST";
+    private string? Number { get; } = "WO-TEST";
 
     public WorkOrder CreateNewWorkOrder(Employee currentUser)
     {

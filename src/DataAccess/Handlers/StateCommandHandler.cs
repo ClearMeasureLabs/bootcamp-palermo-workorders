@@ -34,7 +34,7 @@ public class StateCommandHandler(
 
         var persisted = await PersistAsync(order, cancellationToken);
 
-        var loweredTransitionVerb = request.TransitionVerbPastTense.ToLower();
+        var loweredTransitionVerb = request.TransitionVerbPastTense.ToLowerInvariant();
         var workOrderNumber = persisted.Number;
         var fullName = request.CurrentUser.GetFullName();
 

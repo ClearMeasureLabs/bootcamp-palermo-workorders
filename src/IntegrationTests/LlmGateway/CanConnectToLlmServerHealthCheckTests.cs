@@ -149,7 +149,7 @@ public class CanConnectToLlmServerHealthCheckTests : LlmTestBase
 
     private sealed class CountingChatClientFactory(
         ChatClientAvailabilityResult availability,
-        ChatResponse response) : ChatClientFactory(null!)
+        ChatResponse response) : ChatClientFactory
     {
         public int GetChatClientCallCount;
 

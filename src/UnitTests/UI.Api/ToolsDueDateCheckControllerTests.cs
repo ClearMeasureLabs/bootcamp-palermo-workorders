@@ -1,3 +1,4 @@
+using System.Globalization;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -37,7 +38,7 @@ public class ToolsDueDateCheckControllerTests
         var fixedClock = new FixedTimeProvider(fixedNow);
         var controller = CreateController(fixedClock);
 
-        var result = controller.Get(today.ToString("yyyy-MM-dd"));
+        var result = controller.Get(today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var ok = result.ShouldBeOfType<OkObjectResult>();
         var payload = ok.Value.ShouldBeOfType<DueDateCheckResponse>();

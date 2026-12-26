@@ -21,7 +21,7 @@ public partial class Login : AppComponentBase
     /// <summary>
     /// Calendar year shown in the footer copyright line (UTC).
     /// </summary>
-    public int CopyrightYear => Clock.GetUtcNow().Year;
+    private int CopyrightYear => Clock.GetUtcNow().Year;
 
     public readonly LoginModel LoginModelValue = new();
     private string? _errorMessage;

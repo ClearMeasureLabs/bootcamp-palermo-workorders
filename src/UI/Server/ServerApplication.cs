@@ -18,7 +18,6 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using ChurchBulletin.ServiceDefaults;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.AspNetCore;
 using Toolbelt.Blazor.Extensions.DependencyInjection;
@@ -40,7 +39,7 @@ public static class ServerApplication
         await app.RunAsync();
     }
 
-    internal static WebApplication BuildApplication(
+    private static WebApplication BuildApplication(
         string[] args,
         Action<WebApplicationBuilder>? configureBuilder = null)
     {
@@ -111,7 +110,7 @@ public static class ServerApplication
                     builder.Configuration
                         .GetSection(ApiKeyAuthenticationHandlerOptions.SectionName)
                         .Bind(options);
-                    options.ValidationKey = options.ValidationKey?.Trim() ?? string.Empty;
+                    options.ValidationKey = options.ValidationKey.Trim();
                 });
         builder.Services.AddAuthorization(options =>
             options.FallbackPolicy = new AuthorizationPolicyBuilder()
@@ -271,8 +270,8 @@ public static class ServerApplication
             .AddInteractiveServerRenderMode()
             .AddInteractiveWebAssemblyRenderMode()
             .AddAdditionalAssemblies(
-                typeof(ClearMeasure.Bootcamp.UI.Client.Routes).Assembly,
-                typeof(ClearMeasure.Bootcamp.UI.Shared.MainLayout).Assembly)
+                typeof(Client.Routes).Assembly,
+                typeof(Shared.MainLayout).Assembly)
             .AllowAnonymous();
     }
 
@@ -352,7 +351,7 @@ public static class ServerApplication
 
     private static void MapTrivialApiEndpoints(WebApplication app)
     {
-        app.MapTrivialEndpoints();
+        _ = app.MapTrivialEndpoints();
     }
 
     private static void MapIdempotencyProbes(WebApplication app)

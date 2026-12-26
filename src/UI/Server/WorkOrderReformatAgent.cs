@@ -1,7 +1,6 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.LlmGateway;
 using Microsoft.Extensions.AI;
-using System.Net.Http;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 

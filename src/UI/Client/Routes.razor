@@ -6,7 +6,7 @@
    through IBus (RemotableBus on WASM, in-process bus when server-rendered). *@
 <CascadingAuthenticationState>
     <Router AppAssembly="typeof(Program).Assembly"
-            AdditionalAssemblies="new[] { typeof(MainLayout).Assembly }"
+            AdditionalAssemblies="[typeof(MainLayout).Assembly]"
             NotFoundPage="typeof(Pages.NotFound)">
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
