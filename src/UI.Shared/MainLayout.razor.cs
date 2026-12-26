@@ -52,6 +52,7 @@ public partial class MainLayout : IAsyncDisposable
     private DotNetObjectReference<MainLayout>? _dotNetRef;
     private IJSObjectReference? _jsModule;
     private IJSObjectReference? _navToggleHelper;
+    private bool _themeInitialized;
     private bool _isNarrowViewport;
     private bool _viewportSynced;
     private bool _navVisible = true;
@@ -131,28 +132,57 @@ public partial class MainLayout : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        // Prerender runs OnAfterRenderAsync before the circuit can issue JS.
+        // Retry until the interactive render can import the nav module and theme.
+        if (!await TryInitNavAsync())
+        {
             return;
+        }
+
+        await TryInitThemeAsync();
+    }
+
+    private async Task<bool> TryInitNavAsync()
+    {
+        if (_jsModule is not null)
+        {
+            return true;
+        }
 
         try
         {
-            _dotNetRef = DotNetObjectReference.Create(this);
+            _dotNetRef ??= DotNetObjectReference.Create(this);
             _jsModule = await Js.InvokeAsync<IJSObjectReference>("import",
                 "./_content/ClearMeasure.Bootcamp.UI.Shared/js/mainLayoutNav.js");
             _navToggleHelper = await _jsModule.InvokeAsync<IJSObjectReference>("initNavToggle", _dotNetRef,
                 NavRailBreakpointMediaQuery);
+            return true;
         }
         catch (JSDisconnectedException)
         {
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private async Task TryInitThemeAsync()
+    {
+        if (_themeInitialized)
+        {
+            return;
         }
 
         try
         {
             await Theme.InitializeAsync();
             Theme.OnChange += OnThemeChanged;
+            _themeInitialized = true;
             await InvokeAsync(StateHasChanged);
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (ex is JSDisconnectedException or InvalidOperationException)
         {
         }
     }

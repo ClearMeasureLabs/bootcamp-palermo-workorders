@@ -196,16 +196,7 @@ public static class ServerApplication
                     ProblemDetailsExceptionHandler.HandleAsync(context, app.Environment)
             }));
 
-        if (!app.Environment.IsEnvironment("Testing"))
-        {
-            app.UseExceptionHandler("/Error");
-            app.UseHsts();
-        }
-
-        if (!app.Environment.IsEnvironment("Testing"))
-        {
-            app.UseHttpsRedirection();
-        }
+        UseProductionExceptionHandling(app);
         app.UseRequestDecompression();
         app.UseResponseCompression();
         // Static web assets (incl. _framework/blazor.web.js + app css/js) are served by
@@ -238,6 +229,24 @@ public static class ServerApplication
         app.MapGrpcService<WorkOrdersGrpcService>();
         app.MapMcp("/mcp");
 
+        MapBlazorWebApp(app);
+        MapDemoAndHealthEndpoints(app);
+    }
+
+    private static void UseProductionExceptionHandling(WebApplication app)
+    {
+        if (app.Environment.IsEnvironment("Testing"))
+        {
+            return;
+        }
+
+        app.UseExceptionHandler("/Error");
+        app.UseHsts();
+        app.UseHttpsRedirection();
+    }
+
+    private static void MapBlazorWebApp(WebApplication app)
+    {
         // Blazor Web App (unified model): serve fingerprinted static web assets
         // (@Assets in App.razor renders the matching URLs, incl. _framework/blazor.web.js)
         // and map the component routes. InteractiveAuto = InteractiveServer (prerender /
@@ -245,13 +254,21 @@ public static class ServerApplication
         // server discover + prerender the client-side screens (UI.Client) and shared
         // components (UI.Shared). Screens stay in those libraries; data flows via IBus.
         app.MapStaticAssets();
+        app.UseAntiforgery();
+        // Page [Authorize] is enforced by AuthorizeRouteView after the browser session
+        // is restored. HTTP authorization stays anonymous here so a hard navigation to
+        // an authorized page is not rejected by the API-key scheme with 401.
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode()
             .AddInteractiveWebAssemblyRenderMode()
             .AddAdditionalAssemblies(
                 typeof(ClearMeasure.Bootcamp.UI.Client.Routes).Assembly,
-                typeof(ClearMeasure.Bootcamp.UI.Shared.MainLayout).Assembly);
+                typeof(ClearMeasure.Bootcamp.UI.Shared.MainLayout).Assembly)
+            .AllowAnonymous();
+    }
 
+    private static void MapDemoAndHealthEndpoints(WebApplication app)
+    {
         // S5: Only expose demo endpoints in Development or Testing environments
         if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
         {

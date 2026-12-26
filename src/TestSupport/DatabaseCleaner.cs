@@ -18,8 +18,27 @@ public static class DatabaseCleaner
         // Remove all entities in reverse dependency order
         RemoveRange<WorkOrderAttachment>(context);
         RemoveRange<WorkOrder>(context);
+        ClearEmployeeRoles(context);
         RemoveRange<Employee>(context);
         RemoveRange<Role>(context);
+        context.SaveChanges();
+    }
+
+    /// <summary>
+    /// Detaches every <see cref="Employee"/> from its <see cref="Role"/> join rows before the
+    /// employees are deleted, so SQL Server's <c>FK_EmployeeRoles_Employee</c> constraint does
+    /// not reject the delete.
+    /// </summary>
+    private static void ClearEmployeeRoles(DbContext context)
+    {
+        var employees = context.Set<Employee>()
+            .Include(e => e.Roles)
+            .ToList();
+        foreach (var employee in employees)
+        {
+            employee.Roles.Clear();
+        }
+
         context.SaveChanges();
     }
 

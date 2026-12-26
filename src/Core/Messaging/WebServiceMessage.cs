@@ -82,33 +82,44 @@ public class WebServiceMessage
     private static string? GetArrayElementTypeOrNull(string typeName)
     {
         // TypeName format: "Namespace.ElementType[], AssemblyName" or "Namespace.ElementType[][], AssemblyName"
-        var lastBracket = typeName.IndexOf("[]", StringComparison.Ordinal);
-        if (lastBracket < 0)
+        if (!typeName.Contains("[]", StringComparison.Ordinal))
         {
             return null;
         }
 
-        // Extract just the type name part before the assembly name.
-        var commaIndex = typeName.IndexOf(',', lastBracket);
-        var typePart = commaIndex >= 0 ? typeName[..commaIndex] : typeName;
-
-        // Strip trailing "[]" pairs to get the element type name.
-        while (typePart.EndsWith("[]", StringComparison.Ordinal))
-        {
-            typePart = typePart[..^2];
-        }
-
+        var typePart = StripArrayRanks(TypeNameWithoutAssembly(typeName));
         if (string.IsNullOrWhiteSpace(typePart))
         {
             return null;
         }
 
-        // Re-attach the assembly name so the result matches the allowlist format
-        // (allowlist entries are "FullName, AssemblyName").
-        var assemblyName = typeName.Contains(',', StringComparison.Ordinal)
-            ? typeName[(typeName.IndexOf(',', StringComparison.Ordinal) + 1)..].Trim()
-            : null;
+        return AttachAssemblyName(typeName, typePart);
+    }
 
-        return assemblyName is null ? typePart : typePart + ", " + assemblyName;
+    private static string TypeNameWithoutAssembly(string typeName)
+    {
+        var commaIndex = typeName.IndexOf(',', StringComparison.Ordinal);
+        return commaIndex >= 0 ? typeName[..commaIndex] : typeName;
+    }
+
+    private static string StripArrayRanks(string typePart)
+    {
+        while (typePart.EndsWith("[]", StringComparison.Ordinal))
+        {
+            typePart = typePart[..^2];
+        }
+
+        return typePart;
+    }
+
+    private static string AttachAssemblyName(string typeName, string typePart)
+    {
+        var commaIndex = typeName.IndexOf(',', StringComparison.Ordinal);
+        if (commaIndex < 0)
+        {
+            return typePart;
+        }
+
+        return typePart + ", " + typeName[(commaIndex + 1)..].Trim();
     }
 }

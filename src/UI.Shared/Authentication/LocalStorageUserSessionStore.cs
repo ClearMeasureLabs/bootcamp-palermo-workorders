@@ -27,6 +27,16 @@ public sealed class LocalStorageUserSessionStore : IUserSessionStore
         {
             return null;
         }
+        catch (InvalidOperationException)
+        {
+            // Prerender (Interactive Server SSR) has no JS runtime.
+            return null;
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit lost during prerender — no JS available.
+            return null;
+        }
     }
 
     /// <inheritdoc />
@@ -41,25 +51,43 @@ public sealed class LocalStorageUserSessionStore : IUserSessionStore
             throw new InvalidOperationException(
                 $"Failed to persist user session to '{StorageKey}'.", exception);
         }
+        catch (InvalidOperationException)
+        {
+            // Prerender (Interactive Server SSR) has no JS runtime — persistence is a no-op.
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit lost during prerender — persistence is a no-op.
+        }
     }
 
     /// <inheritdoc />
     public async Task ClearAsync()
     {
+        string? remaining = null;
         try
         {
             await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey);
-            var remaining = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
-            if (!string.IsNullOrEmpty(remaining))
-            {
-                throw new InvalidOperationException(
-                    $"Failed to clear user session; '{StorageKey}' still contains a value.");
-            }
+            remaining = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
         }
         catch (JSException exception)
         {
             throw new InvalidOperationException(
                 $"Failed to clear user session from '{StorageKey}'.", exception);
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerender (Interactive Server SSR) has no JS runtime — clearing is a no-op.
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit lost during prerender — clearing is a no-op.
+        }
+
+        if (!string.IsNullOrEmpty(remaining))
+        {
+            throw new InvalidOperationException(
+                $"Failed to clear user session; '{StorageKey}' still contains a value.");
         }
     }
 }

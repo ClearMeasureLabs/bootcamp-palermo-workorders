@@ -136,12 +136,14 @@ public static class RemotableTypeAllowlist
             Add<DateTimeOffset>();
             Add<DateOnly>();
             Add<TimeSpan>();
+            Add<System.Collections.Generic.Dictionary<string, int>>();
 
             // --- LlmGateway remotable types (registered here via direct reference) ---
             // These live in LlmGateway which Core does not reference, but the
             // TypeName strings are well-known constants.
             AllowedTypeNames.Add("ClearMeasure.Bootcamp.LlmGateway.WorkOrderChatQuery, ClearMeasure.Bootcamp.LlmGateway");
             AllowedTypeNames.Add("ClearMeasure.Bootcamp.LlmGateway.ChatClientConfigQuery, ClearMeasure.Bootcamp.LlmGateway");
+            AllowedTypeNames.Add("ClearMeasure.Bootcamp.LlmGateway.ChatClientConfig, ClearMeasure.Bootcamp.LlmGateway");
             AllowedTypeNames.Add("ClearMeasure.Bootcamp.UI.Client.HealthChecks.ServerHealthCheckQuery, ClearMeasure.Bootcamp.UI.Client");
 
             _initialized = true;

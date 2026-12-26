@@ -61,6 +61,9 @@ public class UiServiceRegistry : ServiceRegistry
         // prerender (SSR half of the hand-off) can activate AppComponentBase-derived
         // components (Routes, layout, pages). Same DI-binding model as IBus above: screens
         // depend only on the abstraction; DI decides the implementation per hosting side.
+        // LocalStorageUserSessionStore is safe during prerender: GetAsync returns null when
+        // no JS runtime is available (anonymous session). After the Interactive Server circuit
+        // starts, browser localStorage persists the login across page reload and WASM hand-off.
         this.AddScoped<Palermo.BlazorMvc.IUiBus>(_ =>
             new Palermo.BlazorMvc.MvcBus(
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<Palermo.BlazorMvc.MvcBus>.Instance));
@@ -69,11 +72,10 @@ public class UiServiceRegistry : ServiceRegistry
         // (NavMenu, MainLayout, pages) inject the auth + UI services below. The client
         // registers them in UIClientServiceRegistry for WASM activation; the server must
         // register them too so the SSR/prerender half can activate the component tree.
-        // Client-specific stores get server-safe implementations: NullUserSessionStore is
-        // anonymous during prerender (no browser/localStorage); the WASM hand-off restores
-        // the real localStorage-backed session on the client container. Onion preserved —
-        // these are UI.Shared/UI.Client abstractions; no DataAccess reaches a screen.
-        this.AddSingleton<IUserSessionStore, NullUserSessionStore>();
+        // Onion preserved — these are UI.Shared/UI.Client abstractions; no DataAccess reaches a screen.
+        // Scoped: Interactive Server IJSRuntime is circuit-scoped, so a singleton store
+        // would capture the first circuit and break later logins.
+        this.AddScoped<IUserSessionStore, LocalStorageUserSessionStore>();
         this.AddScoped<CustomAuthenticationStateProvider>();
         this.AddScoped<AuthenticationStateProvider>(provider =>
             provider.GetRequiredService<CustomAuthenticationStateProvider>());
