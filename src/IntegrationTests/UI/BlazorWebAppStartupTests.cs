@@ -83,7 +83,7 @@ public class BlazorWebAppStartupTests
     {
         var response = await _client!.GetAsync("/this-route-does-not-exist-1842");
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         var html = await response.Content.ReadAsStringAsync();
         html.ShouldContain("nothing at this address");
         html.ShouldContain("CopyrightFooter");

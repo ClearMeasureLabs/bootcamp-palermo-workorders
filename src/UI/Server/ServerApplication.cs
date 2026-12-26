@@ -204,6 +204,12 @@ public static class ServerApplication
         app.UseResponseCompression();
         // Static web assets (incl. _framework/blazor.web.js + app css/js) are served by
         // MapStaticAssets() below — Blazor Web App unified model, not standalone WASM.
+        // Blazor Web App maps only declared @page routes. Unmatched browser URLs
+        // otherwise return an empty 404. Re-execute before routing so /not-found
+        // is selected. API and MCP paths keep their problem-details 404 responses.
+        app.UseWhen(
+            context => !ProblemDetailsPaths.IsMachineOriented(context.Request.Path),
+            branch => branch.UseStatusCodePagesWithReExecute("/not-found"));
         app.UseRouting();
         app.UseWhen(
             context => ApiRateLimitingExtensions.ShouldApplyToPath(context.Request.Path),
