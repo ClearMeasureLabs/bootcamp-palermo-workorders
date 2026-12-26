@@ -44,6 +44,12 @@ public abstract class AcceptanceTestBase
     /// </summary>
     private const int ElementTimeoutMs = 30_000;
 
+    /// <summary>
+    /// Fixed browser locale for all Playwright contexts so date/number formatting in the UI
+    /// is deterministic regardless of the host machine's culture.
+    /// </summary>
+    public const string BrowserLocale = "en-US";
+
     private bool SkipScreenshotsForSpeed { get; } = ServerFixture.SkipScreenshotsForSpeed;
     protected IBus Bus => TestHost.GetRequiredService<IBus>();
 
@@ -97,6 +103,7 @@ public abstract class AcceptanceTestBase
         {
             BaseURL = ServerFixture.ApplicationBaseUrl,
             IgnoreHTTPSErrors = true,
+            Locale = BrowserLocale,
             ViewportSize = new ViewportSize { Width = 800, Height = 600 }
         });
         browserContext.SetDefaultTimeout(60_000);

@@ -101,6 +101,25 @@ public class AutoReformatAgentServiceTests
     }
 
     [Test]
+    public async Task ExecuteAsync_Continues_WhenDraftQueryThrowsHttpRequestException()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IBus>(new StubHttpRequestBus());
+        services.AddSingleton(new WorkOrderReformatAgent(new ChatClientFactory(new StubUnavailableBus()), NullLogger<WorkOrderReformatAgent>.Instance));
+        var provider = services.BuildServiceProvider();
+        var service = new AutoReformatAgentService(
+            provider,
+            NullLogger<AutoReformatAgentService>.Instance,
+            new ConfigurationBuilder().Build(),
+            TimeProvider.System);
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+        await service.StartAsync(cts.Token);
+        await Task.Delay(80, CancellationToken.None);
+        await service.StopAsync(CancellationToken.None);
+    }
+
+    [Test]
     public async Task ExecuteAsync_Continues_WhenReformatThrowsThenCancelled()
     {
         var services = new ServiceCollection();
@@ -134,6 +153,16 @@ public class AutoReformatAgentServiceTests
             TimeProvider.System);
 
         await service.ReformatWorkOrdersAsync();
+    }
+
+    private sealed class StubHttpRequestBus : IBus
+    {
+        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request) =>
+            throw new HttpRequestException("draft-query-unavailable");
+
+        public Task<object?> Send(object request) => throw new NotSupportedException();
+
+        public Task Publish(INotification notification) => throw new NotSupportedException();
     }
 
     private sealed class StubThrowingBus : IBus

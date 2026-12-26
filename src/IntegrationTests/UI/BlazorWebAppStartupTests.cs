@@ -59,6 +59,16 @@ public class BlazorWebAppStartupTests
     }
 
     [Test]
+    public async Task AuthorizedSearchRoute_ShouldNotReturnUnauthorized_WhenRequestedAnonymously()
+    {
+        var response = await _client!.GetAsync("/workorder/search");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var html = await response.Content.ReadAsStringAsync();
+        html.ShouldContain("TechBast Work Order System");
+    }
+
+    [Test]
     public async Task HandOffScript_ShouldBeServed_WhenRequested()
     {
         // MapStaticAssets must serve the framework hand-off script (the classic pitfall:

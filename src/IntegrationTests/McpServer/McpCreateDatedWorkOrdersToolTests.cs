@@ -156,6 +156,19 @@ public class McpCreateDatedWorkOrdersToolTests
     }
 
     [Test]
+    public void FormatResult_WhenSuccess_ListsCreatedWorkOrders()
+    {
+        var text = DatedWorkOrderScheduling.FormatResult(
+            new CreateDatedWorkOrdersResult(
+                true,
+                "ok",
+                [new CreatedDatedWorkOrder("WO-1", new DateOnly(2026, 8, 29))]));
+
+        text.ShouldContain("Created 1 work orders:");
+        text.ShouldContain("WO-1 due 2026-08-29");
+    }
+
+    [Test]
     public void BuildComingSaturdays_ReturnsConsecutiveWeeks()
     {
         var dates = DatedWorkOrderScheduling.BuildComingSaturdays(ChicagoNoon(2026, 8, 28), 3);

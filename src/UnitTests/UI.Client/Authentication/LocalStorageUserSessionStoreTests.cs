@@ -62,6 +62,32 @@ public class LocalStorageUserSessionStoreTests
         ex.InnerException.ShouldBe(jsException);
     }
 
+    [Test]
+    public async Task GetAsync_WhenJsUnavailable_ShouldReturnNull()
+    {
+        var js = new StubLocalStorageJsRuntime
+        {
+            InvokeException = new InvalidOperationException(
+                "JavaScript interop calls cannot be issued at this time.")
+        };
+        var store = new LocalStorageUserSessionStore(js);
+
+        (await store.GetAsync()).ShouldBeNull();
+    }
+
+    [Test]
+    public async Task SetAsync_WhenJsUnavailable_ShouldNotThrow()
+    {
+        var js = new StubLocalStorageJsRuntime
+        {
+            InvokeException = new InvalidOperationException(
+                "JavaScript interop calls cannot be issued at this time.")
+        };
+        var store = new LocalStorageUserSessionStore(js);
+
+        await store.SetAsync("tlovejoy");
+    }
+
     private sealed class StubLocalStorageJsRuntime : IJSRuntime
     {
         private string? _value;
@@ -69,6 +95,7 @@ public class LocalStorageUserSessionStoreTests
         public bool RefuseToRemove { get; init; }
         public JSException? GetItemException { get; init; }
         public JSException? SetItemException { get; init; }
+        public Exception? InvokeException { get; init; }
         public int RemoveItemCalls { get; private set; }
         public int GetItemCalls { get; private set; }
 
@@ -80,6 +107,11 @@ public class LocalStorageUserSessionStoreTests
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args)
         {
+            if (InvokeException is not null)
+            {
+                throw InvokeException;
+            }
+
             switch (identifier)
             {
                 case "localStorage.getItem":
