@@ -62,7 +62,7 @@ else
     <p><strong>Total Duration:</strong> @_report.TotalDuration.TotalMilliseconds.ToString("F2", CultureInfo.InvariantCulture) ms</p>
 
     <ul>
-        @foreach (var entry in _report.Entries.OrderBy(e => e.Key, StringComparer.Ordinal))
+        @foreach (var entry in _report.Entries.OrderBy(e => e.Key, StringComparer.InvariantCulture))
         {
             <li>
                 <strong>@entry.Key</strong><br/>

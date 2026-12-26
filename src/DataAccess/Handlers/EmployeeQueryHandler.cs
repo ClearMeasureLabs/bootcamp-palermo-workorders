@@ -25,6 +25,6 @@ public class EmployeeQueryHandler(DataContext context)
             .Include(e => e.Roles);
         var employees = await query.ToListAsync(cancellationToken);
 
-        return employees.OrderBy(e => e.LastName, StringComparer.Ordinal).ThenBy(e => e.FirstName, StringComparer.Ordinal).ToArray();
+        return employees.OrderBy(e => e.LastName, StringComparer.InvariantCulture).ThenBy(e => e.FirstName, StringComparer.InvariantCulture).ToArray();
     }
 }

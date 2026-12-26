@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Encodings.Web;
 using ClearMeasure.Bootcamp.UI.Shared;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
