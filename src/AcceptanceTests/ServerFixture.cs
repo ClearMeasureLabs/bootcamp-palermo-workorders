@@ -43,7 +43,7 @@ public class ServerFixture
     /// isolated (separate cookies/storage) and cheap, so ~135 browser launches collapse to one.
     /// IBrowser is safe for concurrent NewContextAsync calls across NUnit worker threads.
     /// </summary>
-    public static IBrowser SharedBrowser { get; private set; } = null!;
+    public static IBrowser? SharedBrowser { get; private set; }
 
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
@@ -557,7 +557,7 @@ public class ServerFixture
         if (SharedBrowser is not null)
         {
             try { await SharedBrowser.CloseAsync(); } catch (Exception ex) { TestContext.Out.WriteLine($"OneTimeTearDown: ignoring shared browser close failure: {ex.GetType().Name}: {ex.Message}"); }
-            SharedBrowser = null!;
+            SharedBrowser = null;
         }
         Playwright.Dispose();
     }

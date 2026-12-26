@@ -82,7 +82,8 @@ public class UiServiceRegistry : ServiceRegistry
         // Scoped: each Interactive Server circuit has its own IJSRuntime. A singleton
         // would share one circuit's JS runtime and theme state across parallel users.
         this.AddScoped<ThemePreferenceService>();
-        this.AddSingleton<WorkOrderSearchState>();
+        // Scoped: Interactive Server circuits must not share one user's search filters.
+        this.AddScoped<WorkOrderSearchState>();
 
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();
         // InteractiveAuto prerender activates UI.Shared screens on the server. Client

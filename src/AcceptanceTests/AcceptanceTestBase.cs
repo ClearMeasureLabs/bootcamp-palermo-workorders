@@ -99,7 +99,7 @@ public abstract class AcceptanceTestBase
         // Per-test isolation comes from a fresh BrowserContext on the shared browser —
         // contexts have separate cookies/storage and are cheap to create, so no per-test
         // browser launch (and no randomized --window-position) is needed.
-        var browserContext = await ServerFixture.SharedBrowser.NewContextAsync(new BrowserNewContextOptions
+        var browserContext = await ServerFixture.SharedBrowser!.NewContextAsync(new BrowserNewContextOptions
         {
             BaseURL = ServerFixture.ApplicationBaseUrl,
             IgnoreHTTPSErrors = true,
