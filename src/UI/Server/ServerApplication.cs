@@ -9,6 +9,7 @@ using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
 using ClearMeasure.Bootcamp.UI.Api.MinimalApi;
+using ClearMeasure.Bootcamp.UI.Server.Components;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
@@ -72,6 +73,13 @@ public static class ServerApplication
         builder.AddServiceDefaults();
         builder.Configuration.AddEnvironmentVariables();
         builder.Services.AddProblemDetails();
+        // Blazor Web App (unified model): server-hosted components with InteractiveAuto
+        // (InteractiveServer + InteractiveWebAssembly render modes). Screens stay in the
+        // UI.Client/UI.Shared libraries; data flows through IBus (RemotableBus on WASM,
+        // in-process bus when server-rendered) — onion preserved.
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents()
+            .AddInteractiveWebAssemblyComponents();
         builder.Services.AddControllersWithViews()
             .AddApplicationPart(typeof(DetailedHealthController).Assembly);
         builder.Services.AddApiVersioning(options =>
@@ -188,11 +196,7 @@ public static class ServerApplication
                     ProblemDetailsExceptionHandler.HandleAsync(context, app.Environment)
             }));
 
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseWebAssemblyDebugging();
-        }
-        else if (!app.Environment.IsEnvironment("Testing"))
+        if (!app.Environment.IsEnvironment("Testing"))
         {
             app.UseExceptionHandler("/Error");
             app.UseHsts();
@@ -204,8 +208,8 @@ public static class ServerApplication
         }
         app.UseRequestDecompression();
         app.UseResponseCompression();
-        app.UseBlazorFrameworkFiles();
-        app.UseStaticFiles();
+        // Static web assets (incl. _framework/blazor.web.js + app css/js) are served by
+        // MapStaticAssets() below — Blazor Web App unified model, not standalone WASM.
         app.UseRouting();
         app.UseWhen(
             context => ApiRateLimitingExtensions.ShouldApplyToPath(context.Request.Path),
@@ -233,7 +237,20 @@ public static class ServerApplication
         MapIdempotencyProbes(app);
         app.MapGrpcService<WorkOrdersGrpcService>();
         app.MapMcp("/mcp");
-        app.MapFallback(FallbackToIndexHtml);
+
+        // Blazor Web App (unified model): serve fingerprinted static web assets
+        // (@Assets in App.razor renders the matching URLs, incl. _framework/blazor.web.js)
+        // and map the component routes. InteractiveAuto = InteractiveServer (prerender /
+        // fallback) + InteractiveWebAssembly (hand-off). AdditionalAssemblies lets the
+        // server discover + prerender the client-side screens (UI.Client) and shared
+        // components (UI.Shared). Screens stay in those libraries; data flows via IBus.
+        app.MapStaticAssets();
+        app.MapRazorComponents<App>()
+            .AddInteractiveServerRenderMode()
+            .AddInteractiveWebAssemblyRenderMode()
+            .AddAdditionalAssemblies(
+                typeof(ClearMeasure.Bootcamp.UI.Client.Routes).Assembly,
+                typeof(ClearMeasure.Bootcamp.UI.Shared.MainLayout).Assembly);
 
         // S5: Only expose demo endpoints in Development or Testing environments
         if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
@@ -325,24 +342,4 @@ public static class ServerApplication
         app.MapPut("/api/_test/idempotency-probe", Probe);
     }
 
-    private static async Task FallbackToIndexHtml(HttpContext context)
-    {
-        if (ProblemDetailsPaths.IsMachineOriented(context.Request.Path))
-        {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            return;
-        }
-
-        var env = context.RequestServices.GetRequiredService<IWebHostEnvironment>();
-        var fileInfo = env.WebRootFileProvider.GetFileInfo("index.html");
-        if (!fileInfo.Exists)
-        {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            return;
-        }
-
-        context.Response.ContentType = "text/html; charset=utf-8";
-        await using var stream = fileInfo.CreateReadStream();
-        await stream.CopyToAsync(context.Response.Body);
-    }
 }
