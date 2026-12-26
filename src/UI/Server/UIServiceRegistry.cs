@@ -8,10 +8,14 @@ using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
+using ClearMeasure.Bootcamp.UI.Client;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
+using ClearMeasure.Bootcamp.UI.Shared.Authentication;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using FluentValidation;
 using Lamar;
 using MediatR;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using FunJeffreyCustomEventHealthCheck = ClearMeasure.Bootcamp.UI.Shared.FunJeffreyCustomEventHealthCheck;
@@ -60,6 +64,22 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddScoped<Palermo.BlazorMvc.IUiBus>(_ =>
             new Palermo.BlazorMvc.MvcBus(
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<Palermo.BlazorMvc.MvcBus>.Instance));
+
+        // Blazor Web App (InteractiveAuto) server-side prerender: UI.Shared components
+        // (NavMenu, MainLayout, pages) inject the auth + UI services below. The client
+        // registers them in UIClientServiceRegistry for WASM activation; the server must
+        // register them too so the SSR/prerender half can activate the component tree.
+        // Client-specific stores get server-safe implementations: NullUserSessionStore is
+        // anonymous during prerender (no browser/localStorage); the WASM hand-off restores
+        // the real localStorage-backed session on the client container. Onion preserved —
+        // these are UI.Shared/UI.Client abstractions; no DataAccess reaches a screen.
+        this.AddSingleton<IUserSessionStore, NullUserSessionStore>();
+        this.AddScoped<CustomAuthenticationStateProvider>();
+        this.AddScoped<AuthenticationStateProvider>(provider =>
+            provider.GetRequiredService<CustomAuthenticationStateProvider>());
+        this.AddScoped<IUserSession, UserSession>();
+        this.AddSingleton<ThemePreferenceService>();
+        this.AddSingleton<WorkOrderSearchState>();
 
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();
 

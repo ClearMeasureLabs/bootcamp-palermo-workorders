@@ -14,7 +14,10 @@ public sealed class BlazorStartupWebApplicationFactory : TestWebApplicationFacto
 {
     protected override IDictionary<string, string?> GetConfigurationOverrides() => new Dictionary<string, string?>
     {
-        ["ConnectionStrings:SqlConnectionString"] = "Data Source=:memory:",
+        // Shared in-memory SQLite (Cache=Shared) so TestingDatabaseStartupFilter's
+        // EnsureCreated schema is visible to component queries during prerender —
+        // private ":memory:" gives each connection a separate empty DB.
+        ["ConnectionStrings:SqlConnectionString"] = WebApplicationTestingDatabase.SqliteSharedMemoryConnectionString,
         ["AI_OpenAI_ApiKey"] = "",
         ["AI_OpenAI_Url"] = "",
         ["AI_OpenAI_Model"] = "",
