@@ -47,11 +47,10 @@ public class CopyrightFooterTests : AcceptanceTestBase
         await Page.GotoAsync("/this-route-does-not-exist-1842");
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var footer = Page.GetByTestId(nameof(MainLayout.Elements.CopyrightFooter));
-        await footer.WaitForAsync();
-        await footer.ScrollIntoViewIfNeededAsync();
-        await Expect(footer).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Sorry, there's nothing at this address.");
+        var footer = Page.GetByTestId(nameof(MainLayout.Elements.CopyrightFooter));
+        await Expect(footer).ToBeVisibleAsync();
+        await Expect(footer).ToContainTextAsync("ClearMeasure Labs");
     }
 
     [Test]

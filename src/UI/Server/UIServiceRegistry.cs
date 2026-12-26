@@ -80,7 +80,9 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddScoped<AuthenticationStateProvider>(provider =>
             provider.GetRequiredService<CustomAuthenticationStateProvider>());
         this.AddScoped<IUserSession, UserSession>();
-        this.AddSingleton<ThemePreferenceService>();
+        // Scoped: each Interactive Server circuit has its own IJSRuntime. A singleton
+        // would share one circuit's JS runtime and theme state across parallel users.
+        this.AddScoped<ThemePreferenceService>();
         this.AddSingleton<WorkOrderSearchState>();
 
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();

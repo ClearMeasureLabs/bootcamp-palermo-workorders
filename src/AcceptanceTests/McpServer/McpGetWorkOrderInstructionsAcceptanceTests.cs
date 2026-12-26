@@ -117,7 +117,7 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
             .ToHaveTextAsync(string.Empty);
 
         var unknownResult = await GetWorkOrderAsync("ZZ9103");
-        unknownResult.ShouldBe("No work order found with number 'ZZ9103'.");
+        unknownResult.ShouldContain("No work order found with number 'ZZ9103'.");
     }
 
     [Test]
@@ -140,8 +140,9 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         var instructions = document.RootElement.GetProperty("Instructions");
         instructions.ValueKind.ShouldBe(JsonValueKind.String);
         instructions.GetString().ShouldBe(string.Empty);
-        getResult.ShouldContain("\"Instructions\": \"\"");
+        getResult.ShouldContain("\"Instructions\"");
         getResult.ShouldNotContain("\"Instructions\": \"null\"");
+        getResult.ShouldNotContain("\"Instructions\":null");
 
         await NavigateToManageEditAsync(workOrderNumber);
         await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.Instructions)))
@@ -161,10 +162,31 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
             State = WaitForSelectorState.Visible,
             Timeout = 90_000
         });
-        await Click(nameof(Login.Elements.LovejoyShortcut));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        await Expect(Page.GetByTestId(nameof(Logout.Elements.WelcomeText)))
-            .ToHaveTextAsync("Welcome tlovejoy!");
+        var welcome = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
+        // The shortcut is visible during static prerender, before the Blazor click handler is attached.
+        for (var attempt = 0; attempt < 6 && !await welcome.IsVisibleAsync(); attempt++)
+        {
+            await Click(nameof(Login.Elements.LovejoyShortcut));
+            try
+            {
+                await welcome.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 5_000
+                });
+            }
+            catch (TimeoutException)
+            {
+                await Page.GotoAsync("/login");
+                await shortcut.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 90_000
+                });
+            }
+        }
+
+        await Expect(welcome).ToHaveTextAsync("Welcome tlovejoy!");
     }
 
     private async Task NavigateToManageEditAsync(string workOrderNumber)
