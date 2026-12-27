@@ -46,7 +46,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private string? SelectedCommand { get; set; }
 
     private string _lastLoadedId = string.Empty;
-    private int _loadAttempts;
 
     [Parameter] public string? Id { get; set; }
 
@@ -63,7 +62,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
         await LoadUserOptions();
         _lastLoadedId = Id ?? string.Empty;
-        _loadAttempts = 0;
         await LoadWorkOrder();
     }
 
@@ -76,7 +74,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             return;
 
         _lastLoadedId = Id ?? string.Empty;
-        _loadAttempts = 0;
         await LoadWorkOrder();
     }
 
@@ -114,7 +111,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         // InteractiveAuto hand-off finishes after the first interactive paint.
         for (var attempt = 0; attempt < 100 && _workOrder is null; attempt++)
         {
-            _loadAttempts = attempt + 1;
             await TryLoadWorkOrderAsync();
             if (_workOrder is null)
             {
