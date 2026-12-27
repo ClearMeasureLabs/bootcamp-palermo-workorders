@@ -41,7 +41,9 @@ public class McpTestHelper(ChatClientFactory factory) : IAsyncDisposable
         _client = await McpClient.CreateAsync(transport, cancellationToken: cts.Token);
         _tools = await _client.ListToolsAsync(cancellationToken: cts.Token);
 
-        await TestContext.Out.WriteLineAsync($"McpTestHelper: connected, {_tools.Count} tools discovered");
+        await TestContext.Out.WriteLineAsync(
+            $"McpTestHelper: connected, {_tools.Count} tools discovered".AsMemory(),
+            cts.Token);
     }
 
     public async Task<string> CallToolDirectly(string toolName, Dictionary<string, object?> arguments)

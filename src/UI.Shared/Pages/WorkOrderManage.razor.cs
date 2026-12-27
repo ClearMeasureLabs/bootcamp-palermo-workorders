@@ -109,24 +109,29 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     {
         for (var attempt = 0; attempt < 40 && _workOrder is null; attempt++)
         {
-            try
-            {
-                await LoadWorkOrder();
-            }
-            catch (Exception) when (attempt < 39)
-            {
-                // Session restore and the WASM hand-off can fail briefly. Retry.
-            }
-
-            if (_workOrder is null)
-            {
-                await Task.Delay(250);
-            }
+            await TryLoadWorkOrderAsync(attempt);
         }
 
         if (_workOrder is not null)
         {
             await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task TryLoadWorkOrderAsync(int attempt)
+    {
+        try
+        {
+            await LoadWorkOrder();
+        }
+        catch (Exception) when (attempt < 39)
+        {
+            // Session restore and the WASM hand-off can fail briefly. Retry.
+        }
+
+        if (_workOrder is null)
+        {
+            await Task.Delay(250);
         }
     }
 
@@ -153,26 +158,33 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         _preferredLanguage = currentUser.PreferredLanguage;
-        WorkOrder? workOrder;
-
-        if (CurrentMode == EditMode.New)
-        {
-            workOrder = WorkOrderBuilder!.CreateNewWorkOrder(currentUser);
-            if (!string.IsNullOrEmpty(Id))
-            {
-                workOrder.Number = Id;
-            }
-        }
-        else
-        {
-            workOrder = await Bus.Send(new WorkOrderByNumberQuery(Id!));
-        }
-
+        var workOrder = await ResolveWorkOrderAsync(currentUser);
         if (workOrder?.Creator is null)
         {
             return;
         }
 
+        await ApplyLoadedWorkOrderAsync(workOrder, currentUser);
+    }
+
+    private async Task<WorkOrder?> ResolveWorkOrderAsync(Employee currentUser)
+    {
+        if (CurrentMode != EditMode.New)
+        {
+            return await Bus.Send(new WorkOrderByNumberQuery(Id!));
+        }
+
+        var workOrder = WorkOrderBuilder!.CreateNewWorkOrder(currentUser);
+        if (!string.IsNullOrEmpty(Id))
+        {
+            workOrder.Number = Id;
+        }
+
+        return workOrder;
+    }
+
+    private async Task ApplyLoadedWorkOrderAsync(WorkOrder workOrder, Employee currentUser)
+    {
         Model = CreateViewModel(CurrentMode, workOrder);
         var commandList = new StateCommandList();
         Model.IsReadOnly = !commandList.GetValidStateCommands(workOrder, currentUser).Any();

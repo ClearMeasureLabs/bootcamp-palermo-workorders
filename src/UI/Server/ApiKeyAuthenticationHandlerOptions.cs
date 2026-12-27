@@ -15,7 +15,7 @@ public class ApiKeyAuthenticationHandlerOptions : AuthenticationSchemeOptions
     /// <summary>
     /// Whether API-key authentication is enabled.
     /// </summary>
-    public bool Enabled { get; set; }
+    public bool Enabled { get; init; }
 
     /// <summary>
     /// The expected API key value. Empty or whitespace disables validation.
