@@ -41,12 +41,12 @@ public class McpTestHelper(ChatClientFactory factory) : IAsyncDisposable
         _client = await McpClient.CreateAsync(transport, cancellationToken: cts.Token);
         _tools = await _client.ListToolsAsync(cancellationToken: cts.Token);
 
-        TestContext.Out.WriteLine($"McpTestHelper: connected, {_tools.Count} tools discovered");
+        await TestContext.Out.WriteLineAsync($"McpTestHelper: connected, {_tools.Count} tools discovered");
     }
 
     public async Task<string> CallToolDirectly(string toolName, Dictionary<string, object?> arguments)
     {
-        var result = await _client!.CallToolAsync(toolName, arguments);
+        var result = await _client!.CallToolAsync(toolName, arguments, cancellationToken: CancellationToken.None);
         return string.Join("\n", result.Content
             .OfType<TextContentBlock>()
             .Select(c => c.Text));

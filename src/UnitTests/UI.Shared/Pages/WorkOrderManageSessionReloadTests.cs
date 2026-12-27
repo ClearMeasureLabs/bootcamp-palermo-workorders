@@ -46,11 +46,10 @@ public class WorkOrderManageSessionReloadTests
         navigationManager.NavigateTo("/workorder/manage/WO42?mode=Edit");
 
         var component = ctx.Render<WorkOrderManage>(parameters => parameters.Add(p => p.Id, "WO42"));
-        var number = await component.WaitForElementAsync(
-            $"[data-testid='{WorkOrderManage.Elements.WorkOrderNumber}']",
+        await component.WaitForAssertionAsync(
+            () => component.Find($"[data-testid='{WorkOrderManage.Elements.WorkOrderNumber}']")
+                .TextContent.Trim().ShouldBe("WO42"),
             TimeSpan.FromSeconds(5));
-
-        number.TextContent.Trim().ShouldBe("WO42");
         session.Calls.ShouldBeGreaterThan(1);
     }
 
@@ -61,7 +60,12 @@ public class WorkOrderManageSessionReloadTests
         public Task<Employee?> GetCurrentUserAsync()
         {
             Calls++;
-            return Task.FromResult(Calls == 1 ? null : employee);
+            if (Calls == 1)
+            {
+                throw new InvalidOperationException("session is not ready");
+            }
+
+            return Task.FromResult(Calls == 2 ? null : employee);
         }
     }
 

@@ -102,15 +102,25 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     /// <summary>
     /// Hard navigation prerenders before localStorage can be read. Retry until the
     /// restored session can load the work order, then refresh the view.
+    /// A transient failure during the InteractiveAuto hand-off must not escape
+    /// OnAfterRenderAsync, or Blazor shows the unhandled-error banner and stops rendering.
     /// </summary>
     private async Task EnsureWorkOrderLoadedAsync()
     {
-        for (var attempt = 0; attempt < 20 && _workOrder is null; attempt++)
+        for (var attempt = 0; attempt < 40 && _workOrder is null; attempt++)
         {
-            await LoadWorkOrder();
+            try
+            {
+                await LoadWorkOrder();
+            }
+            catch (Exception) when (attempt < 39)
+            {
+                // Session restore and the WASM hand-off can fail briefly. Retry.
+            }
+
             if (_workOrder is null)
             {
-                await Task.Delay(100);
+                await Task.Delay(250);
             }
         }
 
@@ -122,6 +132,19 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
     private async Task LoadWorkOrder()
     {
+        try
+        {
+            await LoadWorkOrderCore();
+        }
+        catch (Exception)
+        {
+            // Prerender, session restore, and the InteractiveAuto hand-off can throw
+            // before the browser session and bus are ready. The after-render retry loads again.
+        }
+    }
+
+    private async Task LoadWorkOrderCore()
+    {
         var currentUser = await UserSession!.GetCurrentUserAsync();
         if (currentUser is null)
         {
@@ -130,7 +153,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         _preferredLanguage = currentUser.PreferredLanguage;
-        WorkOrder workOrder;
+        WorkOrder? workOrder;
 
         if (CurrentMode == EditMode.New)
         {
@@ -142,7 +165,12 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
         else
         {
-            workOrder = (await Bus.Send(new WorkOrderByNumberQuery(Id!)))!;
+            workOrder = await Bus.Send(new WorkOrderByNumberQuery(Id!));
+        }
+
+        if (workOrder?.Creator is null)
+        {
+            return;
         }
 
         Model = CreateViewModel(CurrentMode, workOrder);

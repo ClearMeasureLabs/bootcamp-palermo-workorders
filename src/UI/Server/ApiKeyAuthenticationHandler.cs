@@ -97,8 +97,9 @@ public sealed class ApiKeyAuthenticationHandler(
 /// </summary>
 internal static class ApiKeyAuthenticationRules
 {
-    private static readonly HashSet<string> PublicLeaves = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> PublicLeaves =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "version",
         "time",
         "ping",
@@ -112,7 +113,7 @@ internal static class ApiKeyAuthenticationRules
         "tools/due-date-check",
         "health",
         "health/detailed"
-    };
+    ];
 
     internal static bool RequiresValidation(string? pathValue, ApiKeyAuthenticationHandlerOptions options)
     {
