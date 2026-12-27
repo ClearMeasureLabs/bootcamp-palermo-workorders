@@ -76,7 +76,7 @@ public class LocalStorageUserSessionStoreTests
     }
 
     [Test]
-    public async Task SetAsync_WhenJsUnavailable_ShouldNotThrow()
+    public async Task SetAsync_WhenJsUnavailable_ShouldThrow()
     {
         var js = new StubLocalStorageJsRuntime
         {
@@ -85,7 +85,31 @@ public class LocalStorageUserSessionStoreTests
         };
         var store = new LocalStorageUserSessionStore(js);
 
+        var ex = await Should.ThrowAsync<InvalidOperationException>(() => store.SetAsync("tlovejoy"));
+
+        ex.Message.ShouldContain(StorageKey);
+    }
+
+    [Test]
+    public async Task SetAsync_WhenJsBecomesAvailable_ShouldPersistUsername()
+    {
+        var js = new StubLocalStorageJsRuntime { FailuresBeforeSuccess = 2 };
+        var store = new LocalStorageUserSessionStore(js);
+
         await store.SetAsync("tlovejoy");
+
+        (await store.GetAsync()).ShouldBe("tlovejoy");
+    }
+
+    [Test]
+    public async Task GetAsync_WhenCircuitDisconnectsThenRecovers_ShouldReturnStoredUsername()
+    {
+        var js = new StubLocalStorageJsRuntime();
+        var store = new LocalStorageUserSessionStore(js);
+        await store.SetAsync("tlovejoy");
+        js.DisconnectsBeforeSuccess = 2;
+
+        (await store.GetAsync()).ShouldBe("tlovejoy");
     }
 
     private sealed class StubLocalStorageJsRuntime : IJSRuntime
@@ -96,6 +120,8 @@ public class LocalStorageUserSessionStoreTests
         public JSException? GetItemException { get; init; }
         public JSException? SetItemException { get; init; }
         public Exception? InvokeException { get; init; }
+        public int FailuresBeforeSuccess { get; set; }
+        public int DisconnectsBeforeSuccess { get; set; }
         public int RemoveItemCalls { get; private set; }
         public int GetItemCalls { get; private set; }
 
@@ -110,6 +136,19 @@ public class LocalStorageUserSessionStoreTests
             if (InvokeException is not null)
             {
                 throw InvokeException;
+            }
+
+            if (FailuresBeforeSuccess > 0)
+            {
+                FailuresBeforeSuccess--;
+                throw new InvalidOperationException(
+                    "JavaScript interop calls cannot be issued at this time.");
+            }
+
+            if (DisconnectsBeforeSuccess > 0)
+            {
+                DisconnectsBeforeSuccess--;
+                throw new JSDisconnectedException("Circuit disconnected.");
             }
 
             switch (identifier)

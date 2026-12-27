@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 
 namespace ClearMeasure.Bootcamp.UI.Shared;
@@ -47,6 +48,9 @@ public partial class MainLayout : IAsyncDisposable
 
     [Inject]
     private HttpClient Http { get; set; } = null!;
+
+    [Inject]
+    private AuthenticationStateProvider AuthStateProvider { get; set; } = null!;
 
     private ElementReference _navToggleButtonRef;
     private DotNetObjectReference<MainLayout>? _dotNetRef;
@@ -150,6 +154,12 @@ public partial class MainLayout : IAsyncDisposable
         }
 
         await TryInitThemeAsync();
+
+        // BL0013: this read restores the browser session after JS is available and
+        // does not cache the state, so the stale-state warning does not apply.
+#pragma warning disable BL0013
+        await AuthStateProvider.GetAuthenticationStateAsync();
+#pragma warning restore BL0013
     }
 
     private async Task<bool> TryInitNavAsync()

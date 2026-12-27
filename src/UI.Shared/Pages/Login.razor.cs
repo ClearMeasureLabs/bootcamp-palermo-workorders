@@ -82,6 +82,7 @@ public partial class Login : AppComponentBase
 
     private async Task HandleLogin()
     {
+        await _employeesLoadTask;
         if (string.IsNullOrEmpty(LoginModelValue.Username))
         {
             _errorMessage = "Please select an employee";

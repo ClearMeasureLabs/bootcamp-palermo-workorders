@@ -25,6 +25,8 @@ public class CustomAuthenticationStateProvider : AuthenticationStateProvider
     /// <inheritdoc />
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
+        var restored = false;
+        AuthenticationState state;
         await _stateLock.WaitAsync();
         try
         {
@@ -34,15 +36,25 @@ public class CustomAuthenticationStateProvider : AuthenticationStateProvider
                 if (!string.IsNullOrEmpty(username))
                 {
                     _currentUser = CreatePrincipal(username);
+                    restored = true;
                 }
             }
 
-            return new AuthenticationState(_currentUser);
+            state = new AuthenticationState(_currentUser);
         }
         finally
         {
             _stateLock.Release();
         }
+
+        // AuthorizeView renders from the first state it receives. A later restore
+        // from localStorage must notify, or the header stays on the Login link.
+        if (restored)
+        {
+            NotifyAuthenticationStateChanged(Task.FromResult(state));
+        }
+
+        return state;
     }
 
     /// <summary>

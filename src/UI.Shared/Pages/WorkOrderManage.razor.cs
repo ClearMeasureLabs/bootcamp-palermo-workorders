@@ -46,6 +46,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private string? SelectedCommand { get; set; }
 
     private string _lastLoadedId = string.Empty;
+    private int _loadAttempts;
 
     [Parameter] public string? Id { get; set; }
 
@@ -62,6 +63,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
         await LoadUserOptions();
         _lastLoadedId = Id ?? string.Empty;
+        _loadAttempts = 0;
         await LoadWorkOrder();
     }
 
@@ -74,6 +76,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             return;
 
         _lastLoadedId = Id ?? string.Empty;
+        _loadAttempts = 0;
         await LoadWorkOrder();
     }
 
@@ -107,31 +110,32 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     /// </summary>
     private async Task EnsureWorkOrderLoadedAsync()
     {
-        for (var attempt = 0; attempt < 40 && _workOrder is null; attempt++)
+        if (_loadAttempts >= 120)
         {
-            await TryLoadWorkOrderAsync(attempt);
+            return;
         }
 
-        if (_workOrder is not null)
+        _loadAttempts++;
+        await TryLoadWorkOrderAsync();
+        if (_workOrder is null)
         {
-            await InvokeAsync(StateHasChanged);
+            await Task.Delay(250);
         }
+
+        // Keep rendering until the session restore can load the order. Stopping
+        // after one burst leaves the form empty when WASM starts later.
+        await InvokeAsync(StateHasChanged);
     }
 
-    private async Task TryLoadWorkOrderAsync(int attempt)
+    private async Task TryLoadWorkOrderAsync()
     {
         try
         {
             await LoadWorkOrder();
         }
-        catch (Exception) when (attempt < 39)
+        catch (Exception)
         {
             // Session restore and the WASM hand-off can fail briefly. Retry.
-        }
-
-        if (_workOrder is null)
-        {
-            await Task.Delay(250);
         }
     }
 

@@ -354,6 +354,15 @@ public abstract class AcceptanceTestBase
         }
 
         await WaitForInteractiveAsync();
+        if (!string.IsNullOrEmpty(value))
+        {
+            await locator.Locator($"option[value='{value}']").WaitForAsync(new LocatorWaitForOptions
+            {
+                State = WaitForSelectorState.Attached,
+                Timeout = ElementTimeoutMs
+            });
+        }
+
         await locator.SelectOptionAsync(value ?? "");
     }
 

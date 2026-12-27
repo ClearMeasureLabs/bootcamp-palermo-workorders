@@ -19,45 +19,93 @@ public sealed class LocalStorageUserSessionStore : IUserSessionStore
     /// <inheritdoc />
     public async Task<string?> GetAsync()
     {
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var (available, username) = await TryReadAsync();
+            if (available)
+            {
+                return username;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return null;
+    }
+
+    private async Task<(bool Available, string? Username)> TryReadAsync()
+    {
         try
         {
-            return await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            var username = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            return (true, username);
         }
         catch (JSException)
         {
-            return null;
+            return (true, null);
         }
         catch (InvalidOperationException)
         {
             // Prerender (Interactive Server SSR) has no JS runtime.
-            return null;
+            return (true, null);
         }
         catch (JSDisconnectedException)
         {
-            // Circuit lost during prerender — no JS available.
-            return null;
+            // InteractiveAuto can drop the server circuit while WASM starts.
+            return (false, null);
         }
     }
 
     /// <inheritdoc />
     public async Task SetAsync(string username)
     {
+        Exception? lastFailure = null;
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            try
+            {
+                await PersistAndConfirmAsync(username);
+                return;
+            }
+            catch (JSException exception)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to persist user session to '{StorageKey}'.", exception);
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or JSDisconnectedException)
+            {
+                lastFailure = exception;
+                await Task.Delay(100);
+            }
+        }
+
+        throw new InvalidOperationException(
+            $"Failed to persist user session to '{StorageKey}'.", lastFailure);
+    }
+
+    private async Task PersistAndConfirmAsync(string username)
+    {
         try
         {
             await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, username);
+            var stored = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            if (stored != username)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to persist user session to '{StorageKey}'.");
+            }
         }
-        catch (JSException exception)
+        catch (JSException)
         {
-            throw new InvalidOperationException(
-                $"Failed to persist user session to '{StorageKey}'.", exception);
-        }
-        catch (InvalidOperationException)
-        {
-            // Prerender (Interactive Server SSR) has no JS runtime — persistence is a no-op.
+            throw;
         }
         catch (JSDisconnectedException)
         {
-            // Circuit lost during prerender — persistence is a no-op.
+            throw;
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
         }
     }
 
