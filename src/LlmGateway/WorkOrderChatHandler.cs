@@ -48,7 +48,7 @@ public class WorkOrderChatHandler(ChatClientFactory factory, WorkOrderTool workO
     /// <summary>
     /// Maps LLM <see cref="ChatResponse"/> to a remoting-safe DTO (Text only).
     /// </summary>
-    internal static WorkOrderChatResult ToResult(ChatResponse response)
+    private static WorkOrderChatResult ToResult(ChatResponse response)
     {
         var text = ExtractAssistantText(response);
         return new WorkOrderChatResult(string.IsNullOrWhiteSpace(text) ? string.Empty : text);

@@ -11,7 +11,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.McpServer;
 /// </summary>
 public abstract class McpTestBase
 {
-    protected McpTestHelper? McpHelper { get; private set; }
+    private McpTestHelper? McpHelper { get; set; }
 
     protected virtual bool RequiresChatClient => true;
 

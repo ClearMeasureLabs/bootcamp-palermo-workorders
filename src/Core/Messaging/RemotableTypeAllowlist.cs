@@ -40,21 +40,6 @@ public static class RemotableTypeAllowlist
     }
 
     /// <summary>
-    /// Registers a type as remotable. Called once at host startup from the
-    /// service-registry layer for types in assemblies Core cannot reference,
-    /// and by test setups that need private stub types to round-trip.
-    /// </summary>
-    /// <typeparam name="T">The remotable type to register.</typeparam>
-    public static void Register<T>()
-    {
-        var name = BuildTypeName(typeof(T));
-        lock (RegistrationLock)
-        {
-            AllowedTypeNames.Add(name);
-        }
-    }
-
-    /// <summary>
     /// Registers a set of remotable types.
     /// </summary>
     /// <param name="types">The types to register.</param>
