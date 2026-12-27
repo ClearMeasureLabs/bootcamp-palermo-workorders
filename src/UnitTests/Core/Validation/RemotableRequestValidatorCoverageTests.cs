@@ -40,7 +40,7 @@ public class RemotableRequestValidatorCoverageTests
         var missing = remotableRequests
             .Where(type => !validatedTypes.Contains(type))
             .Select(type => type.FullName)
-            .OrderBy(name => name)
+            .OrderBy(name => name, StringComparer.Ordinal)
             .ToArray();
 
         remotableRequests.ShouldNotBeEmpty();

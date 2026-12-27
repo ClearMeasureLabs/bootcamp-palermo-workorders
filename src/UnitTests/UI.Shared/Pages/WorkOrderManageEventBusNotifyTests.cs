@@ -79,11 +79,11 @@ public class WorkOrderManageEventBusNotifyTests
             }
         }
 
-        public void Register(IListener listener)
+        public void Register(IListener? listener)
         {
         }
 
-        public void UnRegister(IListener listener)
+        public void UnRegister(IListener? listener)
         {
         }
 

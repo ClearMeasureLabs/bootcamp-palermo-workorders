@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderCompleteTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldCompleteWorkOrder()
     {
         await LoginAsCurrentUser();
@@ -52,7 +52,7 @@ public class WorkOrderCompleteTests : AcceptanceTestBase
         rehyratedOrder.CompletedDate.TruncateToMinute().ShouldBe(displayedDateTime);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task CompleteWorkOrderWorkflow()
     {
         await LoginAsCurrentUser();

@@ -7,10 +7,12 @@ public class Is64BitProcessHealthCheck(ILogger<Is64BitProcessHealthCheck> logger
     {
         if (!Environment.Is64BitProcess)
         {
-            var description = "Process is running as 32-bit. " +
-                              "Expected 64-bit for optimal performance and memory utilization. " +
-                              $"OS: {Environment.OSVersion}, ProcessorCount: {Environment.ProcessorCount}";
-            logger.LogWarning(description);
+            logger.LogWarning(
+                "Process is running as 32-bit. Expected 64-bit for optimal performance and memory utilization. OS: {OSVersion}, ProcessorCount: {ProcessorCount}",
+                Environment.OSVersion,
+                Environment.ProcessorCount);
+            var description =
+                $"Process is running as 32-bit. Expected 64-bit for optimal performance and memory utilization. OS: {Environment.OSVersion}, ProcessorCount: {Environment.ProcessorCount}";
             return Task.FromResult(HealthCheckResult.Degraded(description));
         }
 

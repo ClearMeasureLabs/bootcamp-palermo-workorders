@@ -4,10 +4,8 @@ using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.McpServer.Tools;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
-using System.Text.Json;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess.Handlers;
 
@@ -20,7 +18,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldClearAssigneeAndDate_WhenCancelOnExistingAssignedRowAfterRemoting()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = Faker<Employee>();
         creator.UserName = "tlovejoy";
@@ -62,7 +60,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
         }
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
-        var command = RemotableRequestTests.SimulateRemoteObject(
+        var command = RemotableRequestSimulator.SimulateRemoteObject(
             new AssignedToCancelledCommand(forCancel, creator));
         await handler.Handle(command);
 
@@ -81,7 +79,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldPersistAssignedStatusAndDate_WhenSaveDraftThenRemotedAssign_OnExistingId()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = Faker<Employee>();
         creator.UserName = "tlovejoy";
@@ -108,7 +106,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
         draft.AssignedDate = null;
 
         var saveHandler = TestHost.GetRequiredService<StateCommandHandler>();
-        var saveCommand = RemotableRequestTests.SimulateRemoteObject(new SaveDraftCommand(draft, creator));
+        var saveCommand = RemotableRequestSimulator.SimulateRemoteObject(new SaveDraftCommand(draft, creator));
         var saveResult = await saveHandler.Handle(saveCommand);
         saveResult.WorkOrder.Id.ShouldNotBe(Guid.Empty);
         saveResult.WorkOrder.Status.ShouldBe(WorkOrderStatus.Draft);
@@ -128,7 +126,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
         orderForAssign.Assignee!.UserName.ShouldBe("gwillie");
 
         var assignHandler = TestHost.GetRequiredService<StateCommandHandler>();
-        var assignCommand = RemotableRequestTests.SimulateRemoteObject(
+        var assignCommand = RemotableRequestSimulator.SimulateRemoteObject(
             new DraftToAssignedCommand(orderForAssign, creator));
         var assignResult = await assignHandler.Handle(assignCommand);
 
@@ -165,18 +163,16 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
         byNumber.AssignedDate.ShouldNotBeNull();
         byNumber.Assignee!.UserName.ShouldBe("gwillie");
 
-        var getJson = await WorkOrderTools.GetWorkOrder(bus, "SVASG1");
-        using var doc = JsonDocument.Parse(getJson);
-        var detail = doc.RootElement;
-        detail.GetProperty("Status").GetString().ShouldBe("Assigned");
-        detail.GetProperty("AssignedDate").ValueKind.ShouldNotBe(JsonValueKind.Null);
-        detail.GetProperty("AssigneeUsername").GetString().ShouldBe("gwillie");
+        var detail = await WorkOrderTools.GetWorkOrder(bus, "SVASG1");
+        detail.Status.ShouldBe("Assigned");
+        detail.AssignedDate.ShouldNotBeNull();
+        detail.AssigneeUsername.ShouldBe("gwillie");
     }
 
     [Test]
     public async Task ShouldKeepAddPathAssignedDateAndStatusWhenIdEmpty()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
@@ -192,7 +188,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
             await context.SaveChangesAsync();
         }
 
-        var command = RemotableRequestTests.SimulateRemoteObject(new DraftToAssignedCommand(o, currentUser));
+        var command = RemotableRequestSimulator.SimulateRemoteObject(new DraftToAssignedCommand(o, currentUser));
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
         var result = await handler.Handle(command);
 
@@ -208,7 +204,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
     [Test]
     public async Task ShouldLeaveNearbyInProgressUnchangedWhenAssigningDifferentDraft()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var creator = Faker<Employee>();
         var assignee = Faker<Employee>();
@@ -246,7 +242,7 @@ public class StateCommandHandlerSaveThenAssignPersistenceTests : IntegratedTestB
         }
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
-        var command = RemotableRequestTests.SimulateRemoteObject(
+        var command = RemotableRequestSimulator.SimulateRemoteObject(
             new DraftToAssignedCommand(forAssign, creator));
         await handler.Handle(command);
 

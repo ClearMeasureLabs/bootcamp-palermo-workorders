@@ -13,18 +13,17 @@ namespace ClearMeasure.Bootcamp.UnitTests.LlmGateway;
 public class WorkOrderChatHandlerTests
 {
     [Test]
-    public async Task Handle_ShouldReturnChatResponseFromStubClient()
+    public async Task Handle_ShouldReturnChatResultFromStubClient()
     {
         var bus = new StubBus();
         var factory = new StubChatClientFactory(bus, "stub-reply");
         var tool = new WorkOrderTool(bus);
         var handler = new WorkOrderChatHandler(factory, tool, NullLogger<WorkOrderChatHandler>.Instance);
-        var workOrder = new WorkOrder { Number = "WO-42", Title = "Paint" };
-        var query = new WorkOrderChatQuery("What is status?", workOrder);
+        var query = new WorkOrderChatQuery("What is status?", "WO-42");
 
-        var response = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
-        response.Text.ShouldBe("stub-reply");
+        result.Text.ShouldBe("stub-reply");
         factory.GetChatClientCallCount.ShouldBe(1);
         factory.LastMessages.ShouldNotBeNull();
         factory.LastMessages!.Any(m => m.Role == ChatRole.System && m.Text.Contains("WO-42")).ShouldBeTrue();
@@ -40,12 +39,11 @@ public class WorkOrderChatHandlerTests
         var factory = new ThrowingChatClientFactory(new HttpRequestException("content_filter"));
         var tool = new WorkOrderTool(new StubBus());
         var handler = new WorkOrderChatHandler(factory, tool, NullLogger<WorkOrderChatHandler>.Instance);
-        var workOrder = new WorkOrder { Number = "WO-99", Title = "Test" };
-        var query = new WorkOrderChatQuery("bad prompt", workOrder);
+        var query = new WorkOrderChatQuery("bad prompt", "WO-99");
 
-        var response = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
-        response.Text.ShouldBe(WorkOrderChatHandler.FriendlyProviderErrorMessage);
+        result.Text.ShouldBe(WorkOrderChatHandler.FriendlyProviderErrorMessage);
     }
 
     [Test]
@@ -54,12 +52,11 @@ public class WorkOrderChatHandlerTests
         var factory = new ThrowingChatClientFactory(new ClientResultException("content_filter"));
         var tool = new WorkOrderTool(new StubBus());
         var handler = new WorkOrderChatHandler(factory, tool, NullLogger<WorkOrderChatHandler>.Instance);
-        var workOrder = new WorkOrder { Number = "WO-99", Title = "Test" };
-        var query = new WorkOrderChatQuery("bad prompt", workOrder);
+        var query = new WorkOrderChatQuery("bad prompt", "WO-99");
 
-        var response = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
-        response.Text.ShouldBe(WorkOrderChatHandler.FriendlyProviderErrorMessage);
+        result.Text.ShouldBe(WorkOrderChatHandler.FriendlyProviderErrorMessage);
     }
 
     [Test]
@@ -68,15 +65,14 @@ public class WorkOrderChatHandlerTests
         var factory = new ThrowingChatClientFactory(new TaskCanceledException("timeout"));
         var tool = new WorkOrderTool(new StubBus());
         var handler = new WorkOrderChatHandler(factory, tool, NullLogger<WorkOrderChatHandler>.Instance);
-        var workOrder = new WorkOrder { Number = "WO-99", Title = "Test" };
-        var query = new WorkOrderChatQuery("slow prompt", workOrder);
+        var query = new WorkOrderChatQuery("slow prompt", "WO-99");
 
-        var response = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
-        response.Text.ShouldBe(WorkOrderChatHandler.FriendlyProviderErrorMessage);
+        result.Text.ShouldBe(WorkOrderChatHandler.FriendlyProviderErrorMessage);
     }
 
-    private sealed class ThrowingChatClientFactory(Exception exception) : ChatClientFactory(null!)
+    private sealed class ThrowingChatClientFactory(Exception exception) : ChatClientFactory
     {
         public override Task<IChatClient> GetChatClient() =>
             Task.FromResult<IChatClient>(new ThrowingChatClient(exception));

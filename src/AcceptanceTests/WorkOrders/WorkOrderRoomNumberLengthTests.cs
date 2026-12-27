@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderRoomNumberLengthTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSaveWorkOrderWith900CharacterRoom()
     {
         await LoginAsCurrentUser();
@@ -48,7 +48,7 @@ public class WorkOrderRoomNumberLengthTests : AcceptanceTestBase
         rehydratedOrder.RoomNumber!.Length.ShouldBe(WorkOrder.RoomNumberMaxLength);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRejectRoomLongerThan900Characters()
     {
         await LoginAsCurrentUser();

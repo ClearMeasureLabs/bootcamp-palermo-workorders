@@ -1,5 +1,5 @@
+using System.Globalization;
 using System.Reflection;
-using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
@@ -8,6 +8,7 @@ using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer;
@@ -18,7 +19,7 @@ public class McpSaveWorkOrderTests
     [SetUp]
     public void Setup()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
     }
 
     [Test]
@@ -40,7 +41,7 @@ public class McpSaveWorkOrderTests
             dueDate: "2026-09-12",
             instructions: instructions);
 
-        var number = ExtractWorkOrderNumber(createResult);
+        var number = createResult.Number!;
         number.ShouldNotBeNullOrWhiteSpace();
 
         var saveResult = await WorkOrderTools.SaveWorkOrder(
@@ -50,7 +51,7 @@ public class McpSaveWorkOrderTests
             title: "Saturday mow",
             dueDate: string.Empty);
 
-        saveResult.ShouldContain("Saturday mow");
+        saveResult.Title.ShouldBe("Saturday mow");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded.ShouldNotBeNull();
@@ -82,10 +83,10 @@ public class McpSaveWorkOrderTests
             description,
             "creator1",
             roomNumber: "Room A",
-            dueDate: dueDate.ToString("yyyy-MM-dd"),
+            dueDate: dueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             instructions: instructions);
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(bus, number, "creator1", roomNumber: "Room B");
 
@@ -113,7 +114,7 @@ public class McpSaveWorkOrderTests
             roomNumber: "Room 101",
             instructions: "Has instructions");
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(
             bus,
@@ -145,13 +146,13 @@ public class McpSaveWorkOrderTests
             "Description",
             "creator1");
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(
             bus,
             number,
             "creator1",
-            dueDate: expectedDueDate.ToString("yyyy-MM-dd"));
+            dueDate: expectedDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.DueDate.ShouldBe(expectedDueDate);
@@ -171,17 +172,17 @@ public class McpSaveWorkOrderTests
             "Invalid due date",
             "Description",
             "creator1",
-            dueDate: originalDueDate.ToString("yyyy-MM-dd"));
+            dueDate: originalDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
-        var result = await WorkOrderTools.SaveWorkOrder(
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
             number,
             "creator1",
-            dueDate: "not-a-date");
+            dueDate: "not-a-date"));
 
-        result.ShouldBe("Invalid due date 'not-a-date'. Use yyyy-MM-dd.");
+        exception.Message.ShouldBe("Invalid due date 'not-a-date'. Use yyyy-MM-dd.");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.DueDate.ShouldBe(originalDueDate);
@@ -201,17 +202,17 @@ public class McpSaveWorkOrderTests
             "Keep this title",
             "Description",
             "creator1",
-            dueDate: originalDueDate.ToString("yyyy-MM-dd"));
+            dueDate: originalDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
-        var result = await WorkOrderTools.SaveWorkOrder(
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
             number,
             "creator1",
-            title: string.Empty);
+            title: string.Empty));
 
-        result.ShouldBe("The Title field is required.");
+        exception.Message.ShouldBe("The Title field is required.");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.Title.ShouldBe("Keep this title");
@@ -232,18 +233,18 @@ public class McpSaveWorkOrderTests
             "Keep this title",
             "Description",
             "creator1",
-            dueDate: originalDueDate.ToString("yyyy-MM-dd"));
+            dueDate: originalDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
-        var result = await WorkOrderTools.SaveWorkOrder(
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
             number,
             "creator1",
             title: "   ",
-            dueDate: "2026-12-25");
+            dueDate: "2026-12-25"));
 
-        result.ShouldBe("The Title field is required.");
+        exception.Message.ShouldBe("The Title field is required.");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.Title.ShouldBe("Keep this title");
@@ -266,7 +267,7 @@ public class McpSaveWorkOrderTests
             "Description",
             "creator1");
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
         var saveResult = await WorkOrderTools.SaveWorkOrder(
             bus,
@@ -274,7 +275,7 @@ public class McpSaveWorkOrderTests
             "creator1",
             instructions: longInstructions);
 
-        saveResult.ShouldContain("Truncate instructions");
+        saveResult.Title.ShouldBe("Truncate instructions");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.Instructions!.Length.ShouldBe(WorkOrder.InstructionsMaxLength);
@@ -297,7 +298,7 @@ public class McpSaveWorkOrderTests
             "Description",
             "creator1");
 
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
         await WorkOrderTools.SaveWorkOrder(bus, number, "creator1", roomNumber: longRoom);
 
@@ -328,14 +329,15 @@ public class McpSaveWorkOrderTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.SaveWorkOrder(
+
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
             "WO-910",
             "creator1",
-            title: "New title");
+            title: "New title"));
 
-        result.ShouldContain("cannot be executed");
-        result.ShouldContain("Assigned");
+        exception.Message.ShouldContain("cannot be executed");
+        exception.Message.ShouldContain("Assigned");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery("WO-910"));
         reloaded!.Title.ShouldBe("Assigned title");
@@ -364,14 +366,15 @@ public class McpSaveWorkOrderTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.SaveWorkOrder(
+
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
             "WO-911",
             "creator1",
-            title: "New title");
+            title: "New title"));
 
-        result.ShouldContain("cannot be executed");
-        result.ShouldContain("Complete");
+        exception.Message.ShouldContain("cannot be executed");
+        exception.Message.ShouldContain("Complete");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery("WO-911"));
         reloaded!.Title.ShouldBe("Complete title");
@@ -398,13 +401,14 @@ public class McpSaveWorkOrderTests
         await context.SaveChangesAsync();
 
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.SaveWorkOrder(
+
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.SaveWorkOrder(
             bus,
             "WO-912",
             "other1",
-            title: "New title");
+            title: "New title"));
 
-        result.ShouldContain("cannot be executed");
+        exception.Message.ShouldContain("cannot be executed");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery("WO-912"));
         reloaded!.Title.ShouldBe("Draft title");
@@ -414,8 +418,11 @@ public class McpSaveWorkOrderTests
     public async Task ShouldFailWhenWorkOrderNumberMissing()
     {
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.SaveWorkOrder(bus, string.Empty, "creator1", title: "New title");
-        result.ShouldBe("Work order number is required.");
+
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.SaveWorkOrder(bus, string.Empty, "creator1", title: "New title"));
+
+        exception.Message.ShouldBe("Work order number is required.");
     }
 
     [Test]
@@ -423,8 +430,11 @@ public class McpSaveWorkOrderTests
     {
         await SeedCreatorAsync();
         var bus = TestHost.GetRequiredService<IBus>();
-        var result = await WorkOrderTools.SaveWorkOrder(bus, "UNKNOWN-WO", "creator1", title: "New title");
-        result.ShouldBe("No work order found with number 'UNKNOWN-WO'.");
+
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.SaveWorkOrder(bus, "UNKNOWN-WO", "creator1", title: "New title"));
+
+        exception.Message.ShouldBe("No work order found with number 'UNKNOWN-WO'.");
     }
 
     [Test]
@@ -439,10 +449,12 @@ public class McpSaveWorkOrderTests
             "Title",
             "Description",
             "creator1");
-        var number = ExtractWorkOrderNumber(createResult)!;
+        var number = createResult.Number!;
 
-        var result = await WorkOrderTools.SaveWorkOrder(bus, number, "missing-user", title: "New title");
-        result.ShouldBe("Employee with username 'missing-user' not found.");
+        var exception = await Should.ThrowAsync<McpException>(
+            () => WorkOrderTools.SaveWorkOrder(bus, number, "missing-user", title: "New title"));
+
+        exception.Message.ShouldBe("Employee with username 'missing-user' not found.");
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
         reloaded!.Title.ShouldBe("Title");
@@ -470,11 +482,5 @@ public class McpSaveWorkOrderTests
         await using var context = TestHost.GetRequiredService<DbContext>();
         context.Add(employee);
         await context.SaveChangesAsync();
-    }
-
-    private static string? ExtractWorkOrderNumber(string json)
-    {
-        using var document = JsonDocument.Parse(json);
-        return document.RootElement.GetProperty("Number").GetString();
     }
 }

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Reflection;
 using System.Text.Json;
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace ChurchBulletin.ServiceDefaults;
@@ -29,7 +30,7 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
     private readonly MeterListener _meterListener;
     private readonly Lock _tracesLock = new();
     private readonly Lock _eventsLock = new();
-    private readonly object _logsLock = new();
+    private readonly Lock _logsLock = new();
     private readonly Lock _metricsLock = new();
 
     private StreamWriter? _tracesWriter;
@@ -82,7 +83,7 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
 
         CleanupOldFiles();
 
-        var timestamp = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var timestamp = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         _tracesWriter = new StreamWriter(Path.Combine(TelemetryLogDirectory, $"traces_{timestamp}.jsonl"), append: true) { AutoFlush = true };
         _eventsWriter = new StreamWriter(Path.Combine(TelemetryLogDirectory, $"events_{timestamp}.jsonl"), append: true) { AutoFlush = true };
         _logsWriter = new StreamWriter(Path.Combine(TelemetryLogDirectory, $"logs_{timestamp}.jsonl"), append: true) { AutoFlush = true };
@@ -181,7 +182,7 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
             Exception = exception == null ? null : new LogEntryError(exception)
         };
 
-    private void WriteJsonLine(StreamWriter writer, object gate, object entry)
+    private void WriteJsonLine(StreamWriter writer, Lock gate, object entry)
     {
         lock (gate)
         {
@@ -259,7 +260,7 @@ public class LocalTelemetryFileWriter : BackgroundService, IAsyncDisposable
         tagsDictionary["meter.version"] = instrument.Meter.Version;
         tagsDictionary["instrument.type"] = instrument.GetType().Name;
 
-        var value = Convert.ToDouble(measurement);
+        var value = Convert.ToDouble(measurement, CultureInfo.InvariantCulture);
         WriteMetricEntry(instrument.Name, value, instrument.Unit ?? "", tagsDictionary);
     }
 }

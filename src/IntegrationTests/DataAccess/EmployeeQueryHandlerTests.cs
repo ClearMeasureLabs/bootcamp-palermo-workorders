@@ -14,7 +14,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldFindEmployeeByUsername()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var one = new Employee("1", "first1", "last1", "email1");
         var two = new Employee("2", "first2", "last2", "email2");
@@ -30,13 +30,13 @@ public class EmployeeQueryHandlerTests
         var dataContext = TestHost.GetRequiredService<DataContext>();
         var handler = new EmployeeQueryHandler(dataContext);
         var employee = await handler.Handle(new EmployeeByUserNameQuery("1"));
-        Assert.That(employee.Id, Is.EqualTo(one.Id));
+        employee.Id.ShouldBe(one.Id);
     }
 
     [Test]
     public async Task ShouldGetAllEmployees()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var one = new Employee("1", "first1", "last1", "email1");
         var two = new Employee("2", "first2", "last2", "email2");
@@ -53,17 +53,17 @@ public class EmployeeQueryHandlerTests
         var handler = new EmployeeQueryHandler(dataContext);
         var employees = await handler.Handle(new EmployeeGetAllQuery());
 
-        Assert.That(employees.Length, Is.EqualTo(3));
-        Assert.That(employees[0].UserName, Is.EqualTo("1"));
-        Assert.That(employees[0].FirstName, Is.EqualTo("first1"));
-        Assert.That(employees[0].LastName, Is.EqualTo("last1"));
-        Assert.That(employees[0].EmailAddress, Is.EqualTo("email1"));
+        employees.Length.ShouldBe(3);
+        employees[0].UserName.ShouldBe("1");
+        employees[0].FirstName.ShouldBe("first1");
+        employees[0].LastName.ShouldBe("last1");
+        employees[0].EmailAddress.ShouldBe("email1");
     }
 
     [Test]
     public async Task ShouldPersistPreferredLanguage()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee = new Employee("testuser", "Test", "User", "test@test.com") { PreferredLanguage = "fr-FR" };
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -82,7 +82,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldPersistDefaultPreferredLanguage()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var employee = new Employee("testuser", "Test", "User", "test@test.com");
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -101,7 +101,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task Should_ReturnStoredEmployeeNames_Unchanged_When_EmployeeGetAllQueryHandled()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var one = new Employee("1", "first1", "last1", "email1");
         var two = new Employee("2", "First2", "Last2", "email2");
@@ -126,7 +126,7 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task Should_NotMutateEmployeeRecords_When_LoginPageLoadsEmployees()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var homer = new Employee("hsimpson", "Homer", "Simpson", "homer@test.com");
         await using (var context = TestHost.GetRequiredService<DbContext>())

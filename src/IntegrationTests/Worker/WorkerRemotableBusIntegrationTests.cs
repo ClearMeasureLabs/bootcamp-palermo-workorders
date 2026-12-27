@@ -16,6 +16,12 @@ namespace ClearMeasure.Bootcamp.IntegrationTests.Worker;
 [TestFixture]
 public class WorkerRemotableBusIntegrationTests
 {
+    // The S2 remotable-type allowlist rejects unregistered types on deserialization.
+    // Register this fixture's nested remotable records so the round-trip test can resolve them.
+    [OneTimeSetUp]
+    public void OneTimeSetUp() =>
+        RemotableTypeAllowlist.Register(typeof(EchoRequest), typeof(EchoResponse));
+
     [Test]
     public async Task Send_ShouldRoundTripWebServiceMessageOverHttp()
     {

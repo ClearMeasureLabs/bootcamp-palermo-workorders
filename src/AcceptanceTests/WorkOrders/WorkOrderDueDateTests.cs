@@ -14,7 +14,7 @@ public class WorkOrderDueDateTests : AcceptanceTestBase
     private const string DueTodayBackground = "rgb(254, 240, 138)";
     private const string OverdueBackground = "rgb(254, 202, 202)";
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSaveEmptyDueDateAndShowBlankOnSearch()
     {
         await LoginAsCurrentUser();
@@ -54,7 +54,7 @@ public class WorkOrderDueDateTests : AcceptanceTestBase
         rehydrated.DueDate.ShouldBeNull();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldPersistDueDateOnManageAndSearch()
     {
         await LoginAsCurrentUser();
@@ -93,7 +93,7 @@ public class WorkOrderDueDateTests : AcceptanceTestBase
         rehydrated!.DueDate.ShouldBe(dueDate);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldColorDueTodayYellowAndOverdueRed_AndRemoveColorWhenCompleteOrCancelled()
     {
         await LoginAsCurrentUser();
@@ -135,7 +135,7 @@ public class WorkOrderDueDateTests : AcceptanceTestBase
         await Expect(overdueCell).ToContainTextAsync(overdue.ToString("MMM d, yyyy", CultureInfo.InvariantCulture));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowUrgencyBadgeTextOnSearchList()
     {
         await LoginAsCurrentUser();
@@ -163,7 +163,7 @@ public class WorkOrderDueDateTests : AcceptanceTestBase
         await Expect(futureLocator).ToHaveTextAsync("On Track");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowNoBadgeWhenNoDueDate()
     {
         await LoginAsCurrentUser();
@@ -177,7 +177,7 @@ public class WorkOrderDueDateTests : AcceptanceTestBase
         await Expect(badgeLocator).Not.ToBeAttachedAsync(new LocatorAssertionsToBeAttachedOptions { Timeout = 30_000 });
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldPaintDueDateControlYellowTodayAndRedOverdue()
     {
         await LoginAsCurrentUser();

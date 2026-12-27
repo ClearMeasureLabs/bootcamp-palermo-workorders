@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class DarkModeTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task DarkMode_ShouldToggleHtmlDataTheme_WhenSwitchChangedOnSettings()
     {
@@ -44,7 +44,7 @@ public class DarkModeTests : AcceptanceTestBase
         onSearch.ShouldBe(afterToggle);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task DarkMode_ShouldPersistAcrossReload()
     {
         await LoginAsCurrentUser();
@@ -75,7 +75,7 @@ public class DarkModeTests : AcceptanceTestBase
         afterReload.ShouldBe("dark");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task DarkMode_NavBarToggle_ShouldSwitchThemeAndPersist()
     {
         await Page.GotoAsync("/");
@@ -103,7 +103,7 @@ public class DarkModeTests : AcceptanceTestBase
         afterReload.ShouldBe(afterToggle);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Settings_ShouldRequireAuth()
     {
         await Page.GotoAsync("/settings");

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Shouldly;
 
@@ -14,7 +15,7 @@ public class LoginLinkBlinkStyleTests
         var trough = Regex.Match(css, @"50%\s*\{[^}]*opacity:\s*(?<opacity>[\d.]+)");
         trough.Success.ShouldBeTrue("Expected a 50% keyframe declaring opacity");
 
-        var opacity = double.Parse(trough.Groups["opacity"].Value);
+        var opacity = double.Parse(trough.Groups["opacity"].Value, CultureInfo.InvariantCulture);
         opacity.ShouldBeGreaterThanOrEqualTo(0.5);
         opacity.ShouldBeLessThanOrEqualTo(0.6);
     }
@@ -26,7 +27,7 @@ public class LoginLinkBlinkStyleTests
 
         foreach (Match match in Regex.Matches(css, @"opacity:\s*(?<opacity>[\d.]+)"))
         {
-            double.Parse(match.Groups["opacity"].Value).ShouldBeGreaterThanOrEqualTo(0.55);
+            double.Parse(match.Groups["opacity"].Value, CultureInfo.InvariantCulture).ShouldBeGreaterThanOrEqualTo(0.55);
         }
     }
 

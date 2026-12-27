@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
 public class BusTests
 {
     [Test]
-    public void Should_SendRequest_WithGenericResponse_CallsMediator()
+    public async Task Should_SendRequest_WithGenericResponse_CallsMediator()
     {
         var stubMediator = new StubMediator();
         var expectedResponse = "Test";
@@ -16,14 +16,14 @@ public class BusTests
         var bus = new Bus(stubMediator);
         var request = new TestQuery();
 
-        var result = bus.Send(request).Result;
+        var result = await bus.Send(request);
 
         result.ShouldBe(expectedResponse);
         stubMediator.LastRequest.ShouldBe(request);
     }
 
     [Test]
-    public void Should_SendObjectRequest_CallsMediator()
+    public async Task Should_SendObjectRequest_CallsMediator()
     {
         var stubMediator = new StubMediator();
         var expectedResponse = "test response";
@@ -31,21 +31,21 @@ public class BusTests
         var bus = new Bus(stubMediator);
         var request = new TestCommand();
 
-        var result = bus.Send(request).Result;
+        var result = await bus.Send(request);
 
         result.ShouldBe(expectedResponse);
         stubMediator.LastObjectRequest.ShouldBe(request);
     }
 
     [Test]
-    public void Should_SendObjectRequest_WithNullResponse_CallsMediator()
+    public async Task Should_SendObjectRequest_WithNullResponse_CallsMediator()
     {
         var stubMediator = new StubMediator();
         stubMediator.SetObjectResponse(null);
         var bus = new Bus(stubMediator);
         var request = new TestCommand();
 
-        var result = bus.Send(request).Result;
+        var result = await bus.Send(request);
 
         result.ShouldBeNull();
         stubMediator.LastObjectRequest.ShouldBe(request);

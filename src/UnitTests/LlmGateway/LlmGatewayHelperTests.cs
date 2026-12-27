@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.UI.Shared;
 using MediatR;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.LlmGateway;
@@ -60,6 +61,32 @@ public class ChatClientFactoryAvailabilityTests
         var result = await factory.IsChatClientAvailable();
 
         result.IsAvailable.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task ShouldPreferOptions_WhenAnyOptionValuePresent()
+    {
+        var options = Options.Create(new ChatClientConfig
+        {
+            AiOpenAiApiKey = "option-key",
+            AiOpenAiUrl = "",
+            AiOpenAiModel = ""
+        });
+        var factory = new ChatClientFactory(new StubBus(available: false), options);
+
+        var result = await factory.IsChatClientAvailable();
+
+        result.IsAvailable.ShouldBeFalse();
+        result.Message.ShouldContain("AI_OpenAI_Url");
+    }
+
+    [Test]
+    public async Task ShouldThrow_WhenNeitherOptionsNorBusConfigured()
+    {
+        var factory = new ChatClientFactory(bus: null, options: null);
+
+        var ex = await Should.ThrowAsync<InvalidOperationException>(factory.IsChatClientAvailable);
+        ex.Message.ShouldContain("not available");
     }
 
     private sealed class StubBus(bool available) : Bus(null!)

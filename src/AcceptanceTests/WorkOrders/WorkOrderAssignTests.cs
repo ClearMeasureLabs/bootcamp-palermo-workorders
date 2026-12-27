@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderAssignTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldAssignEmployeeAndAssign()
     {
         await LoginAsCurrentUser();

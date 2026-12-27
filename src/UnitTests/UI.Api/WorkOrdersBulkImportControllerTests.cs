@@ -145,7 +145,9 @@ public class WorkOrdersBulkImportControllerTests
         var ok = result.ShouldBeOfType<OkObjectResult>();
         var payload = ok.Value.ShouldBeOfType<WorkOrderBulkImportResponse>();
         payload.CreatedCount.ShouldBe(0);
-        payload.Results[0].Error.ShouldBe("save failed");
+        // B6 (53b7ae0d): the processor no longer leaks ex.Message to the API response;
+        // rows fail with a generic message instead.
+        payload.Results[0].Error.ShouldBe("An error occurred while saving the work order. Please check the server logs.");
     }
 
     [Test]

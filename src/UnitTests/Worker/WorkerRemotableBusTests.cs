@@ -12,6 +12,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.Worker;
 [TestFixture]
 public class WorkerRemotableBusTests
 {
+    [OneTimeSetUp]
+    public void OneTimeSetUp()
+    {
+        RemotableTypeAllowlist.Register(typeof(TestRemotableRequest), typeof(TestRemotableResponse), typeof(TestRemotableEvent));
+    }
+
     [Test]
     public async Task Send_WhenRemotableRequest_ShouldReturnDeserializedBody()
     {
@@ -40,20 +46,20 @@ public class WorkerRemotableBusTests
     }
 
     [Test]
-    public void Send_WhenNonRemotableRequest_ShouldThrow()
+    public async Task Send_WhenNonRemotableRequest_ShouldThrow()
     {
         var bus = new RemotableBus(new HttpClient(new StubHttpMessageHandler(null)), "api/bus");
 
-        Should.Throw<NotSupportedException>(() => bus.Send(new NonRemotableRequest()).GetAwaiter().GetResult())
+        (await Should.ThrowAsync<NotSupportedException>(() => bus.Send(new NonRemotableRequest())))
             .Message.ShouldContain("IRemotableRequest");
     }
 
     [Test]
-    public void SendObject_WhenNonRemotableRequest_ShouldThrow()
+    public async Task SendObject_WhenNonRemotableRequest_ShouldThrow()
     {
         var bus = new RemotableBus(new HttpClient(new StubHttpMessageHandler(null)), "api/bus");
 
-        Should.Throw<NotSupportedException>(() => bus.Send((object)new NonRemotableRequest()).GetAwaiter().GetResult())
+        (await Should.ThrowAsync<NotSupportedException>(() => bus.Send((object)new NonRemotableRequest())))
             .Message.ShouldContain("IRemotableRequest");
     }
 
@@ -71,11 +77,11 @@ public class WorkerRemotableBusTests
     }
 
     [Test]
-    public void Publish_WhenNonRemotableEvent_ShouldThrow()
+    public async Task Publish_WhenNonRemotableEvent_ShouldThrow()
     {
         var bus = new RemotableBus(new HttpClient(new StubHttpMessageHandler(null)), "api/bus");
 
-        Should.Throw<NotSupportedException>(() => bus.Publish(new NonRemotableNotification()).GetAwaiter().GetResult())
+        (await Should.ThrowAsync<NotSupportedException>(() => bus.Publish(new NonRemotableNotification())))
             .Message.ShouldContain("IRemotableEvent");
     }
 

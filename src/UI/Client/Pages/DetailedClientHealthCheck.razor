@@ -59,15 +59,15 @@ else
         <span data-testid="@Elements.Status"
               class="@GetStatusCssClass(_report.Status)">@_report.Status</span>
     </p>
-    <p><strong>Total Duration:</strong> @_report.TotalDuration.TotalMilliseconds.ToString("F2") ms</p>
+    <p><strong>Total Duration:</strong> @_report.TotalDuration.TotalMilliseconds.ToString("F2", CultureInfo.InvariantCulture) ms</p>
 
     <ul>
-        @foreach (var entry in _report.Entries.OrderBy(e => e.Key))
+        @foreach (var entry in _report.Entries.OrderBy(e => e.Key, StringComparer.InvariantCulture))
         {
             <li>
                 <strong>@entry.Key</strong><br/>
                 Status: <span class="@GetStatusCssClass(entry.Value.Status)">@entry.Value.Status</span><br/>
-                Duration: @entry.Value.Duration.TotalMilliseconds.ToString("F2") ms<br/>
+                Duration: @entry.Value.Duration.TotalMilliseconds.ToString("F2", CultureInfo.InvariantCulture) ms<br/>
 
                 @if (!string.IsNullOrEmpty(entry.Value.Description))
                 {

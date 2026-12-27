@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderShelvedTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShelveInProgressWorkOrder()
     {
         await LoginAsCurrentUser();

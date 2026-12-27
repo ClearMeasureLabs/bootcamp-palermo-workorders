@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.McpServer.Contracts;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools;
@@ -13,8 +14,8 @@ namespace ClearMeasure.Bootcamp.McpServer.Tools;
 [McpServerToolType]
 public class WorkOrderTools
 {
-    [McpServerTool(Name = "list-work-orders"), Description("Lists all work orders, optionally filtered by status, creator username, and assignee username. Valid statuses: Draft, Assigned, InProgress, Complete.")]
-    public static async Task<string> ListWorkOrders(
+    [McpServerTool(Name = "list-work-orders", UseStructuredContent = true), Description("Lists all work orders, optionally filtered by status, creator username, and assignee username. Valid statuses: Draft, Assigned, InProgress, Complete.")]
+    public static async Task<IReadOnlyList<WorkOrderSummaryDto>> ListWorkOrders(
         IBus bus,
         [Description("Optional status filter (Draft, Assigned, InProgress, Complete)")] string? status = null,
         [Description("Optional creator username filter")] string? creatorUsername = null,
@@ -31,7 +32,7 @@ public class WorkOrderTools
             var creator = await FindEmployeeByUsername(bus, creatorUsername);
             if (creator == null)
             {
-                return "[]";
+                return [];
             }
 
             query.MatchCreator(creator);
@@ -42,34 +43,32 @@ public class WorkOrderTools
             var assignee = await FindEmployeeByUsername(bus, assigneeUsername);
             if (assignee == null)
             {
-                return "[]";
+                return [];
             }
 
             query.MatchAssignee(assignee);
         }
 
         var workOrders = await bus.Send(query);
-        return JsonSerializer.Serialize(workOrders.Select(FormatWorkOrderSummary).ToArray(),
-            new JsonSerializerOptions { WriteIndented = true });
+        return workOrders.Select(WorkOrderSummaryDto.FromWorkOrder).ToArray();
     }
 
-    [McpServerTool(Name = "get-work-order"), Description("Retrieves a single work order by its number, including full details.")]
-    public static async Task<string> GetWorkOrder(
+    [McpServerTool(Name = "get-work-order", UseStructuredContent = true), Description("Retrieves a single work order by its number, including full details.")]
+    public static async Task<WorkOrderDetailDto> GetWorkOrder(
         IBus bus,
         [Description("The work order number")] string workOrderNumber)
     {
         var workOrder = await bus.Send(new WorkOrderByNumberQuery(workOrderNumber));
         if (workOrder == null)
         {
-            return $"No work order found with number '{workOrderNumber}'.";
+            throw new McpException($"No work order found with number '{workOrderNumber}'.");
         }
 
-        return JsonSerializer.Serialize(FormatWorkOrderDetail(workOrder),
-            new JsonSerializerOptions { WriteIndented = true });
+        return WorkOrderDetailDto.FromWorkOrder(workOrder);
     }
 
-    [McpServerTool(Name = "create-work-order"), Description("Creates a new draft work order. Requires a title, description, and the username of the creator. Optionally accepts a room number, due date (yyyy-MM-dd), and instructions.")]
-    public static async Task<string> CreateWorkOrder(
+    [McpServerTool(Name = "create-work-order", UseStructuredContent = true), Description("Creates a new draft work order. Requires a title, description, and the username of the creator. Optionally accepts a room number, due date (yyyy-MM-dd), and instructions.")]
+    public static async Task<WorkOrderDetailDto> CreateWorkOrder(
         IBus bus,
         IWorkOrderNumberGenerator numberGenerator,
         [Description("Title of the work order")] string title,
@@ -84,12 +83,12 @@ public class WorkOrderTools
             var creator = await FindEmployeeByUsername(bus, creatorUsername);
             if (creator == null)
             {
-                return $"Employee with username '{creatorUsername}' not found.";
+                throw new McpException($"Employee with username '{creatorUsername}' not found.");
             }
 
             if (!DatedWorkOrderScheduling.TryParseOptionalDueDate(dueDate, out var parsedDueDate, out var dueDateError))
             {
-                return dueDateError!;
+                throw new McpException(dueDateError!);
             }
 
             var workOrder = new WorkOrder
@@ -107,21 +106,25 @@ public class WorkOrderTools
             var command = new SaveDraftCommand(workOrder, creator);
             var result = await bus.Send(command);
 
-            return JsonSerializer.Serialize(FormatWorkOrderDetail(result.WorkOrder),
-                new JsonSerializerOptions { WriteIndented = true });
+            return WorkOrderDetailDto.FromWorkOrder(result.WorkOrder);
         }
-        catch (Exception ex)
+        catch (McpException)
         {
-            return $"Error creating work order: {ex.Message}";
+            throw;
+        }
+        catch (Exception)
+        {
+            // Return generic error to avoid leaking internal details to MCP client
+            throw new McpException("Error creating work order. Please check the server logs for details.");
         }
     }
 
-    [McpServerTool(Name = "create-dated-work-orders"), Description(
+    [McpServerTool(Name = "create-dated-work-orders", UseStructuredContent = true), Description(
         "Creates multiple dated assigned work orders in ONE transaction. " +
         "Use this for scheduling (e.g. next N Saturdays). " +
         "Looks up the assignee first; if missing, creates nothing. " +
         "Pass dueDates as comma-separated yyyy-MM-dd values, or omit dueDates and set saturdayCount to create consecutive Saturdays in America/Chicago starting with the coming Saturday.")]
-    public static async Task<string> CreateDatedWorkOrders(
+    public static async Task<DatedWorkOrdersCreatedDto> CreateDatedWorkOrders(
         IBus bus,
         TimeProvider timeProvider,
         [Description("Username of the employee creating the work orders (logged-in user)")] string creatorUsername,
@@ -136,7 +139,7 @@ public class WorkOrderTools
             var (dates, resolveError) = DatedWorkOrderScheduling.ResolveDueDates(timeProvider, dueDates, saturdayCount);
             if (resolveError != null)
             {
-                return resolveError;
+                throw new McpException(resolveError);
             }
 
             var result = await bus.Send(new CreateDatedWorkOrdersCommand(
@@ -146,19 +149,29 @@ public class WorkOrderTools
                 description,
                 dates));
 
-            return DatedWorkOrderScheduling.FormatResult(result);
+            if (!result.Success)
+            {
+                throw new McpException(result.Message);
+            }
+
+            return DatedWorkOrdersCreatedDto.FromResult(result);
         }
-        catch (Exception ex)
+        catch (McpException)
         {
-            return $"Error creating dated work orders: {ex.Message}";
+            throw;
+        }
+        catch (Exception)
+        {
+            // Return generic error to avoid leaking internal details to MCP client
+            throw new McpException("Error creating dated work orders. Please check the server logs for details.");
         }
     }
 
-    [McpServerTool(Name = "save-work-order"), Description(
+    [McpServerTool(Name = "save-work-order", UseStructuredContent = true), Description(
         "Saves title, description, instructions, room, and due date on an existing draft work order without changing status. " +
         "Requires the work order number and executing username (the creator). " +
         "Optional patches: omit a field to leave it unchanged; empty description/instructions/room persists empty; empty due date clears.")]
-    public static async Task<string> SaveWorkOrder(
+    public static async Task<WorkOrderDetailDto> SaveWorkOrder(
         IBus bus,
         [Description("The work order number")] string workOrderNumber,
         [Description("Username of the employee executing the save (must be the creator)")] string executingUsername,
@@ -170,36 +183,35 @@ public class WorkOrderTools
     {
         if (string.IsNullOrWhiteSpace(workOrderNumber))
         {
-            return "Work order number is required.";
+            throw new McpException("Work order number is required.");
         }
 
         var workOrder = await bus.Send(new WorkOrderByNumberQuery(workOrderNumber));
         if (workOrder == null)
         {
-            return $"No work order found with number '{workOrderNumber}'.";
+            throw new McpException($"No work order found with number '{workOrderNumber}'.");
         }
 
         var executingUser = await FindEmployeeByUsername(bus, executingUsername);
         if (executingUser == null)
         {
-            return $"Employee with username '{executingUsername}' not found.";
+            throw new McpException($"Employee with username '{executingUsername}' not found.");
         }
 
         var validationError = ValidateSave(workOrder, executingUser, title, dueDate);
         if (validationError != null)
         {
-            return validationError;
+            throw new McpException(validationError);
         }
 
         ApplySavePatches(workOrder, title, description, instructions, roomNumber, dueDate);
 
         var result = await bus.Send(new SaveDraftCommand(workOrder, executingUser));
-        return JsonSerializer.Serialize(FormatWorkOrderDetail(result.WorkOrder),
-            new JsonSerializerOptions { WriteIndented = true });
+        return WorkOrderDetailDto.FromWorkOrder(result.WorkOrder);
     }
 
-    [McpServerTool(Name = "execute-work-order-command"), Description("Executes a state command on a work order. Available commands: DraftToAssignedCommand (requires assigneeUsername), AssignedToInProgressCommand, InProgressToAssignedCommand, Shelve, InProgressToCompleteCommand, AssignedToCancelledCommand.")]
-    public static Task<string> ExecuteWorkOrderCommand(
+    [McpServerTool(Name = "execute-work-order-command", UseStructuredContent = true), Description("Executes a state command on a work order. Available commands: DraftToAssignedCommand (requires assigneeUsername), AssignedToInProgressCommand, InProgressToAssignedCommand, Shelve, InProgressToCompleteCommand, AssignedToCancelledCommand.")]
+    public static Task<WorkOrderDetailDto> ExecuteWorkOrderCommand(
         IBus bus,
         [Description("The work order number")] string workOrderNumber,
         [Description("The command name (e.g., DraftToAssignedCommand)")] string commandName,
@@ -212,28 +224,19 @@ public class WorkOrderTools
             executingUsername,
             assigneeUsername);
 
-    [McpServerTool(Name = "list-work-order-attachments"), Description("Lists all attachment metadata for a given work order by its number.")]
-    public static async Task<string> ListWorkOrderAttachments(
+    [McpServerTool(Name = "list-work-order-attachments", UseStructuredContent = true), Description("Lists all attachment metadata for a given work order by its number.")]
+    public static async Task<IReadOnlyList<WorkOrderAttachmentDto>> ListWorkOrderAttachments(
         IBus bus,
         [Description("The work order number")] string workOrderNumber)
     {
         var workOrder = await bus.Send(new WorkOrderByNumberQuery(workOrderNumber));
         if (workOrder == null)
         {
-            return $"No work order found with number '{workOrderNumber}'.";
+            throw new McpException($"No work order found with number '{workOrderNumber}'.");
         }
 
         var attachments = await bus.Send(new WorkOrderAttachmentsQuery(workOrder.Id));
-        return JsonSerializer.Serialize(attachments.Select(a => new
-        {
-            a.Id,
-            a.FileName,
-            a.ContentType,
-            a.FileSize,
-            UploadedBy = a.UploadedBy?.GetFullName(),
-            UploadedByUsername = a.UploadedBy?.UserName,
-            a.UploadedDate
-        }).ToArray(), new JsonSerializerOptions { WriteIndented = true });
+        return attachments.Select(WorkOrderAttachmentDto.FromAttachment).ToArray();
     }
 
     private static string? ValidateSave(
@@ -324,7 +327,7 @@ public class WorkOrderTools
         }
     }
 
-    private static DateOnly? ParseDueDatePatch(string dueDate)
+    private static DateOnly? ParseDueDatePatch(string? dueDate)
     {
         if (string.IsNullOrWhiteSpace(dueDate))
         {
@@ -357,32 +360,4 @@ public class WorkOrderTools
             return null;
         }
     }
-
-    private static object FormatWorkOrderSummary(WorkOrder wo) => new
-    {
-        wo.Number,
-        wo.Title,
-        Status = wo.Status.FriendlyName,
-        Creator = wo.Creator?.GetFullName(),
-        Assignee = wo.Assignee?.GetFullName(),
-        DueDate = wo.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-    };
-
-    internal static object FormatWorkOrderDetail(WorkOrder wo) => new
-    {
-        wo.Number,
-        wo.Title,
-        wo.Description,
-        Instructions = wo.Instructions ?? "",
-        Status = wo.Status.FriendlyName,
-        wo.RoomNumber,
-        Creator = wo.Creator?.GetFullName(),
-        CreatorUsername = wo.Creator?.UserName,
-        Assignee = wo.Assignee?.GetFullName(),
-        AssigneeUsername = wo.Assignee?.UserName,
-        wo.CreatedDate,
-        wo.AssignedDate,
-        wo.CompletedDate,
-        DueDate = wo.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-    };
 }

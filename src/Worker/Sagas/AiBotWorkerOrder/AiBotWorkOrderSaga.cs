@@ -41,7 +41,7 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
 
         Data.WorkOrder = workOrder;
 
-        var command = new AssignedToInProgressCommand(Data.WorkOrder, Data.WorkOrder.Assignee);
+        var command = new AssignedToInProgressCommand(workOrder, workOrder.Assignee);
         var commandResult = await bus.Send(command);
         Data.WorkOrder = commandResult.WorkOrder;
 
@@ -51,15 +51,23 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
-        var chatMessages = new List<ChatMessage>()
+        if (Data.WorkOrder is null)
         {
+            MarkAsComplete();
+            return;
+        }
+
+        var workOrder = Data.WorkOrder;
+
+        List<ChatMessage> chatMessages =
+        [
             new(ChatRole.User, "Hello, world!")
-        };
+        ];
 
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
 
-        Data.WorkOrder.Description = $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last()}";
+        workOrder.Description = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last()}";
 
         var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
         await context.Publish(updatedEvent);
@@ -67,7 +75,15 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
 
     public async Task Handle(AiBotUpdatedWorkerOrderEvent @event, IMessageHandlerContext context)
     {
-        var command = new InProgressToCompleteCommand(Data.WorkOrder, Data.WorkOrder.Assignee!);
+        if (Data.WorkOrder is null)
+        {
+            MarkAsComplete();
+            return;
+        }
+
+        var workOrder = Data.WorkOrder;
+
+        var command = new InProgressToCompleteCommand(workOrder, workOrder.Assignee!);
         var commandResult = await bus.Send(command);
         Data.WorkOrder = commandResult.WorkOrder;
 

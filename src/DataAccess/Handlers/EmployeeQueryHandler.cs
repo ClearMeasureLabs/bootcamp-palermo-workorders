@@ -14,7 +14,7 @@ public class EmployeeQueryHandler(DataContext context)
         CancellationToken cancellationToken = default)
     {
         var employee = await context.Set<Employee>()
-            .Include("Roles")
+            .Include(e => e.Roles)
             .SingleAsync(emp => emp.UserName == request.Username, cancellationToken);
         return employee;
     }
@@ -22,9 +22,9 @@ public class EmployeeQueryHandler(DataContext context)
     public async Task<Employee[]> Handle(EmployeeGetAllQuery request, CancellationToken cancellationToken = default)
     {
         var query = context.Set<Employee>()
-            .Include("Roles");
+            .Include(e => e.Roles);
         var employees = await query.ToListAsync(cancellationToken);
 
-        return employees.OrderBy(e => e.LastName).ThenBy(e => e.FirstName).ToArray();
+        return employees.OrderBy(e => e.LastName, StringComparer.InvariantCulture).ThenBy(e => e.FirstName, StringComparer.InvariantCulture).ToArray();
     }
 }

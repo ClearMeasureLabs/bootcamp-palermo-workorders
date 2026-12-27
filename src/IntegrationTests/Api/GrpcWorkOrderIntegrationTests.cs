@@ -3,7 +3,6 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using DomainWorkOrder = ClearMeasure.Bootcamp.Core.Model.WorkOrder;
-using ClearMeasure.Bootcamp.UnitTests.Api;
 using Grpc.Core;
 using Grpc.Net.Client;
 using Microsoft.Data.Sqlite;

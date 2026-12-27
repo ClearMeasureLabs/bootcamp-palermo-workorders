@@ -67,6 +67,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worker", "Worker\Worker.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "McpServer", "McpServer\McpServer.csproj", "{E23868C9-DE84-4385-95ED-AC785AD4F47E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestSupport", "TestSupport\TestSupport.csproj", "{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UI", "UI", "{FA674B5A-3394-926C-2B1E-70E5B00E4A5C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Server", "Server", "{42A622E9-F7A7-8E64-CE8B-219CDB8B109A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -536,9 +542,42 @@ Global
 		{E23868C9-DE84-4385-95ED-AC785AD4F47E}.Release|x64.Build.0 = Release|Any CPU
 		{E23868C9-DE84-4385-95ED-AC785AD4F47E}.Release|x86.ActiveCfg = Release|Any CPU
 		{E23868C9-DE84-4385-95ED-AC785AD4F47E}.Release|x86.Build.0 = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|ARM.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|x64.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Debug|x86.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|Any CPU.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|ARM.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|ARM.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|ARM64.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|ARM64.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|x64.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|x64.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|x86.ActiveCfg = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.exclude-maui.slnf|x86.Build.0 = Debug|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|ARM.ActiveCfg = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|ARM.Build.0 = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|ARM64.Build.0 = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|x64.ActiveCfg = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|x64.Build.0 = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|x86.ActiveCfg = Release|Any CPU
+		{BE8FE62C-2DD2-48B6-BDE8-E45F6E9B02BF}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{42A622E9-F7A7-8E64-CE8B-219CDB8B109A} = {FA674B5A-3394-926C-2B1E-70E5B00E4A5C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {80E6D3CD-1834-4E2A-B181-6FE21C60C60C}

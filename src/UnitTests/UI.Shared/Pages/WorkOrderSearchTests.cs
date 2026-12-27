@@ -17,7 +17,7 @@ public class WorkOrderSearchTests
 {
     private const string CurrentUsername = "jpalermo";
 
-    private static BunitContext CreateContext(IBus? bus = null, string loggedInAs = CurrentUsername,
+    private static async Task<BunitContext> CreateContext(IBus? bus = null, string loggedInAs = CurrentUsername,
         WorkOrderSearchState? searchState = null)
     {
         var ctx = new BunitContext();
@@ -28,7 +28,7 @@ public class WorkOrderSearchTests
 
         var store = new StubUserSessionStore { Username = loggedInAs };
         var authProvider = new CustomAuthenticationStateProvider(store);
-        authProvider.Login(loggedInAs).GetAwaiter().GetResult();
+        await authProvider.Login(loggedInAs);
         ctx.Services.AddSingleton<AuthenticationStateProvider>(authProvider);
 
         return ctx;
@@ -37,7 +37,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldRenderSearchHintWithExactText()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -48,7 +48,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnSearchHeading()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -59,7 +59,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldLoadDropDownsInitiallyOnLoad()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         // Act
         var component = ctx.Render<WorkOrderSearch>();
@@ -91,7 +91,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldAssociateFilterLabelsWithMatchingSelectIds()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -112,7 +112,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldLoadWorkOrderTableWithAllFiltersSetToAllOnInitialLoad()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         // Act
         var component = ctx.Render<WorkOrderSearch>();
@@ -128,7 +128,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldLoadWorkOrderTableWithCreatorFilterOnInitialLoad()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var navigationManager = ctx.Services.GetRequiredService<NavigationManager>();
         var uri = navigationManager.GetUriWithQueryParameter("Creator", "somename");
@@ -146,7 +146,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldLoadWorkOrderTableWithAssigneeFilterOnInitialLoad()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var navigationManager = ctx.Services.GetRequiredService<NavigationManager>();
         var uri = navigationManager.GetUriWithQueryParameter("Assignee", "somename");
@@ -164,7 +164,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldLoadWorkOrderTableWithStatusFilterOnInitialLoad()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var navigationManager = ctx.Services.GetRequiredService<NavigationManager>();
         var uri = navigationManager.GetUriWithQueryParameter("Status", WorkOrderStatus.Assigned.Key);
@@ -182,7 +182,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task AfterInitialLoadSelectingAllThreeOptionsShouldLoadWorkOrders()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -209,7 +209,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ClearFiltersButton_ShouldBeDisabled_WhenAllFiltersAreEmpty()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -220,7 +220,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ClearFiltersButton_ShouldBeEnabled_WhenAtLeastOneFilterIsSet()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -240,7 +240,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Assigned },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -262,7 +262,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Assigned },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -285,7 +285,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Draft, DueDate = new DateOnly(2025, 6, 1) },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft, DueDate = new DateOnly(2025, 3, 1) },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -307,7 +307,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Draft, DueDate = new DateOnly(2025, 6, 1) },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft, DueDate = new DateOnly(2025, 3, 1) },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -330,7 +330,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Assigned, DueDate = new DateOnly(2025, 3, 1) },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft, DueDate = new DateOnly(2025, 9, 1) },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -352,7 +352,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task SortIndicatorGlyph_ShowsAscendingGlyph_WhenColumnFirstClicked()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -366,7 +366,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task SortIndicatorGlyph_ShowsDescendingGlyph_WhenSameColumnClickedAgain()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -382,7 +382,7 @@ public class WorkOrderSearchTests
     public async Task ClickingClearFiltersButton_ShouldResetAllFiltersToEmpty_AndTriggerSearch()
     {
         var stubBus = new StubBus();
-        await using var ctx = CreateContext(stubBus);
+        await using var ctx = await CreateContext(stubBus);
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -419,7 +419,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Draft },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -441,7 +441,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Draft },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -464,7 +464,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Draft, RoomNumber = "A" },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft, RoomNumber = "B" },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -486,7 +486,7 @@ public class WorkOrderSearchTests
             new WorkOrder { Number = "WO-001", Title = "A", Status = WorkOrderStatus.Draft, RoomNumber = "A" },
             new WorkOrder { Number = "WO-002", Title = "B", Status = WorkOrderStatus.Draft, RoomNumber = "B" },
         };
-        await using var ctx = CreateContext(new StubBus(rows));
+        await using var ctx = await CreateContext(new StubBus(rows));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -505,7 +505,7 @@ public class WorkOrderSearchTests
         // Pre-populate the search state so InitializeAsync restores the AssignedToMe=true branch
         var state = new WorkOrderSearchState { AssignedToMe = true };
         var stubBus = new StubBusWithAssigneeCapture();
-        await using var ctx = CreateContext(stubBus, searchState: state);
+        await using var ctx = await CreateContext(stubBus, searchState: state);
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -524,7 +524,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task AssignedToMeCheckbox_ShouldBeRendered()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -537,7 +537,7 @@ public class WorkOrderSearchTests
     public async Task AssignedToMeCheckbox_WhenChecked_SetsAssigneeToCurrentUser()
     {
         var stubBus = new StubBusWithAssigneeCapture();
-        await using var ctx = CreateContext(stubBus);
+        await using var ctx = await CreateContext(stubBus);
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -555,7 +555,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task AssignedToMeCheckbox_WhenUnchecked_ClearsAssigneeFilter()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -575,7 +575,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ClearFiltersButton_WhenClicked_ResetsAssignedToMeCheckbox()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -605,7 +605,7 @@ public class WorkOrderSearchTests
             DueDate = new DateOnly(2000, 1, 1)
         };
 
-        await using var ctx = CreateContext(new StubBus([overdueOrder]));
+        await using var ctx = await CreateContext(new StubBus([overdueOrder]));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -625,7 +625,7 @@ public class WorkOrderSearchTests
             DueDate = new DateOnly(2099, 12, 31)
         };
 
-        await using var ctx = CreateContext(new StubBus([nonOverdueOrder]));
+        await using var ctx = await CreateContext(new StubBus([nonOverdueOrder]));
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -637,7 +637,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldReport_HasActiveFilters_True_WhenOverdueOnlyIsSet()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
 
@@ -652,7 +652,7 @@ public class WorkOrderSearchTests
     [Test]
     public async Task ShouldReset_OverdueOnly_OnClearFilters()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
 
         var component = ctx.Render<WorkOrderSearch>();
         var instance = component.Instance;

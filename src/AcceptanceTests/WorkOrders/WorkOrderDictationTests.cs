@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderDictationTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRenderDictateTitleButtonOnWorkOrderManagePage()
     {
         await LoginAsCurrentUser();
@@ -17,7 +17,7 @@ public class WorkOrderDictationTests : AcceptanceTestBase
         await Expect(dictateTitleButton).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRenderDictateDescriptionButtonOnWorkOrderManagePage()
     {
         await LoginAsCurrentUser();
@@ -29,6 +29,10 @@ public class WorkOrderDictationTests : AcceptanceTestBase
         await Expect(dictateDescriptionButton).ToBeVisibleAsync();
     }
 
+    // NOTE: Retry intentionally kept (conservative) — clicking Dictate invokes the
+    // SpeechRecognition JS interop (StartAsync), whose availability/behavior varies
+    // across headless Chromium environments; the URL-stability assertion itself is
+    // deterministic, but speech interop timing is not fully controllable.
     [Test, Retry(2)]
     public async Task ShouldClickDictateTitleButtonWithoutError()
     {
@@ -42,6 +46,7 @@ public class WorkOrderDictationTests : AcceptanceTestBase
         await Expect(Page).ToHaveURLAsync(new Regex("/workorder/manage/"));
     }
 
+    // NOTE: Retry intentionally kept (conservative) — see ShouldClickDictateTitleButtonWithoutError.
     [Test, Retry(2)]
     public async Task ShouldClickDictateDescriptionButtonWithoutError()
     {
@@ -55,7 +60,7 @@ public class WorkOrderDictationTests : AcceptanceTestBase
         await Expect(Page).ToHaveURLAsync(new Regex("/workorder/manage/"));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldHideDictateButtonsOnReadOnlyWorkOrder()
     {
         await LoginAsCurrentUser();

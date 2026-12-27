@@ -12,7 +12,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await LoginAsCurrentUser();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_PreserveMixedCaseNames_InWorkOrderSearchDropdowns()
     {
         await Click(nameof(NavMenu.Elements.Search));
@@ -31,7 +31,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         assigneeTexts.ShouldNotContain("TIMOTHY LOVEJOY JR");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldAssociateFilterLabelsWithSelectIds()
     {
         await Click(nameof(NavMenu.Elements.Search));
@@ -46,7 +46,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(Page.Locator($"#{WorkOrderSearch.Elements.StatusSelect}")).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLoadDropDownsInitiallyOnLoad()
     {
         // Act
@@ -86,7 +86,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(statusOptions.First).ToHaveTextAsync("All");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLoadWorkOrderTableWithAllFiltersSetToAllOnInitialLoad()
     {
         // Arrange
@@ -120,7 +120,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderRows).ToHaveCountAsync(rowCount);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLoadWorkOrderTableWithCreatorFilterFromQueryString()
     {
         // Arrange
@@ -151,7 +151,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderRows.First.Locator("td:nth-child(2)")).ToContainTextAsync(creator.GetFullName());
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLoadWorkOrderTableWithAssigneeFilterFromQueryString()
     {
         // Arrange
@@ -186,7 +186,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderRows.First.Locator("td:nth-child(3)")).ToContainTextAsync(assignee.GetFullName());
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLoadWorkOrderTableWithStatusFilterFromQueryString()
     {
         // Arrange
@@ -218,7 +218,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderRows.First.Locator("td:nth-child(4)")).ToContainTextAsync(status.FriendlyName);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldSearchWithAllThreeFiltersSelected()
     {
         // Arrange
@@ -266,7 +266,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderRows).ToHaveCountAsync(1);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldNavigateToWorkOrderDetailsWhenClickingWorkOrderNumber()
     {
         // Arrange
@@ -301,7 +301,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldClearFiltersWhenSelectingAllOption()
     {
         // Arrange
@@ -340,7 +340,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderTable).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMaintainSelectedFiltersAfterSearch()
     {
         // Arrange
@@ -381,7 +381,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(statusSelect).ToHaveValueAsync(status.Key);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldClearAllFilters_WhenClearFiltersButtonClicked()
     {
         // Arrange
@@ -425,7 +425,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(Page.Locator(".grid-data")).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ClearFiltersButton_ShouldBeDisabled_WhenNoFiltersAreActive()
     {
         // Act
@@ -438,7 +438,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(clearButton).ToBeDisabledAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldReloadParamsFromQueryStringWithNavigation()
     {
         // Arrange
@@ -481,7 +481,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await Expect(statusSelect).ToHaveValueAsync(order1.Status.Key, new() { Timeout = 30_000 });
     }
-    [Test, Retry(2)]
+    [Test]
     public async Task SortByStatusHeader_SortsResultsAscending_ThenDescendingOnSecondClick()
     {
         // Arrange
@@ -526,7 +526,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(firstCell).ToContainTextAsync(WorkOrderStatus.InProgress.FriendlyName);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SortByTitleHeader_SortsResultsAscending_ThenDescendingOnSecondClick()
     {
         // Arrange
@@ -568,7 +568,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(firstTitleCell).ToContainTextAsync("Zebra");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SortByRoomHeader_SortsResultsAscending_ThenDescendingOnSecondClick()
     {
         // Arrange
@@ -610,7 +610,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(firstRoomCell).ToContainTextAsync("Zeppelin");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task AssignedToMe_WhenChecked_ShowsOnlyCurrentUsersWorkOrders()
     {
         // Arrange: create two employees each with a distinct assigned work order
@@ -652,7 +652,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(assigneeSelect).ToBeDisabledAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task AssignedToMe_WhenUnchecked_RestoresFullList()
     {
         // Arrange
@@ -696,7 +696,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(assigneeSelect).ToBeEnabledAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task AssignedToMe_ToggleStatePersistedWithinSession()
     {
         // Arrange: seed a work order assigned to current user
@@ -738,7 +738,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(workOrderTable.Locator("tbody tr").Filter(new() { HasText = myOrder.Title })).ToHaveCountAsync(1);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task SortByDueDateHeader_SortsResultsAscending_ThenDescendingOnSecondClick()
     {
         // Arrange
@@ -783,7 +783,7 @@ public class WorkOrderSearchTests : AcceptanceTestBase
         await Expect(firstRow.Locator("td:nth-child(6)")).ToContainTextAsync("Dec");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowOverdueOnly_WhenToggleIsChecked()
     {
         // Arrange

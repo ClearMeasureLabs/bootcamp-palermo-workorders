@@ -1,10 +1,8 @@
-﻿using System.Text.Json;
-using ClearMeasure.Bootcamp.Core;
+﻿using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
-using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Shouldly;
@@ -53,24 +51,10 @@ public class RemotableRequestTests
 
     public static object AssertRemotable(object theObject)
     {
-        var rehydratedQuery = SimulateRemoteObject(theObject);
+        var rehydratedQuery = RemotableRequestSimulator.SimulateRemoteObject(theObject);
 
         ObjectMother.AssertAllProperties(theObject, rehydratedQuery);
         rehydratedQuery.ShouldBe(theObject);
         return rehydratedQuery;
-    }
-
-    // ReSharper disable once MemberCanBePrivate.Global -- called from IntegrationTests and UnitTests.LlmGateway across assemblies
-    public static object SimulateRemoteObject(object theObject)
-    {
-        var json = new WebServiceMessage(theObject).GetJson();
-        var message = JsonSerializer.Deserialize<WebServiceMessage>(json);
-        var rehydratedQuery = message!.GetBodyObject();
-        return rehydratedQuery;
-    }
-
-    public static T SimulateRemoteObject<T>(T theObject)
-    {
-        return (T)SimulateRemoteObject((object)theObject! ?? throw new InvalidOperationException());
     }
 }

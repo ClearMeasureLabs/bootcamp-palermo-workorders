@@ -40,7 +40,7 @@ public class AutoReformatAgentTests : AcceptanceTestBase
         // The reformat agent should have capitalized the title's first letter
         // and corrected grammar/punctuation in the description
         rehydrated.Title.ShouldNotBeNull();
-        rehydrated.Title![0].ShouldBe(char.ToUpper(rehydrated.Title[0]));
+        rehydrated.Title![0].ShouldBe(char.ToUpperInvariant(rehydrated.Title[0]));
 
         rehydrated.Description.ShouldNotBeNull();
         rehydrated.Description.ShouldNotBe(order.Description);

@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 [TestFixture]
 public class WorkOrderStatusDashboardTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task ShouldShowStatusCardsWhenAuthenticated()
     {

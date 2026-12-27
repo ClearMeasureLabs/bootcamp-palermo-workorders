@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Services.Impl;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Services;
 
@@ -11,6 +12,6 @@ public class WorkOrderNumberGeneratorTests
         var generator = new WorkOrderNumberGenerator();
         var number = generator.GenerateNumber();
 
-        Assert.That(number.Length, Is.EqualTo(7));
+        number.Length.ShouldBe(7);
     }
 }

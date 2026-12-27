@@ -1,7 +1,6 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -12,7 +11,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldSaveWorkOrderBySavingDraft()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var currentUser = Faker<Employee>();
         currentUser.Id = Guid.NewGuid();
@@ -26,7 +25,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         workOrder.Creator = currentUser;
         workOrder.Instructions = "Turn off water main first";
 
-        var command = RemotableRequestTests.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
+        var command = RemotableRequestSimulator.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
         var result = await handler.Handle(command);
 
@@ -46,7 +45,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldSaveWorkOrderWithAssigneeAndCreator()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var workOrder = Faker<WorkOrder>();
         var currentUser = Faker<Employee>();
@@ -67,7 +66,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         workOrder.Creator = currentUser;
         workOrder.Assignee = assignee;
 
-        var command = RemotableRequestTests.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
+        var command = RemotableRequestSimulator.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
 
@@ -83,7 +82,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldUpdateWorkOrderWithAssigneeAndCreator()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var workOrder = Faker<WorkOrder>();
         var currentUser = Faker<Employee>();
@@ -107,7 +106,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         workOrder.Title = "newtitle";
         workOrder.Instructions = "Updated guidance after inspection.";
 
-        var command = RemotableRequestTests.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
+        var command = RemotableRequestSimulator.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
 
@@ -124,7 +123,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
     [Test]
     public async Task ShouldUpdateWorkOrderWithAssigneeAndCreatorWithRemotedOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var workOrder = Faker<WorkOrder>();
         var currentUser = Faker<Employee>();
@@ -147,8 +146,8 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         workOrder.Assignee = assignee;
         workOrder.Title = "newtitle";
 
-        var command = RemotableRequestTests.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
-        _ = RemotableRequestTests.SimulateRemoteObject(command);
+        var command = RemotableRequestSimulator.SimulateRemoteObject(new SaveDraftCommand(workOrder, currentUser));
+        _ = RemotableRequestSimulator.SimulateRemoteObject(command);
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
 

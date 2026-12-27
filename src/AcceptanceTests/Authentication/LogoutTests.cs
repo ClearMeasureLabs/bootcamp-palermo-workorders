@@ -11,7 +11,7 @@ public class LogoutTests : AcceptanceTestBase
         await LoginAsCurrentUser();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldLogout()
     {
         var newLink = Page.GetByTestId(nameof(NavMenu.Elements.NewWorkOrder));

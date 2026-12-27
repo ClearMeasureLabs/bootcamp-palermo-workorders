@@ -1,5 +1,6 @@
 ﻿@inherits AppComponentBase
 @using ClearMeasure.Bootcamp.LlmGateway
+@using Microsoft.Extensions.Logging
 @implements Palermo.BlazorMvc.IListener<WorkOrderSelectedEvent>
 
 @if (_currentWorkOrder != null && _currentWorkOrder.Assignee != null)
@@ -74,7 +75,9 @@
 
         try
         {
-            var workOrderChatQuery = new WorkOrderChatQuery(userMessage, _currentWorkOrder ?? throw new InvalidOperationException());
+            var workOrderNumber = _currentWorkOrder?.Number ?? string.Empty;
+            var workOrderChatQuery = new WorkOrderChatQuery(userMessage, workOrderNumber);
+            // WorkOrderChatResult is a plain DTO — ChatResponse cannot cross WASM remoting safely.
             var response = await Bus.Send(workOrderChatQuery);
 
             var aiContent = string.IsNullOrWhiteSpace(response.Text)
@@ -84,7 +87,9 @@
         }
         catch (Exception ex)
         {
-            _chatMessages.Add(new ChatMessage { Content = $"Error: {ex.Message}", IsUser = false });
+            // S4: Log exception details server-side; do not leak internal error messages to UI
+            Logger.LogError(ex, "Error in work order chat");
+            _chatMessages.Add(new ChatMessage { Content = "Sorry, an error occurred. Please try again.", IsUser = false });
         }
         finally
         {

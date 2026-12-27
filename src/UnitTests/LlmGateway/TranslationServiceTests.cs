@@ -115,13 +115,13 @@ public class TranslationServiceTests
         public override Task Publish(INotification notification) => Task.CompletedTask;
     }
 
-    private sealed class StubChatClientFactory(ChatResponse response) : ChatClientFactory(null!)
+    private sealed class StubChatClientFactory(ChatResponse response) : ChatClientFactory
     {
         public override Task<IChatClient> GetChatClient() =>
             Task.FromResult<IChatClient>(new StubTranslationChatClient(response));
     }
 
-    private sealed class ThrowingChatClientFactory() : ChatClientFactory(null!)
+    private sealed class ThrowingChatClientFactory : ChatClientFactory
     {
         public override Task<IChatClient> GetChatClient() =>
             throw new InvalidOperationException("chat-client-unavailable");

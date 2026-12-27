@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class CopyrightFooterTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowCopyrightFooter_OnLandingPage_WhenAnonymous()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -26,7 +26,7 @@ public class CopyrightFooterTests : AcceptanceTestBase
         href.ShouldContain("clearmeasure.com");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowCopyrightFooter_OnAuthenticatedRoute_AfterLogin()
     {
         await LoginAsCurrentUser();
@@ -40,21 +40,20 @@ public class CopyrightFooterTests : AcceptanceTestBase
         await Expect(footer).ToContainTextAsync("ClearMeasure Labs");
     }
 
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task ShouldShowCopyrightFooter_OnNotFoundRoute()
     {
         await Page.GotoAsync("/this-route-does-not-exist-1842");
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var footer = Page.GetByTestId(nameof(MainLayout.Elements.CopyrightFooter));
-        await footer.WaitForAsync();
-        await footer.ScrollIntoViewIfNeededAsync();
-        await Expect(footer).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Sorry, there's nothing at this address.");
+        var footer = Page.GetByTestId(nameof(MainLayout.Elements.CopyrightFooter));
+        await Expect(footer).ToBeVisibleAsync();
+        await Expect(footer).ToContainTextAsync("ClearMeasure Labs");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowFooterNote_OnLandingPage_WhenAnonymous()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -66,7 +65,7 @@ public class CopyrightFooterTests : AcceptanceTestBase
         await Expect(footerNote).ToContainTextAsync("Thank you for serving!");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowSoftwareVersion_OnLandingPage_WhenAnonymous()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -78,7 +77,7 @@ public class CopyrightFooterTests : AcceptanceTestBase
         text.Trim().ShouldNotBeEmpty();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowGitSha_InFooter_OnLandingPage()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -96,7 +95,7 @@ public class CopyrightFooterTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowEnvironmentName_InFooter_OnLandingPage()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);

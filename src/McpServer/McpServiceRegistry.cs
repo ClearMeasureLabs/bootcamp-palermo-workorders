@@ -11,7 +11,15 @@ public class McpServiceRegistry : ServiceRegistry
 {
     public McpServiceRegistry()
     {
-        this.AddScoped<DbContext, DataContext>();
+        this.AddScoped<DbContext, DataContext>(serviceRegistry =>
+        {
+            var env = serviceRegistry.GetService<IHostEnvironment>();
+            var enableSensitiveDataLogging = env?.IsDevelopment() ?? false;
+            return new DataContext(
+                serviceRegistry.GetService<IDatabaseConfiguration>()!,
+                enableSensitiveDataLogging,
+                serviceRegistry.GetService<ILogger<DataContext>>());
+        });
 
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<McpServiceRegistry>());
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<DataContext>());

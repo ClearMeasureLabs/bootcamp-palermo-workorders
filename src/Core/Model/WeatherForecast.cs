@@ -1,5 +1,3 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
-
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
@@ -7,11 +5,11 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// </summary>
 public record WeatherForecast
 {
-    public DateTime Date { get; set; }
+    public DateTime Date { get; init; }
 
-    public int TemperatureC { get; set; }
+    public int TemperatureC { get; init; }
 
-    public string? Summary { get; set; }
+    public string? Summary { get; init; }
 
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
 

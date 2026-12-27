@@ -4,21 +4,22 @@ using Microsoft.Extensions.Logging;
 
 namespace ClearMeasure.Bootcamp.DataAccess.Mappings;
 
-public class DataContext : DbContext
+public class DataContext(
+    IDatabaseConfiguration config,
+    bool enableSensitiveDataLogging = false,
+    ILogger<DataContext>? logger = null) : DbContext
 {
-    private readonly IDatabaseConfiguration _config;
-
-    public DataContext(IDatabaseConfiguration config, ILogger<DataContext>? logger = null)
-    {
-        _config = config;
-        logger?.LogDebug(ToString());
-    }
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.EnableSensitiveDataLogging();
+        logger?.LogDebug("DataContext initialized");
 
-        var connectionString = _config.GetConnectionString();
+        // S3: Only enable sensitive data logging when explicitly enabled (Development environment) to prevent PII leakage
+        if (enableSensitiveDataLogging)
+        {
+            optionsBuilder.EnableSensitiveDataLogging();
+        }
+
+        var connectionString = config.GetConnectionString();
         if (connectionString.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
         {
             optionsBuilder.UseSqlite(connectionString);
@@ -41,6 +42,6 @@ public class DataContext : DbContext
 
     public sealed override string ToString()
     {
-        return base.ToString() + "-" + GetHashCode();
+        return $"{base.ToString()}-{GetHashCode()}";
     }
 }

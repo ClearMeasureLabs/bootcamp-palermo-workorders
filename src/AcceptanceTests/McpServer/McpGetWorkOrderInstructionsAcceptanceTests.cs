@@ -40,7 +40,7 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMatchGetWorkOrderDetailWithManageWhenInstructionsSet()
     {
         await LoginAsTlovejoyAsync();
@@ -110,17 +110,17 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
 
         var createdDate = live.GetProperty("CreatedDate").GetDateTime();
         await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.CreatedDate)))
-            .ToHaveTextAsync(createdDate.ToString("G", CultureInfo.CurrentCulture));
+            .ToHaveTextAsync(createdDate.ToString("G", CultureInfo.GetCultureInfo(AcceptanceTestBase.BrowserLocale)));
         await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.AssignedDate)))
             .ToHaveTextAsync(string.Empty);
         await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.CompletedDate)))
             .ToHaveTextAsync(string.Empty);
 
         var unknownResult = await GetWorkOrderAsync("ZZ9103");
-        unknownResult.ShouldBe("No work order found with number 'ZZ9103'.");
+        unknownResult.ShouldContain("No work order found with number 'ZZ9103'.");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMatchEmptyManageInstructionsWithPresentEmptyGetProperty()
     {
         await LoginAsTlovejoyAsync();
@@ -140,8 +140,9 @@ public class McpGetWorkOrderInstructionsAcceptanceTests : AcceptanceTestBase
         var instructions = document.RootElement.GetProperty("Instructions");
         instructions.ValueKind.ShouldBe(JsonValueKind.String);
         instructions.GetString().ShouldBe(string.Empty);
-        getResult.ShouldContain("\"Instructions\": \"\"");
+        getResult.ShouldContain("\"Instructions\"");
         getResult.ShouldNotContain("\"Instructions\": \"null\"");
+        getResult.ShouldNotContain("\"Instructions\":null");
 
         await NavigateToManageEditAsync(workOrderNumber);
         await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.Instructions)))

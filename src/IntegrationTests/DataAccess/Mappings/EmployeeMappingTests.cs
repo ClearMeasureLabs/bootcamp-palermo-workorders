@@ -9,7 +9,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldSaveRolesWithEmployee()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var role1 = new Role("foo", false, false);
         var role2 = new Role("bar", true, true);
@@ -31,14 +31,14 @@ public class EmployeeMappingTests
                 .Include("Roles")
                 .Single(e => e.Id == emp1.Id);
 
-            Assert.That(rehydratedEmployee.Roles.Count, Is.EqualTo(2));
+            rehydratedEmployee.Roles.Count.ShouldBe(2);
         }
     }
 
     [Test]
     public void ShouldPersistLastNameUpTo120Characters()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var longLastName = new string('A', 120);
         var emp = new Employee("user120", "First", longLastName, "email120@example.com");
@@ -52,14 +52,14 @@ public class EmployeeMappingTests
         using (var context = TestHost.GetRequiredService<DbContext>())
         {
             var rehydrated = context.Set<Employee>().Single(e => e.Id == emp.Id);
-            Assert.That(rehydrated.LastName, Is.EqualTo(longLastName));
+            rehydrated.LastName.ShouldBe(longLastName);
         }
     }
 
     [Test]
     public void ShouldPersistMiddleName()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var emp = new Employee("usermiddle", "First", "Last", "emailmiddle@example.com") { MiddleName = "Middle" };
 
@@ -79,7 +79,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldPersistNullMiddleName()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var emp = new Employee("usernomiddle", "First", "Last", "emailnomiddle@example.com") { MiddleName = null };
 
@@ -99,7 +99,7 @@ public class EmployeeMappingTests
     [Test]
     public void ShouldPersistMiddleNameUpTo100Characters()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var longMiddleName = new string('M', 100);
         var emp = new Employee("user100", "First", "Last", "email100@example.com") { MiddleName = longMiddleName };

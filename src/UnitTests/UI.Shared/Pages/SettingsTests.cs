@@ -17,7 +17,7 @@ public class SettingsTests
     [Test]
     public async Task Settings_AuthenticatedUser_ShouldRenderAppearanceSectionAndDarkModeSwitch()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var module = ctx.JSInterop.SetupModule(ThemePreferenceService.ThemeJsModulePath);
         module.Setup<string>("getTheme").SetResult("light");
         module.SetupVoid("syncDomFromTheme", _ => true).SetVoidResult();
@@ -34,7 +34,7 @@ public class SettingsTests
     [Test]
     public async Task Settings_AuthenticatedUser_ShouldRenderDisplayPreferencesSubtitle()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var module = ctx.JSInterop.SetupModule(ThemePreferenceService.ThemeJsModulePath);
         module.Setup<string>("getTheme").SetResult("light");
         module.SetupVoid("syncDomFromTheme", _ => true).SetVoidResult();
@@ -48,7 +48,7 @@ public class SettingsTests
     [Test]
     public async Task Settings_ToggleDarkMode_ShouldInvokeSetThemeInteropAndUpdateServiceState()
     {
-        await using var ctx = CreateContext();
+        await using var ctx = await CreateContext();
         var module = ctx.JSInterop.SetupModule(ThemePreferenceService.ThemeJsModulePath);
         module.Setup<string>("getTheme").SetResult("light");
         module.SetupVoid("syncDomFromTheme", _ => true).SetVoidResult();
@@ -67,7 +67,7 @@ public class SettingsTests
         module.VerifyInvoke("setTheme");
     }
 
-    private static BunitContext CreateContext()
+    private static async Task<BunitContext> CreateContext()
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Strict;
@@ -79,7 +79,7 @@ public class SettingsTests
         var bunitAuth = ctx.AddAuthorization();
         bunitAuth.SetAuthorized("hsimpson");
         var customAuth = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        customAuth.Login("hsimpson").GetAwaiter().GetResult();
+        await customAuth.Login("hsimpson");
         ctx.Services.AddSingleton<AuthenticationStateProvider>(customAuth);
         ctx.Services.AddSingleton(customAuth);
 

@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderSpeechTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRenderSpeakTitleButtonOnWorkOrderManagePage()
     {
         await LoginAsCurrentUser();
@@ -17,7 +17,7 @@ public class WorkOrderSpeechTests : AcceptanceTestBase
         await Expect(speakTitleButton).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldRenderSpeakDescriptionButtonOnWorkOrderManagePage()
     {
         await LoginAsCurrentUser();
@@ -29,6 +29,10 @@ public class WorkOrderSpeechTests : AcceptanceTestBase
         await Expect(speakDescriptionButton).ToBeVisibleAsync();
     }
 
+    // NOTE: Retry intentionally kept (conservative) — clicking Speak invokes the
+    // SpeechSynthesis JS interop, whose availability/behavior varies across headless
+    // Chromium environments; the URL-stability assertion is deterministic but speech
+    // interop timing is not fully controllable.
     [Test, Retry(2)]
     public async Task ShouldClickSpeakTitleButtonWithoutError()
     {
@@ -43,6 +47,7 @@ public class WorkOrderSpeechTests : AcceptanceTestBase
         await Expect(Page).ToHaveURLAsync(new Regex("/workorder/manage/"));
     }
 
+    // NOTE: Retry intentionally kept (conservative) — see ShouldClickSpeakTitleButtonWithoutError.
     [Test, Retry(2)]
     public async Task ShouldClickSpeakDescriptionButtonWithoutError()
     {
@@ -57,7 +62,7 @@ public class WorkOrderSpeechTests : AcceptanceTestBase
         await Expect(Page).ToHaveURLAsync(new Regex("/workorder/manage/"));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowSpeakButtonsOnReadOnlyWorkOrder()
     {
         await LoginAsCurrentUser();

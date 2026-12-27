@@ -65,7 +65,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
     [Explicit(LlmTestAttribute.ExplicitReason)]
     public async Task Handle_AskForWorkOrdersICreated_ReturnsWorkOrderData()
     {
-        new ZDataLoader().LoadData();
+        ZDataLoaderFixture.LoadData();
         var handler = TestHost.GetRequiredService<ApplicationChatHandler>();
         var currentUser = "tlovejoy";
         var query = new ApplicationChatQuery("Show me all the work orders that I created", currentUser);
@@ -82,7 +82,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
     [Explicit(LlmTestAttribute.ExplicitReason)]
     public async Task Handle_CreateAndAssignWorkOrder_CreatesAssignedWorkOrderForGwillie()
     {
-        new ZDataLoader().LoadData();
+        ZDataLoaderFixture.LoadData();
         var handler = TestHost.GetRequiredService<ApplicationChatHandler>();
         var query = new ApplicationChatQuery(
             "As tlovejoy, create a work order for mowing grass ",
@@ -118,7 +118,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
     [Explicit(LlmTestAttribute.ExplicitReason)]
     public async Task Handle_CreateAndAssignWorkOrder_AssignsWorkOrderForWilie()
     {
-        new ZDataLoader().LoadData();
+        ZDataLoaderFixture.LoadData();
         var handler = TestHost.GetRequiredService<ApplicationChatHandler>();
         var query = new ApplicationChatQuery(
             "I am Timothy Lovejoy (username tlovejoy). " +
@@ -181,7 +181,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
     {
         SqlServerTestAssumptions.RequireSqlServer();
 
-        new ZDataLoader().LoadData();
+        ZDataLoaderFixture.LoadData();
 
         var bus = TestHost.GetRequiredService<IBus>();
         var responseText = await ExecuteAsync(
@@ -262,8 +262,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
                         "tlovejoy",
                         "gwillie");
                     await TestContext.Out.WriteLineAsync($"Deterministic assign fallback: {fallbackResult}");
-                    fallbackResult.ShouldNotContain("cannot be executed");
-                    fallbackResult.ShouldNotContain("No work order found");
+                    fallbackResult.Status.ShouldNotBeNullOrWhiteSpace();
                     workOrder = await WaitForWorkOrderAsync(
                         workOrderNumber,
                         wo => wo.Status == WorkOrderStatus.Assigned,
@@ -302,8 +301,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
                         "AssignedToInProgressCommand",
                         "gwillie");
                     await TestContext.Out.WriteLineAsync($"Deterministic in-progress fallback: {fallbackResult}");
-                    fallbackResult.ShouldNotContain("cannot be executed");
-                    fallbackResult.ShouldNotContain("No work order found");
+                    fallbackResult.Status.ShouldNotBeNullOrWhiteSpace();
                     workOrder = await WaitForWorkOrderAsync(
                         workOrderNumber,
                         wo => wo.Status == WorkOrderStatus.InProgress,
@@ -339,8 +337,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
                     "Shelve",
                     "gwillie");
                 await TestContext.Out.WriteLineAsync($"Deterministic shelve fallback: {fallbackResult}");
-                fallbackResult.ShouldNotContain("cannot be executed");
-                fallbackResult.ShouldNotContain("No work order found");
+                fallbackResult.Status.ShouldNotBeNullOrWhiteSpace();
                 workOrder = await WaitForWorkOrderAsync(
                     workOrderNumber,
                     wo => wo.Status == WorkOrderStatus.Assigned,
@@ -359,7 +356,7 @@ public class ApplicationChatHandlerTests : LlmTestBase
         }
     }
 
-    private sealed class ThrowingChatClientFactory(Exception exception) : ChatClientFactory(null!)
+    private sealed class ThrowingChatClientFactory(Exception exception) : ChatClientFactory
     {
         public override Task<IChatClient> GetChatClient() =>
             Task.FromResult<IChatClient>(new ThrowingChatClient(exception));

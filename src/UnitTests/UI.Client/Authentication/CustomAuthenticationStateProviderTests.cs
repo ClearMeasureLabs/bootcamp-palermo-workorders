@@ -98,6 +98,20 @@ public class CustomAuthenticationStateProviderTests
     }
 
     [Test]
+    public async Task GetAuthenticationStateAsync_ShouldNotify_WhenStoreRestoreAuthenticates()
+    {
+        var store = new StubUserSessionStore { Username = "tlovejoy" };
+        var authProvider = new CustomAuthenticationStateProvider(store);
+        string? notifiedName = null;
+        authProvider.AuthenticationStateChanged += task =>
+            notifiedName = task.Result.User.Identity?.Name;
+
+        await authProvider.GetAuthenticationStateAsync();
+
+        notifiedName.ShouldBe("tlovejoy");
+    }
+
+    [Test]
     public async Task GetAuthenticationStateAsync_ShouldStayUnauthenticated_AfterLogoutClearsStore()
     {
         var store = new StubUserSessionStore();

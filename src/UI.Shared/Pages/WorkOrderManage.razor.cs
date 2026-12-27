@@ -45,10 +45,12 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private IEnumerable<IStateCommand> ValidCommands { get; set; } = new List<IStateCommand>();
     private string? SelectedCommand { get; set; }
 
+    private string _lastLoadedId = string.Empty;
+
     [Parameter] public string? Id { get; set; }
 
     [SupplyParameterFromQuery] public string? Mode { get; set; }
-    private EditMode CurrentMode => Mode?.ToLower() == "edit" ? EditMode.Edit : EditMode.New;
+    private EditMode CurrentMode => Mode?.ToLowerInvariant() == "edit" ? EditMode.Edit : EditMode.New;
 
     protected override async Task OnInitializedAsync()
     {
@@ -59,12 +61,29 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         await LoadUserOptions();
+        _lastLoadedId = Id ?? string.Empty;
         await LoadWorkOrder();
-
     }
 
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnParametersSetAsync()
     {
+        // OnParametersSetAsync fires after OnInitializedAsync on initial render,
+        // and fires again on subsequent parameter changes. Guard against double-load
+        // by comparing the incoming Id against the last loaded Id.
+        if (Id == _lastLoadedId)
+            return;
+
+        _lastLoadedId = Id ?? string.Empty;
+        await LoadWorkOrder();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_workOrder is null)
+        {
+            await EnsureWorkOrderLoadedAsync();
+        }
+
         // Notify only when the loaded work order actually changes identity (e.g. after
         // LoadWorkOrder() completes for a new navigation), not on every render. Notifying
         // unconditionally on every render forced listeners of WorkOrderSelectedEvent (such as
@@ -76,28 +95,97 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             _lastNotifiedWorkOrder = _workOrder;
             EventBus.Notify(new WorkOrderSelectedEvent(_workOrder));
         }
-        return base.OnAfterRenderAsync(firstRender);
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    /// <summary>
+    /// Hard navigation prerenders before localStorage can be read. Retry until the
+    /// restored session can load the work order, then refresh the view.
+    /// A transient failure during the InteractiveAuto hand-off must not escape
+    /// OnAfterRenderAsync, or Blazor shows the unhandled-error banner and stops rendering.
+    /// </summary>
+    private async Task EnsureWorkOrderLoadedAsync()
+    {
+        // Retry inside this callback. A later render is not guaranteed if the
+        // InteractiveAuto hand-off finishes after the first interactive paint.
+        for (var attempt = 0; attempt < 100 && _workOrder is null; attempt++)
+        {
+            await TryLoadWorkOrderAsync();
+            if (_workOrder is null)
+            {
+                await Task.Delay(250);
+            }
+        }
+
+        if (_workOrder is not null)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task TryLoadWorkOrderAsync()
+    {
+        try
+        {
+            await LoadWorkOrder();
+        }
+        catch (Exception)
+        {
+            // Session restore and the WASM hand-off can fail briefly. Retry.
+        }
     }
 
     private async Task LoadWorkOrder()
     {
-        var currentUser = (await UserSession!.GetCurrentUserAsync())!;
+        try
+        {
+            await LoadWorkOrderCore();
+        }
+        catch (Exception)
+        {
+            // Prerender, session restore, and the InteractiveAuto hand-off can throw
+            // before the browser session and bus are ready. The after-render retry loads again.
+        }
+    }
+
+    private async Task LoadWorkOrderCore()
+    {
+        var currentUser = await UserSession!.GetCurrentUserAsync();
+        if (currentUser is null)
+        {
+            // Prerender has no browser session yet. Interactive render retries after login restore.
+            return;
+        }
+
         _preferredLanguage = currentUser.PreferredLanguage;
-        WorkOrder workOrder;
-
-        if (CurrentMode == EditMode.New)
+        var workOrder = await ResolveWorkOrderAsync(currentUser);
+        if (workOrder?.Creator is null)
         {
-            workOrder = WorkOrderBuilder!.CreateNewWorkOrder(currentUser);
-            if (!string.IsNullOrEmpty(Id))
-            {
-                workOrder.Number = Id;
-            }
-        }
-        else
-        {
-            workOrder = (await Bus.Send(new WorkOrderByNumberQuery(Id!)))!;
+            return;
         }
 
+        await ApplyLoadedWorkOrderAsync(workOrder, currentUser);
+    }
+
+    private async Task<WorkOrder?> ResolveWorkOrderAsync(Employee currentUser)
+    {
+        if (CurrentMode != EditMode.New)
+        {
+            return await Bus.Send(new WorkOrderByNumberQuery(Id!));
+        }
+
+        var workOrder = WorkOrderBuilder!.CreateNewWorkOrder(currentUser);
+        if (!string.IsNullOrEmpty(Id))
+        {
+            workOrder.Number = Id;
+        }
+
+        return workOrder;
+    }
+
+    private async Task ApplyLoadedWorkOrderAsync(WorkOrder workOrder, Employee currentUser)
+    {
         Model = CreateViewModel(CurrentMode, workOrder);
         var commandList = new StateCommandList();
         Model.IsReadOnly = !commandList.GetValidStateCommands(workOrder, currentUser).Any();

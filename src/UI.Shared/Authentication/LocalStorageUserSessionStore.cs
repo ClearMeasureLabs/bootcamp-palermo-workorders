@@ -19,47 +19,104 @@ public sealed class LocalStorageUserSessionStore : IUserSessionStore
     /// <inheritdoc />
     public async Task<string?> GetAsync()
     {
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var (available, username) = await TryReadAsync();
+            if (available)
+            {
+                return username;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return null;
+    }
+
+    private async Task<(bool Available, string? Username)> TryReadAsync()
+    {
         try
         {
-            return await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            var username = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            return (true, username);
         }
         catch (JSException)
         {
-            return null;
+            return (true, null);
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerender (Interactive Server SSR) has no JS runtime.
+            return (true, null);
+        }
+        catch (JSDisconnectedException)
+        {
+            // InteractiveAuto can drop the server circuit while WASM starts.
+            return (false, null);
         }
     }
 
     /// <inheritdoc />
     public async Task SetAsync(string username)
     {
-        try
+        Exception? lastFailure = null;
+        for (var attempt = 0; attempt < 20; attempt++)
         {
-            await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, username);
+            try
+            {
+                await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, username);
+                var stored = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+                if (stored != username)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to persist user session to '{StorageKey}'.");
+                }
+
+                return;
+            }
+            catch (JSException exception)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to persist user session to '{StorageKey}'.", exception);
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or JSDisconnectedException)
+            {
+                lastFailure = exception;
+                await Task.Delay(100);
+            }
         }
-        catch (JSException exception)
-        {
-            throw new InvalidOperationException(
-                $"Failed to persist user session to '{StorageKey}'.", exception);
-        }
+
+        throw new InvalidOperationException(
+            $"Failed to persist user session to '{StorageKey}'.", lastFailure);
     }
 
     /// <inheritdoc />
     public async Task ClearAsync()
     {
+        string? remaining = null;
         try
         {
             await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey);
-            var remaining = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
-            if (!string.IsNullOrEmpty(remaining))
-            {
-                throw new InvalidOperationException(
-                    $"Failed to clear user session; '{StorageKey}' still contains a value.");
-            }
+            remaining = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
         }
         catch (JSException exception)
         {
             throw new InvalidOperationException(
                 $"Failed to clear user session from '{StorageKey}'.", exception);
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerender (Interactive Server SSR) has no JS runtime — clearing is a no-op.
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit lost during prerender — clearing is a no-op.
+        }
+
+        if (!string.IsNullOrEmpty(remaining))
+        {
+            throw new InvalidOperationException(
+                $"Failed to clear user session; '{StorageKey}' still contains a value.");
         }
     }
 }

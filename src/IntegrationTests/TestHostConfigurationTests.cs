@@ -12,7 +12,7 @@ public class TestHostConfigurationTests
         var config = TestHost.GetRequiredService<IConfiguration>();
         var key = config.GetValue<string>("ConnectionStrings:SqlConnectionString");
         key.ShouldNotBeNullOrEmpty();
-        Console.WriteLine(key);
+        TestContext.Out.WriteLine(key);
     }
 
     [Test]
@@ -20,19 +20,26 @@ public class TestHostConfigurationTests
     {
         var keyName = "ConnectionStrings:TestConnectionString";
         var config = TestHost.GetRequiredService<IConfiguration>();
-        var testValue = "test value" + new Random();
+        var testValue = "test value " + Guid.NewGuid().ToString("N");
         config.GetValue<string>(keyName).ShouldNotBe(testValue);
-        Console.WriteLine(testValue);
+        TestContext.Out.WriteLine(testValue);
 
-        Environment.SetEnvironmentVariable(keyName, testValue, EnvironmentVariableTarget.Process);
-        var foundVariable = Environment.GetEnvironmentVariable(keyName);
-        foundVariable.ShouldBe(testValue);
+        try
+        {
+            Environment.SetEnvironmentVariable(keyName, testValue, EnvironmentVariableTarget.Process);
+            var foundVariable = Environment.GetEnvironmentVariable(keyName);
+            foundVariable.ShouldBe(testValue);
 
-        config = TestHost.GetRequiredService<IConfiguration>();
-        (config as IConfigurationRoot)?.Reload();
-        var key = config.GetValue<string>(keyName);
-        key.ShouldBe(testValue);
+            config = TestHost.GetRequiredService<IConfiguration>();
+            (config as IConfigurationRoot)?.Reload();
+            var key = config.GetValue<string>(keyName);
+            key.ShouldBe(testValue);
 
-        config.GetConnectionString("TestConnectionString").ShouldBe(testValue);
+            config.GetConnectionString("TestConnectionString").ShouldBe(testValue);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(keyName, null, EnvironmentVariableTarget.Process);
+        }
     }
 }

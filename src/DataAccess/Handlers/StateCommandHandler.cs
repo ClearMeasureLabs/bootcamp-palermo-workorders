@@ -34,14 +34,18 @@ public class StateCommandHandler(
 
         var persisted = await PersistAsync(order, cancellationToken);
 
-        var loweredTransitionVerb = request.TransitionVerbPastTense.ToLower();
+        var loweredTransitionVerb = request.TransitionVerbPastTense.ToLowerInvariant();
         var workOrderNumber = persisted.Number;
         var fullName = request.CurrentUser.GetFullName();
 
-        var debugMessage = $"{fullName} has {loweredTransitionVerb} work order {workOrderNumber}";
-        logger.LogDebug(debugMessage);
+        logger.LogDebug(
+            "{FullName} has {TransitionVerb} work order {WorkOrderNumber}",
+            fullName,
+            loweredTransitionVerb,
+            workOrderNumber);
         logger.LogInformation("Executed");
 
+        var debugMessage = $"{fullName} has {loweredTransitionVerb} work order {workOrderNumber}";
         var result = new StateCommandResult(persisted, request.TransitionVerbPresentTense, debugMessage);
 
         await distributedBus.PublishAsync(request.StateTransitionEvent, cancellationToken);

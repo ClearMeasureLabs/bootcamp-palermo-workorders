@@ -39,6 +39,13 @@ public sealed class ThemePreferenceService : IAsyncDisposable
         }
         catch (JSDisconnectedException)
         {
+            return;
+        }
+        catch (InvalidOperationException)
+        {
+            // Static prerender cannot issue JS interop. Leave uninitialized so the
+            // interactive render can load the stored theme.
+            return;
         }
 
         _initialized = true;
@@ -62,6 +69,10 @@ public sealed class ThemePreferenceService : IAsyncDisposable
         }
         catch (JSDisconnectedException)
         {
+        }
+        catch (InvalidOperationException)
+        {
+            return;
         }
 
         _initialized = true;

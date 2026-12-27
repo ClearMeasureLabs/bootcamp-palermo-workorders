@@ -1,6 +1,6 @@
 @inherits Palermo.BlazorMvc.MvcLayoutComponentBase
 
-<div class="@AppContainerClass">
+<div class="@AppContainerClass" data-interactive="@(_interactive ? "true" : "false")">
     <aside id="app-navigation-rail" class="@SidebarClass">
         <div class="sidebar-header">
             <div class="church-brand">

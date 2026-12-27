@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Services;
 
@@ -16,7 +17,7 @@ public class StateCommandListTests
         var employee = new Employee();
         var commands = facilitator.GetValidStateCommands(workOrder, employee);
 
-        Assert.That(commands.Length, Is.EqualTo(0));
+        commands.Length.ShouldBe(0);
     }
 
     [Test]
@@ -25,14 +26,14 @@ public class StateCommandListTests
         var facilitator = new StateCommandList();
         var commands = facilitator.GetAllStateCommands(new WorkOrder(), new Employee());
 
-        Assert.That(commands.Length, Is.EqualTo(6));
+        commands.Length.ShouldBe(6);
 
-        Assert.That(commands[0], Is.InstanceOf(typeof(SaveDraftCommand)));
-        Assert.That(commands[1], Is.InstanceOf(typeof(DraftToAssignedCommand)));
-        Assert.That(commands[2], Is.InstanceOf(typeof(AssignedToInProgressCommand)));
-        Assert.That(commands[3], Is.InstanceOf(typeof(InProgressToAssignedCommand)));
-        Assert.That(commands[4], Is.InstanceOf(typeof(InProgressToCompleteCommand)));
-        Assert.That(commands[5], Is.InstanceOf(typeof(AssignedToCancelledCommand)));
+        commands[0].ShouldBeOfType<SaveDraftCommand>();
+        commands[1].ShouldBeOfType<DraftToAssignedCommand>();
+        commands[2].ShouldBeOfType<AssignedToInProgressCommand>();
+        commands[3].ShouldBeOfType<InProgressToAssignedCommand>();
+        commands[4].ShouldBeOfType<InProgressToCompleteCommand>();
+        commands[5].ShouldBeOfType<AssignedToCancelledCommand>();
     }
 
     [Test]
@@ -50,7 +51,7 @@ public class StateCommandListTests
 
         var commands = stubFacilitator.GetValidStateCommands(null!, null!);
 
-        Assert.That(commands.Length, Is.EqualTo(2));
+        commands.Length.ShouldBe(2);
     }
 
     [Test]
@@ -76,7 +77,7 @@ public class StateCommandListTests
 
         var commands = stubFacilitator.GetMatchingCommand(workOrder, employee, "Save");
 
-        Assert.That(commands, Is.SameAs(expected));
+        commands.ShouldBeSameAs(expected);
         }
 
     private class StubStateCommandList : StateCommandList

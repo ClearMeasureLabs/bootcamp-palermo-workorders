@@ -18,7 +18,7 @@ public abstract class EntityBase<T> : IEquatable<T> where T : EntityBase<T>, new
 
     public override string ToString()
     {
-        return base.ToString() + "-" + Id;
+        return $"{base.ToString()}-{Id}";
     }
 
     public override int GetHashCode()

@@ -173,7 +173,7 @@ public class CanConnectToLlmServerHealthCheckTests
 
     private sealed class StubChatClientFactory(
         ChatClientAvailabilityResult availability,
-        ChatResponse? response = null) : ChatClientFactory(null!)
+        ChatResponse? response = null) : ChatClientFactory
     {
         public override Task<ChatClientAvailabilityResult> IsChatClientAvailable() =>
             Task.FromResult(availability);
@@ -184,7 +184,7 @@ public class CanConnectToLlmServerHealthCheckTests
 
     private sealed class CountingChatClientFactory(
         ChatClientAvailabilityResult availability,
-        ChatResponse response) : ChatClientFactory(null!)
+        ChatResponse response) : ChatClientFactory
     {
         public int GetChatClientCallCount;
 
@@ -198,7 +198,7 @@ public class CanConnectToLlmServerHealthCheckTests
         }
     }
 
-    private sealed class CountingThrowingChatClientFactory() : ChatClientFactory(null!)
+    private sealed class CountingThrowingChatClientFactory : ChatClientFactory
     {
         public int GetChatClientCallCount;
 
@@ -212,7 +212,7 @@ public class CanConnectToLlmServerHealthCheckTests
         }
     }
 
-    private sealed class ThrowingChatClientFactory() : ChatClientFactory(null!)
+    private sealed class ThrowingChatClientFactory : ChatClientFactory
     {
         public override Task<ChatClientAvailabilityResult> IsChatClientAvailable() =>
             Task.FromResult(new ChatClientAvailabilityResult(true, "configured"));

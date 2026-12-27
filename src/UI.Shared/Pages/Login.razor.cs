@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using ClearMeasure.Bootcamp.Core.Queries;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
@@ -15,6 +16,12 @@ public partial class Login : AppComponentBase
     [Inject] public CustomAuthenticationStateProvider? AuthStateProvider { get; set; }
     [Inject] public NavigationManager? NavigationManager { get; set; }
     [Inject] public IHostEnvironment? HostEnvironment { get; set; }
+    [Inject] public TimeProvider Clock { get; set; } = TimeProvider.System;
+
+    /// <summary>
+    /// Calendar year shown in the footer copyright line (UTC).
+    /// </summary>
+    private int CopyrightYear => Clock.GetUtcNow().Year;
 
     public readonly LoginModel LoginModelValue = new();
     private string? _errorMessage;
@@ -50,7 +57,9 @@ public partial class Login : AppComponentBase
         }
         catch (Exception ex)
         {
-            _errorMessage = "Error loading employees: " + ex.Message;
+            // S4: Log exception details server-side; do not leak internal error messages to UI
+            Logger.LogError(ex, "Error loading employees");
+            _errorMessage = "Unable to load employee list. Please try again.";
         }
     }
 
@@ -73,6 +82,7 @@ public partial class Login : AppComponentBase
 
     private async Task HandleLogin()
     {
+        await _employeesLoadTask;
         if (string.IsNullOrEmpty(LoginModelValue.Username))
         {
             _errorMessage = "Please select an employee";

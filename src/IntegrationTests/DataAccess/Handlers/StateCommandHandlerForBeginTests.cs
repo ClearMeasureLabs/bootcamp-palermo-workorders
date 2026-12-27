@@ -1,7 +1,6 @@
 ﻿using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -12,7 +11,7 @@ public class StateCommandHandlerForBeginTests : IntegratedTestBase
     [Test]
     public async Task ShouldBeginWorkOrder()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
@@ -31,7 +30,7 @@ public class StateCommandHandlerForBeginTests : IntegratedTestBase
         o.Description = "new desc";
         o.RoomNumber = "new room";
         var command = new AssignedToInProgressCommand(o, currentUser);
-        var remotedCommand = RemotableRequestTests.SimulateRemoteObject(command);
+        var remotedCommand = RemotableRequestSimulator.SimulateRemoteObject(command);
 
         var handler = TestHost.GetRequiredService<StateCommandHandler>();
         var result = await handler.Handle(remotedCommand);

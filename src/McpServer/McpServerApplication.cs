@@ -1,7 +1,9 @@
+using System.Reflection;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Lamar.Microsoft.DependencyInjection;
 using ChurchBulletin.ServiceDefaults;
+using ModelContextProtocol.AspNetCore;
 
 namespace ClearMeasure.Bootcamp.McpServer;
 
@@ -10,6 +12,24 @@ namespace ClearMeasure.Bootcamp.McpServer;
 /// </summary>
 public static class McpServerApplication
 {
+    /// <summary>
+    /// Resolves the MCP server version from the assembly informational version,
+    /// stripping any source-commit suffix (e.g. "1.2.3+abcdef" -> "1.2.3").
+    /// Falls back to "1.0.0" when the attribute is absent.
+    /// </summary>
+    public static string ResolveServerVersion()
+    {
+        var informational = typeof(McpServerApplication).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (string.IsNullOrWhiteSpace(informational))
+        {
+            return "1.0.0";
+        }
+
+        var plusIndex = informational.IndexOf('+');
+        return plusIndex >= 0 ? informational[..plusIndex] : informational;
+    }
+
     /// <summary>
     /// Determines whether the MCP server should use HTTP transport.
     /// </summary>
@@ -30,7 +50,12 @@ public static class McpServerApplication
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.AddSerilogJsonConsole();
+        // MCP4: give the standalone host the shared service defaults (OpenTelemetry
+        // including the ModelContextProtocol ActivitySource, health checks, service
+        // discovery, and resilient HTTP clients). AddServiceDefaults also wires the
+        // Serilog JSON console sink, so the explicit AddSerilogJsonConsole call is not
+        // repeated here.
+        builder.AddServiceDefaults();
 
         builder.Host.UseLamar(registry => { registry.IncludeRegistry<McpServiceRegistry>(); });
 
@@ -40,7 +65,7 @@ public static class McpServerApplication
                 options.ServerInfo = new()
                 {
                     Name = "ChurchBulletin",
-                    Version = "1.0.0"
+                    Version = ResolveServerVersion()
                 };
             })
             .WithTools<WorkOrderTools>()
@@ -64,7 +89,8 @@ public static class McpServerApplication
     {
         if (useHttp)
         {
-            mcpBuilder.WithHttpTransport();
+            // MCP2: pin the session mode explicitly instead of relying on the SDK default.
+            mcpBuilder.WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless);
         }
         else
         {

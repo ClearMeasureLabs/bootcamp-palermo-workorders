@@ -41,12 +41,14 @@ public class McpTestHelper(ChatClientFactory factory) : IAsyncDisposable
         _client = await McpClient.CreateAsync(transport, cancellationToken: cts.Token);
         _tools = await _client.ListToolsAsync(cancellationToken: cts.Token);
 
-        TestContext.Out.WriteLine($"McpTestHelper: connected, {_tools.Count} tools discovered");
+        await TestContext.Out.WriteLineAsync(
+            $"McpTestHelper: connected, {_tools.Count} tools discovered".AsMemory(),
+            cts.Token);
     }
 
     public async Task<string> CallToolDirectly(string toolName, Dictionary<string, object?> arguments)
     {
-        var result = await _client!.CallToolAsync(toolName, arguments);
+        var result = await _client!.CallToolAsync(toolName, arguments, cancellationToken: CancellationToken.None);
         return string.Join("\n", result.Content
             .OfType<TextContentBlock>()
             .Select(c => c.Text));
@@ -71,8 +73,16 @@ public class McpTestHelper(ChatClientFactory factory) : IAsyncDisposable
 
     public static string ExtractJsonValue(string json, string propertyName)
     {
-        var searchPattern = $"\"{propertyName}\": \"";
+        // Typed MCP tool results are serialized compactly (no whitespace after the
+        // colon); older hand-serialized results were indented. Tolerate both.
+        var searchPattern = $"\"{propertyName}\":\"";
         var startIndex = json.IndexOf(searchPattern, StringComparison.Ordinal);
+        if (startIndex < 0)
+        {
+            searchPattern = $"\"{propertyName}\": \"";
+            startIndex = json.IndexOf(searchPattern, StringComparison.Ordinal);
+        }
+
         if (startIndex < 0) return string.Empty;
 
         startIndex += searchPattern.Length;

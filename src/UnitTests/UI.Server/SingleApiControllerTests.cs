@@ -1,11 +1,11 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.Events;
+using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Server.Controllers;
 using MediatR;
 using Shouldly;
 using System.Text.Json;
-using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.Core.Queries;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
@@ -13,6 +13,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
 [TestFixture]
 public class SingleApiControllerTests
 {
+    [OneTimeSetUp]
+    public void OneTimeSetUp()
+    {
+        RemotableTypeAllowlist.Register(typeof(EmployeeGetAllQuery), typeof(UserLoggedInEvent));
+    }
+
     [Test]
     public async Task Should_Post_ReturnSerializedResponse_ForRemotableRequest()
     {
@@ -81,10 +87,16 @@ public class SingleApiControllerTests
     {
         var stubBus = new StubBus();
         var controller = new SingleApiController(stubBus);
-        var message = new WebServiceMessage(new NonRemotableObject { Value = "test" });
+        var payload = new NonRemotableObject { Value = "test" };
+        payload.Value.ShouldBe("test");
+        var message = new WebServiceMessage(payload);
 
-        await Should.ThrowAsync<InvalidOperationException>(async () => await controller.Post(message));
-        message.GetBodyObject().ShouldBeOfType<NonRemotableObject>().Value.ShouldBe("test");
+        // S2 fix: non-allowlisted type is rejected at deserialization time (400-equivalent)
+        // instead of being deserialized and then rejected by the controller's type check.
+        var thrown = await Should.ThrowAsync<InvalidOperationException>(
+            async () => await controller.Post(message));
+        thrown.Message.ShouldContain("not on the remotable type allowlist");
+        stubBus.LastSentObject.ShouldBeNull();
     }
 
     [Test]

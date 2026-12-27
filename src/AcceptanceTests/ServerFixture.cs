@@ -15,26 +15,35 @@ public class ServerFixture
     private const int WaitTimeoutSeconds = 60;
 
     private static string BuildConfiguration =>
-        AppDomain.CurrentDomain.BaseDirectory.Contains(
+        AppContext.BaseDirectory.Contains(
             Path.DirectorySeparatorChar + "Release" + Path.DirectorySeparatorChar)
             ? "Release"
             : "Debug";
     public static bool StartLocalServer { get; private set; } = true;
-    public static int SlowMo { get; private set; }
+    private static int SlowMo { get; set; }
     public static string ApplicationBaseUrl { get; private set; } = string.Empty;
     private Process? _serverProcess;
     private Process? _workerProcess;
     private static bool StartWorker { get; set; } = true;
     public static bool WorkerStarted { get; private set; }
     public static bool SkipScreenshotsForSpeed { get; private set; } = true;
-    public static bool HeadlessTestBrowser { get; private set; } = true;
+    private static bool HeadlessTestBrowser { get; set; } = true;
     private static bool DatabaseInitialized { get; set; }
     private static readonly Lock DatabaseLock = new();
     
     /// <summary>
     /// Shared Playwright instance for all tests. Thread-safe for parallel execution.
     /// </summary>
-    public static IPlaywright Playwright { get; private set; } = null!;
+    private static IPlaywright Playwright { get; set; } = null!;
+
+    /// <summary>
+    /// Single Chromium instance shared by all tests. Launched once in <see cref="OneTimeSetUp"/>
+    /// and closed in <see cref="OneTimeTearDown"/>. Per-test isolation comes from a dedicated
+    /// <see cref="IBrowserContext"/> created in AcceptanceTestBase.SetUpAsync — contexts are
+    /// isolated (separate cookies/storage) and cheap, so ~135 browser launches collapse to one.
+    /// IBrowser is safe for concurrent NewContextAsync calls across NUnit worker threads.
+    /// </summary>
+    public static IBrowser? SharedBrowser { get; private set; }
 
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
@@ -56,6 +65,16 @@ public class ServerFixture
         Assertions.SetDefaultExpectTimeout(30_000);
 
         Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
+
+        // Launch the single shared Chromium once for the whole run. Window position is no longer
+        // randomized (per-test BrowserContext isolation makes it unnecessary), and window size is
+        // fixed at 800x600 to match the per-context ViewportSize.
+        SharedBrowser = await Playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+        {
+            Headless = HeadlessTestBrowser,
+            SlowMo = SlowMo,
+            Args = ["--window-size=800,600"]
+        });
 
         if (StartLocalServer)
         {
@@ -511,7 +530,7 @@ public class ServerFixture
                 context.Database.EnsureCreated();
             }
 
-            new ZDataLoader().LoadData();
+            ZDataLoader.LoadData();
             TestContext.Out.WriteLine("ZDataLoader().LoadData(); - complete");
 
             // Release all pooled connections so the server process opens the
@@ -533,6 +552,13 @@ public class ServerFixture
         await ProcessCleanupHelper.StopServerProcessAsync(_serverProcess, ApplicationBaseUrl);
         try { _serverProcess?.Dispose(); } catch (ObjectDisposedException) { }
         _serverProcess = null;
+
+        // Close the shared browser before disposing Playwright.
+        if (SharedBrowser is not null)
+        {
+            try { await SharedBrowser.CloseAsync(); } catch (Exception ex) { TestContext.Out.WriteLine($"OneTimeTearDown: ignoring shared browser close failure: {ex.GetType().Name}: {ex.Message}"); }
+            SharedBrowser = null;
+        }
         Playwright.Dispose();
     }
 }

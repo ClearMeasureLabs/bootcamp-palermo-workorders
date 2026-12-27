@@ -3,19 +3,24 @@ using Asp.Versioning;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.DataAccess.Messaging;
+using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
+using ClearMeasure.Bootcamp.UI.Api.MinimalApi;
+using ClearMeasure.Bootcamp.UI.Server.Components;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
-using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using ChurchBulletin.ServiceDefaults;
+using Microsoft.AspNetCore.Authorization;
+using ModelContextProtocol.AspNetCore;
+using Toolbelt.Blazor.Extensions.DependencyInjection;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -34,7 +39,7 @@ public static class ServerApplication
         await app.RunAsync();
     }
 
-    internal static WebApplication BuildApplication(
+    private static WebApplication BuildApplication(
         string[] args,
         Action<WebApplicationBuilder>? configureBuilder = null)
     {
@@ -68,6 +73,15 @@ public static class ServerApplication
         builder.AddServiceDefaults();
         builder.Configuration.AddEnvironmentVariables();
         builder.Services.AddProblemDetails();
+        // Blazor Web App (unified model): server-hosted components with InteractiveAuto
+        // (InteractiveServer + InteractiveWebAssembly render modes). Screens stay in the
+        // UI.Client/UI.Shared libraries; data flows through IBus (RemotableBus on WASM,
+        // in-process bus when server-rendered) — onion preserved.
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents()
+            .AddInteractiveWebAssemblyComponents();
+        builder.Services.AddSpeechSynthesis();
+        builder.Services.AddSpeechRecognition();
         builder.Services.AddControllersWithViews()
             .AddApplicationPart(typeof(DetailedHealthController).Assembly);
         builder.Services.AddApiVersioning(options =>
@@ -88,12 +102,24 @@ public static class ServerApplication
         builder.Services.AddSingleton<IdempotencyProbeState>();
         builder.Services.AddApiRateLimiting(builder.Configuration);
         builder.Services.AddApiRequestTimeouts(builder.Configuration);
-        builder.Services.Configure<ApiKeyAuthenticationOptions>(
-            builder.Configuration.GetSection(ApiKeyAuthenticationOptions.SectionName));
+        builder.Services.AddAuthentication()
+            .AddScheme<ApiKeyAuthenticationHandlerOptions, ApiKeyAuthenticationHandler>(
+                ApiKeyAuthenticationHandler.SchemeName,
+                options =>
+                {
+                    builder.Configuration
+                        .GetSection(ApiKeyAuthenticationHandlerOptions.SectionName)
+                        .Bind(options);
+                    options.ValidationKey = options.ValidationKey.Trim();
+                });
+        builder.Services.AddAuthorization(options =>
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .AddAuthenticationSchemes(ApiKeyAuthenticationHandler.SchemeName)
+                .AddRequirements(ApiKeyFallbackAuthorizationRequirement.Instance)
+                .Build());
+        builder.Services.AddSingleton<IAuthorizationHandler, ApiKeyFallbackAuthorizationHandler>();
         builder.Services.Configure<DiagnosticsFeatureFlagsOptions>(
             builder.Configuration.GetSection(DiagnosticsFeatureFlagsOptions.SectionName));
-        builder.Services.PostConfigure<ApiKeyAuthenticationOptions>(o =>
-            o.ValidationKey = string.IsNullOrWhiteSpace(o.ValidationKey) ? null : o.ValidationKey.Trim());
         builder.Services.AddRequestDecompression();
         builder.Services.Configure<RequestBodyBufferingOptions>(
             builder.Configuration.GetSection(RequestBodyBufferingOptions.SectionName));
@@ -122,9 +148,9 @@ public static class ServerApplication
         builder.Services
             .AddMcpServer(options =>
             {
-                options.ServerInfo = new() { Name = "ChurchBulletin", Version = "1.0.0" };
+                options.ServerInfo = new() { Name = "ChurchBulletin", Version = McpServerApplication.ResolveServerVersion() };
             })
-            .WithHttpTransport()
+            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
             .WithTools<WorkOrderTools>()
             .WithTools<EmployeeTools>()
             .WithResources<ReferenceResources>();
@@ -172,29 +198,23 @@ public static class ServerApplication
                     ProblemDetailsExceptionHandler.HandleAsync(context, app.Environment)
             }));
 
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseWebAssemblyDebugging();
-        }
-        else if (!app.Environment.IsEnvironment("Testing"))
-        {
-            app.UseExceptionHandler("/Error");
-            app.UseHsts();
-        }
-
-        if (!app.Environment.IsEnvironment("Testing"))
-        {
-            app.UseHttpsRedirection();
-        }
+        UseProductionExceptionHandling(app);
         app.UseRequestDecompression();
         app.UseResponseCompression();
-        app.UseBlazorFrameworkFiles();
-        app.UseStaticFiles();
+        // Static web assets (incl. _framework/blazor.web.js + app css/js) are served by
+        // MapStaticAssets() below — Blazor Web App unified model, not standalone WASM.
+        // Blazor Web App maps only declared @page routes. Unmatched browser URLs
+        // otherwise return an empty 404. Re-execute before routing so /not-found
+        // is selected. API and MCP paths keep their problem-details 404 responses.
+        app.UseWhen(
+            context => !ProblemDetailsPaths.IsMachineOriented(context.Request.Path),
+            branch => branch.UseStatusCodePagesWithReExecute("/not-found"));
         app.UseRouting();
         app.UseWhen(
             context => ApiRateLimitingExtensions.ShouldApplyToPath(context.Request.Path),
             branch => branch.UseRequestTimeouts());
-        app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.UseMachineClientStatusCodeProblemDetails();
 
         if (app.Services.IsServerCorsActive())
@@ -208,19 +228,65 @@ public static class ServerApplication
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();
-        app.UseMiddleware<RateLimitingMiddleware>();
+        app.UseRateLimiter();
         app.UseOutputCache();
         app.MapRazorPages();
+        MapTrivialApiEndpoints(app);
         MapApiControllers(app);
         MapIdempotencyProbes(app);
         app.MapGrpcService<WorkOrdersGrpcService>();
         app.MapMcp("/mcp");
-        app.MapFallback(FallbackToIndexHtml);
-        app.MapGet("/_demo/setneedsreboot/{value:bool}", (bool value) =>
+
+        MapBlazorWebApp(app);
+        MapDemoAndHealthEndpoints(app);
+    }
+
+    private static void UseProductionExceptionHandling(WebApplication app)
+    {
+        if (app.Environment.IsEnvironment("Testing"))
         {
-            NeedsRebootHealthCheck.NeedsReboot = value;
-            return Results.Text($"NeedsReboot set to {value}");
-        });
+            return;
+        }
+
+        app.UseExceptionHandler("/Error");
+        app.UseHsts();
+        app.UseHttpsRedirection();
+    }
+
+    private static void MapBlazorWebApp(WebApplication app)
+    {
+        // Blazor Web App (unified model): serve fingerprinted static web assets
+        // (@Assets in App.razor renders the matching URLs, incl. _framework/blazor.web.js)
+        // and map the component routes. InteractiveAuto = InteractiveServer (prerender /
+        // fallback) + InteractiveWebAssembly (hand-off). AdditionalAssemblies lets the
+        // server discover + prerender the client-side screens (UI.Client) and shared
+        // components (UI.Shared). Screens stay in those libraries; data flows via IBus.
+        app.MapStaticAssets();
+        app.UseAntiforgery();
+        // Page [Authorize] is enforced by AuthorizeRouteView after the browser session
+        // is restored. HTTP authorization stays anonymous here so a hard navigation to
+        // an authorized page is not rejected by the API-key scheme with 401.
+        app.MapRazorComponents<App>()
+            .AddInteractiveServerRenderMode()
+            .AddInteractiveWebAssemblyRenderMode()
+            .AddAdditionalAssemblies(
+                typeof(Client.Routes).Assembly,
+                typeof(Shared.MainLayout).Assembly)
+            .AllowAnonymous();
+    }
+
+    private static void MapDemoAndHealthEndpoints(WebApplication app)
+    {
+        // S5: Only expose demo endpoints in Development or Testing environments
+        if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+        {
+            app.MapGet("/_demo/setneedsreboot/{value:bool}", (bool value) =>
+            {
+                NeedsRebootHealthCheck.NeedsReboot = value;
+                return Results.Text($"NeedsReboot set to {value}");
+            });
+        }
+
         app.MapGet("/_version", () =>
         {
             var version = Assembly.GetExecutingAssembly()
@@ -283,6 +349,11 @@ public static class ServerApplication
         ApiControllerMapping.ApplyCorsWhenActive(app, apiControllers);
     }
 
+    private static void MapTrivialApiEndpoints(WebApplication app)
+    {
+        _ = app.MapTrivialEndpoints();
+    }
+
     private static void MapIdempotencyProbes(WebApplication app)
     {
         if (!string.Equals(app.Environment.EnvironmentName, "Testing", StringComparison.OrdinalIgnoreCase))
@@ -296,24 +367,4 @@ public static class ServerApplication
         app.MapPut("/api/_test/idempotency-probe", Probe);
     }
 
-    private static async Task FallbackToIndexHtml(HttpContext context)
-    {
-        if (ProblemDetailsPaths.IsMachineOriented(context.Request.Path))
-        {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            return;
-        }
-
-        var env = context.RequestServices.GetRequiredService<IWebHostEnvironment>();
-        var fileInfo = env.WebRootFileProvider.GetFileInfo("index.html");
-        if (!fileInfo.Exists)
-        {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            return;
-        }
-
-        context.Response.ContentType = "text/html; charset=utf-8";
-        await using var stream = fileInfo.CreateReadStream();
-        await stream.CopyToAsync(context.Response.Body);
-    }
 }

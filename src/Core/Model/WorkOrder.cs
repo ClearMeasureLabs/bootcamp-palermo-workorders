@@ -89,7 +89,7 @@ public class WorkOrder : EntityBase<WorkOrder>
 
     public override string ToString()
     {
-        return "Work Order " + Number;
+        return $"Work Order {Number}";
     }
 
     public void ChangeStatus(WorkOrderStatus status)
@@ -104,7 +104,7 @@ public class WorkOrder : EntityBase<WorkOrder>
 
     public string GetMessage()
     {
-        return "Work Order " + Number + " is now in Status " + Status;
+        return $"Work Order {Number} is now in Status {Status}";
     }
 
     public bool CanReassign()
@@ -125,5 +125,5 @@ public class WorkOrder : EntityBase<WorkOrder>
     /// </summary>
     public bool IsOverdue() => GetDueDateUrgency() == DueDateUrgency.Overdue;
 
-    public ICollection<WorkOrderAttachment> Attachments { get; set; } = new List<WorkOrderAttachment>();
+    public ICollection<WorkOrderAttachment> Attachments { get; set; } = [];
 }

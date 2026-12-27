@@ -38,7 +38,7 @@ public class McpListWorkOrdersAcceptanceTests : AcceptanceTestBase
         }
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldMatchMcpUsernameFiltersToPortalSearch()
     {
         var seededNumbers = await SeedParityWorkOrders();
@@ -242,7 +242,7 @@ public class McpListWorkOrdersAcceptanceTests : AcceptanceTestBase
     }
 
     private static string FormatSet(IEnumerable<string> numbers) =>
-        string.Join(", ", numbers.OrderBy(number => number));
+        string.Join(", ", numbers.OrderBy(number => number, StringComparer.Ordinal));
 
     private async Task<HashSet<string>> VisibleSearchNumbers()
     {
@@ -275,6 +275,6 @@ internal static class McpListWorkOrderNumberAssertions
 {
     public static void ShouldBeSet(this IEnumerable<string> actual, IEnumerable<string> expected)
     {
-        actual.OrderBy(number => number).ShouldBe(expected.OrderBy(number => number));
+        actual.OrderBy(number => number, StringComparer.Ordinal).ShouldBe(expected.OrderBy(number => number, StringComparer.Ordinal));
     }
 }

@@ -10,19 +10,19 @@ public class EmployeeTests
     public void PropertiesShouldInitializeProperly()
     {
         var employee = new Employee();
-        Assert.That(employee.Id, Is.EqualTo(Guid.Empty));
-        Assert.That(employee.UserName, Is.EqualTo(null));
-        Assert.That(employee.FirstName, Is.EqualTo(null));
-        Assert.That(employee.LastName, Is.EqualTo(null));
-        Assert.That(employee.EmailAddress, Is.EqualTo(null));
-        Assert.That(employee.PreferredLanguage, Is.EqualTo("en-US"));
+        employee.Id.ShouldBe(Guid.Empty);
+        employee.UserName.ShouldBeNull();
+        employee.FirstName.ShouldBeNull();
+        employee.LastName.ShouldBeNull();
+        employee.EmailAddress.ShouldBeNull();
+        employee.PreferredLanguage.ShouldBe("en-US");
     }
 
     [Test]
     public void ToStringShouldReturnFullName()
     {
         var employee = new Employee("", "Joe", "Camel", "");
-        Assert.That(employee.ToString(), Is.EqualTo("Joe Camel"));
+        employee.ToString().ShouldBe("Joe Camel");
     }
 
     [Test]
@@ -64,12 +64,12 @@ public class EmployeeTests
         employee.UserName = "bobjoe";
         employee.PreferredLanguage = "fr-FR";
 
-        Assert.That(employee.EmailAddress, Is.EqualTo("Test"));
-        Assert.That(employee.FirstName, Is.EqualTo("Bob"));
-        Assert.That(employee.Id, Is.EqualTo(guid));
-        Assert.That(employee.LastName, Is.EqualTo("Joe"));
-        Assert.That(employee.UserName, Is.EqualTo("bobjoe"));
-        Assert.That(employee.PreferredLanguage, Is.EqualTo("fr-FR"));
+        employee.EmailAddress.ShouldBe("Test");
+        employee.FirstName.ShouldBe("Bob");
+        employee.Id.ShouldBe(guid);
+        employee.LastName.ShouldBe("Joe");
+        employee.UserName.ShouldBe("bobjoe");
+        employee.PreferredLanguage.ShouldBe("fr-FR");
     }
 
     [Test]
@@ -77,10 +77,10 @@ public class EmployeeTests
     {
         var employee = new Employee("bobjoe", "Bob", "Joe", "Test");
 
-        Assert.That(employee.EmailAddress, Is.EqualTo("Test"));
-        Assert.That(employee.FirstName, Is.EqualTo("Bob"));
-        Assert.That(employee.LastName, Is.EqualTo("Joe"));
-        Assert.That(employee.UserName, Is.EqualTo("bobjoe"));
+        employee.EmailAddress.ShouldBe("Test");
+        employee.FirstName.ShouldBe("Bob");
+        employee.LastName.ShouldBe("Joe");
+        employee.UserName.ShouldBe("bobjoe");
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class EmployeeTests
             LastName = "Joe"
         };
 
-        Assert.That(employee.GetFullName(), Is.EqualTo("Bob Joe"));
+        employee.GetFullName().ShouldBe("Bob Joe");
     }
 
     [Test]
@@ -101,9 +101,9 @@ public class EmployeeTests
         var employee1 = new Employee("", "1", "1", "");
         var employee2 = new Employee("", "1", "2", "");
 
-        Assert.That(employee1.CompareTo(employee2), Is.EqualTo(-1));
-        Assert.That(employee1.CompareTo(employee1), Is.EqualTo(0));
-        Assert.That(employee2.CompareTo(employee1), Is.EqualTo(1));
+        employee1.CompareTo(employee2).ShouldBe(-1);
+        employee1.CompareTo(employee1).ShouldBe(0);
+        employee2.CompareTo(employee1).ShouldBe(1);
     }
 
 
@@ -113,9 +113,9 @@ public class EmployeeTests
         var employee1 = new Employee("", "1", "1", "");
         var employee2 = new Employee("", "2", "1", "");
 
-        Assert.That(employee1.CompareTo(employee2), Is.EqualTo(-1));
-        Assert.That(employee1.CompareTo(employee1), Is.EqualTo(0));
-        Assert.That(employee2.CompareTo(employee1), Is.EqualTo(1));
+        employee1.CompareTo(employee2).ShouldBe(-1);
+        employee1.CompareTo(employee1).ShouldBe(0);
+        employee2.CompareTo(employee1).ShouldBe(1);
     }
 
     [Test]
@@ -138,7 +138,7 @@ public class EmployeeTests
     {
         var employee1 = new Employee("", "1", "1", "");
         employee1.AddRole(new Role("", true, false));
-        Assert.That(employee1.CanCreateWorkOrder(), Is.EqualTo(true));
+        employee1.CanCreateWorkOrder().ShouldBeTrue();
     }
 
     [Test]
@@ -170,7 +170,7 @@ public class EmployeeTests
     {
         var employee1 = new Employee("", "1", "1", "");
         employee1.AddRole(new Role("", false, true));
-        Assert.That(employee1.CanFulfillWorkOrder(), Is.EqualTo(true));
+        employee1.CanFulfillWorkOrder().ShouldBeTrue();
     }
 
     [Test]
@@ -204,21 +204,21 @@ public class EmployeeTests
         employee.AddRole(new Role("test role", true, false));
 
         var roles = employee.Roles;
-        Assert.That(roles.Count, Is.EqualTo(1));
+        roles.Count.ShouldBe(1);
     }
 
     [Test]
     public void PreferredLanguageShouldDefaultToEnUs()
     {
         var employee = new Employee();
-        Assert.That(employee.PreferredLanguage, Is.EqualTo("en-US"));
+        employee.PreferredLanguage.ShouldBe("en-US");
     }
 
     [Test]
     public void PreferredLanguageShouldDefaultToEnUsWithConstructor()
     {
         var employee = new Employee("user", "First", "Last", "email@test.com");
-        Assert.That(employee.PreferredLanguage, Is.EqualTo("en-US"));
+        employee.PreferredLanguage.ShouldBe("en-US");
     }
 
     [Test]

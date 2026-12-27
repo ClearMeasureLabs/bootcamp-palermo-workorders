@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 
@@ -6,7 +7,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 [TestFixture]
 public class NavRailToggleTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldHideAndShowNavigationRail_OnWideViewport_AfterLogin()
     {
         await LoginAsCurrentUser();
@@ -30,7 +31,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         Page.Url.ShouldBe(urlBefore);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldKeepAriaExpandedInSyncWithNavVisibility()
     {
         await LoginAsCurrentUser();
@@ -51,7 +52,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         (await toggle.GetAttributeAsync("title"))!.ShouldContain("Hide");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldExpandContentArea_WhenNavHidden_OnWorkOrderPage()
     {
         await LoginAsCurrentUser();
@@ -70,7 +71,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         Page.Url.ShouldBe(urlBefore);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldOpenAndCloseMobileOverlay_WhenNarrowViewport()
     {
         await LoginAsCurrentUser();
@@ -93,7 +94,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         await Expect(toggle).ToBeFocusedAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowBackdrop_WhenNavOpenOnMobile()
     {
         await LoginAsCurrentUser();
@@ -104,12 +105,12 @@ public class NavRailToggleTests : AcceptanceTestBase
         // Hide nav while wide so _navVisible=false; sidebar gets rail-hidden class
         await Click(nameof(MainLayout.Elements.NavRailToggle));
         var rail = Page.Locator("#app-navigation-rail");
-        await Expect(rail).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("rail-hidden"),
+        await Expect(rail).ToHaveClassAsync(new Regex("rail-hidden"),
             new LocatorAssertionsToHaveClassOptions { Timeout = 5_000 });
 
         await Page.SetViewportSizeAsync(375, 667);
         // Wait for Blazor to process OnViewportChanged — narrow mode drops rail-hidden
-        await Expect(rail).Not.ToHaveClassAsync(new System.Text.RegularExpressions.Regex("rail-hidden"),
+        await Expect(rail).Not.ToHaveClassAsync(new Regex("rail-hidden"),
             new LocatorAssertionsToHaveClassOptions { Timeout = 5_000 });
 
         await Click(nameof(MainLayout.Elements.NavRailToggle));
@@ -118,7 +119,7 @@ public class NavRailToggleTests : AcceptanceTestBase
         await Expect(backdrop).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldDismissNavByTappingBackdrop_OnMobile()
     {
         await LoginAsCurrentUser();
@@ -129,12 +130,12 @@ public class NavRailToggleTests : AcceptanceTestBase
         // Hide nav while wide so _navVisible=false; sidebar gets rail-hidden class
         await Click(nameof(MainLayout.Elements.NavRailToggle));
         var rail = Page.Locator("#app-navigation-rail");
-        await Expect(rail).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("rail-hidden"),
+        await Expect(rail).ToHaveClassAsync(new Regex("rail-hidden"),
             new LocatorAssertionsToHaveClassOptions { Timeout = 5_000 });
 
         await Page.SetViewportSizeAsync(375, 667);
         // Wait for Blazor to process OnViewportChanged — narrow mode drops rail-hidden
-        await Expect(rail).Not.ToHaveClassAsync(new System.Text.RegularExpressions.Regex("rail-hidden"),
+        await Expect(rail).Not.ToHaveClassAsync(new Regex("rail-hidden"),
             new LocatorAssertionsToHaveClassOptions { Timeout = 5_000 });
 
         await Click(nameof(MainLayout.Elements.NavRailToggle));
@@ -146,12 +147,12 @@ public class NavRailToggleTests : AcceptanceTestBase
         // The viewport is 375 px wide; clicking at x=340 lands on the backdrop outside the sidebar.
         await backdrop.ClickAsync(new LocatorClickOptions { Position = new Position { X = 340, Y = 333 } });
 
-        await Expect(rail).Not.ToHaveClassAsync(new System.Text.RegularExpressions.Regex("open"),
+        await Expect(rail).Not.ToHaveClassAsync(new Regex("open"),
             new LocatorAssertionsToHaveClassOptions { Timeout = 5_000 });
         await Expect(backdrop).ToBeHiddenAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task ShouldShowNavRailToggle_OnAnonymousLandingPage()
     {
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -162,10 +163,11 @@ public class NavRailToggleTests : AcceptanceTestBase
         var toggle = Page.GetByTestId(nameof(MainLayout.Elements.NavRailToggle));
         await Expect(toggle).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
 
+        var rail = Page.Locator("#app-navigation-rail");
         await Click(nameof(MainLayout.Elements.NavRailToggle));
-        (await Page.Locator("#app-navigation-rail").GetAttributeAsync("class"))!.ShouldContain("rail-hidden");
+        await Expect(rail).ToHaveClassAsync(new Regex("rail-hidden"));
 
         await Click(nameof(MainLayout.Elements.NavRailToggle));
-        (await Page.Locator("#app-navigation-rail").GetAttributeAsync("class"))!.ShouldNotContain("rail-hidden");
+        await Expect(rail).Not.ToHaveClassAsync(new Regex("rail-hidden"));
     }
 }

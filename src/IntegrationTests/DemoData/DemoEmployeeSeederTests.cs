@@ -12,7 +12,7 @@ public class DemoEmployeeSeederTests
     [Test]
     public void ShouldAddEveryDemoRoleEmployeeAndLink_WhenDatabaseIsEmpty()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
 
         var result = Seed();
 
@@ -35,7 +35,7 @@ public class DemoEmployeeSeederTests
     [Test]
     public void ShouldAddNothing_WhenRunAgain()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
         Seed();
 
         var result = Seed();
@@ -49,7 +49,7 @@ public class DemoEmployeeSeederTests
     [Test]
     public void ShouldKeepExistingEmployeeAndAddOnlyMissingRoles_WhenUserNameExists()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
         var deacon = new Role("Deacon", true, true);
         var existing = new Employee("nflanders", "Nedward", "Flanders", "ned@leftorium.com")
         {

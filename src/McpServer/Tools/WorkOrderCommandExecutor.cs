@@ -1,8 +1,9 @@
-using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.McpServer.Contracts;
+using ModelContextProtocol;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools;
 
@@ -80,7 +81,7 @@ internal static class WorkOrderCommandExecutor
     private static string FormatInvalidCommand(string commandName, WorkOrder workOrder, StateCommandBase command) =>
         $"Command '{commandName}' cannot be executed. Work order is in '{workOrder.Status.FriendlyName}' status but the command requires '{command.GetBeginStatus().FriendlyName}' status.";
 
-    internal static async Task<string> ExecuteCommandAsync(
+    internal static async Task<WorkOrderDetailDto> ExecuteCommandAsync(
         IBus bus,
         string workOrderNumber,
         string commandName,
@@ -95,7 +96,7 @@ internal static class WorkOrderCommandExecutor
             assigneeUsername);
         if (prepared.Error != null)
         {
-            return prepared.Error;
+            throw new McpException(prepared.Error);
         }
 
         return await RunPreparedCommandAsync(bus, commandName, prepared.WorkOrder!, prepared.User!);
@@ -135,7 +136,7 @@ internal static class WorkOrderCommandExecutor
         return (workOrder, user, null);
     }
 
-    private static async Task<string> RunPreparedCommandAsync(
+    private static async Task<WorkOrderDetailDto> RunPreparedCommandAsync(
         IBus bus,
         string commandName,
         WorkOrder workOrder,
@@ -144,18 +145,16 @@ internal static class WorkOrderCommandExecutor
         var command = CreateCommand(commandName, workOrder, user);
         if (command == null)
         {
-            return FormatUnknownCommand(commandName);
+            throw new McpException(FormatUnknownCommand(commandName));
         }
 
         if (!command.IsValid())
         {
-            return FormatInvalidCommand(commandName, workOrder, command);
+            throw new McpException(FormatInvalidCommand(commandName, workOrder, command));
         }
 
         var result = await bus.Send(command);
-        return JsonSerializer.Serialize(
-            WorkOrderTools.FormatWorkOrderDetail(result.WorkOrder),
-            new JsonSerializerOptions { WriteIndented = true });
+        return WorkOrderDetailDto.FromWorkOrder(result.WorkOrder);
     }
 
     private static async Task<Employee?> FindEmployeeByUsername(IBus bus, string username)

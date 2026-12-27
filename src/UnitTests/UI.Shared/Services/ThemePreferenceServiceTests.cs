@@ -34,6 +34,30 @@ public class ThemePreferenceServiceTests
     }
 
     [Test]
+    public async Task SetDarkModeAsync_WhenAlreadySet_ShouldNotCallSetThemeAgain()
+    {
+        var js = new StubThemeJsRuntime { InitialTheme = "dark" };
+        var sut = new ThemePreferenceService(js);
+        await sut.InitializeAsync();
+
+        await sut.SetDarkModeAsync(true);
+
+        js.SetThemeCalls.ShouldBe(0);
+        sut.IsDarkMode.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task SetDarkModeAsync_WhenJsUnavailable_ShouldNotThrow()
+    {
+        var js = new StubThemeJsRuntime { ThrowInvalidOperationUntilCall = 99 };
+        var sut = new ThemePreferenceService(js);
+
+        await sut.SetDarkModeAsync(true);
+
+        sut.IsDarkMode.ShouldBeTrue();
+    }
+
+    [Test]
     public async Task WhenJsInteropThrowsDisconnected_ShouldNotCrashOnInitialize()
     {
         var js = new StubDisconnectedJsRuntime();
@@ -42,6 +66,19 @@ public class ThemePreferenceServiceTests
         await sut.InitializeAsync();
 
         sut.IsDarkMode.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task InitializeAsync_WhenPrerenderJsUnavailable_ShouldRetryOnLaterCall()
+    {
+        var js = new StubThemeJsRuntime { InitialTheme = "dark", ThrowInvalidOperationUntilCall = 1 };
+        var sut = new ThemePreferenceService(js);
+
+        await sut.InitializeAsync();
+        sut.IsDarkMode.ShouldBeFalse();
+
+        await sut.InitializeAsync();
+        sut.IsDarkMode.ShouldBeTrue();
     }
 
     private sealed class StubDisconnectedJsRuntime : IJSRuntime
@@ -57,11 +94,23 @@ public class ThemePreferenceServiceTests
     private sealed class StubThemeJsRuntime : IJSRuntime
     {
         public string InitialTheme { get; init; } = "light";
+        public int ThrowInvalidOperationUntilCall { get; init; }
         public int SetThemeCalls { get; private set; }
         public bool? LastSetThemeArg { get; private set; }
+        private int _importCalls;
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
+            if (identifier == "import")
+            {
+                _importCalls++;
+                if (_importCalls <= ThrowInvalidOperationUntilCall)
+                {
+                    throw new InvalidOperationException(
+                        "JavaScript interop calls cannot be issued at this time.");
+                }
+            }
+
             if (identifier == "import" && typeof(TValue) == typeof(IJSObjectReference))
             {
                 var module = new StubThemeModule(InitialTheme, this);
@@ -71,9 +120,11 @@ public class ThemePreferenceServiceTests
             throw new InvalidOperationException($"Unexpected InvokeAsync: {identifier}");
         }
 
+#pragma warning disable BL0016 // test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSRuntime overloads
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args) =>
             InvokeAsync<TValue>(identifier, args);
+#pragma warning restore BL0016
 
         private sealed class StubThemeModule : IJSObjectReference
         {
@@ -109,9 +160,11 @@ public class ThemePreferenceServiceTests
                 throw new InvalidOperationException($"Unexpected module InvokeAsync: {identifier}");
             }
 
+#pragma warning disable BL0016 // test stub: JS interop is faked in-memory; the flagged call delegates between the stub's own IJSObjectReference overloads
             public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
                 object?[]? args) =>
                 InvokeAsync<TValue>(identifier, args);
+#pragma warning restore BL0016
 
             public ValueTask DisposeAsync() => ValueTask.CompletedTask;
         }

@@ -1,10 +1,11 @@
-using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 using ClearMeasure.Bootcamp.McpServer.Tools;
+using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer;
@@ -15,7 +16,7 @@ public class McpCreateWorkOrderInstructionsTests
     [SetUp]
     public void Setup()
     {
-        new DatabaseTests().Clean();
+        DatabaseCleaner.Clean(TestHost.GetRequiredService<DbContext>());
     }
 
     [Test]
@@ -35,8 +36,8 @@ public class McpCreateWorkOrderInstructionsTests
             "creator1",
             instructions: instructions);
 
-        result.ShouldContain("New Work Order");
-        var number = ExtractWorkOrderNumber(result);
+        result.Title.ShouldBe("New Work Order");
+        var number = result.Number;
         number.ShouldNotBeNullOrWhiteSpace();
 
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number));
@@ -60,7 +61,7 @@ public class McpCreateWorkOrderInstructionsTests
             "Description only",
             "creator1");
 
-        var number = ExtractWorkOrderNumber(result);
+        var number = result.Number;
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number!));
         reloaded!.Instructions.ShouldBe(string.Empty);
     }
@@ -80,7 +81,7 @@ public class McpCreateWorkOrderInstructionsTests
             "creator1",
             instructions: string.Empty);
 
-        var number = ExtractWorkOrderNumber(result);
+        var number = result.Number;
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number!));
         reloaded!.Instructions.ShouldBe(string.Empty);
     }
@@ -102,8 +103,8 @@ public class McpCreateWorkOrderInstructionsTests
             "creator1",
             instructions: longInstructions);
 
-        result.ShouldContain("Long instructions");
-        var number = ExtractWorkOrderNumber(result);
+        result.Title.ShouldBe("Long instructions");
+        var number = result.Number;
         var reloaded = await bus.Send(new WorkOrderByNumberQuery(number!));
         reloaded!.Instructions!.Length.ShouldBe(WorkOrder.InstructionsMaxLength);
         reloaded.Instructions.ShouldBe(expected);
@@ -115,28 +116,22 @@ public class McpCreateWorkOrderInstructionsTests
         var bus = TestHost.GetRequiredService<IBus>();
         var numberGenerator = new WorkOrderNumberGenerator();
 
-        var result = await WorkOrderTools.CreateWorkOrder(
+        var exception = await Should.ThrowAsync<McpException>(() => WorkOrderTools.CreateWorkOrder(
             bus,
             numberGenerator,
             "Title",
             "Description",
             "nonexistent_user",
-            instructions: "Some instructions");
+            instructions: "Some instructions"));
 
-        result.ShouldBe("Employee with username 'nonexistent_user' not found.");
+        exception.Message.ShouldBe("Employee with username 'nonexistent_user' not found.");
     }
 
     private static async Task SeedCreatorAsync()
     {
         var employee = new Employee("creator1", "Jane", "Smith", "jane@test.com");
-        await using var context = TestHost.GetRequiredService<Microsoft.EntityFrameworkCore.DbContext>();
+        await using var context = TestHost.GetRequiredService<DbContext>();
         context.Add(employee);
         await context.SaveChangesAsync();
-    }
-
-    private static string? ExtractWorkOrderNumber(string json)
-    {
-        using var document = JsonDocument.Parse(json);
-        return document.RootElement.GetProperty("Number").GetString();
     }
 }

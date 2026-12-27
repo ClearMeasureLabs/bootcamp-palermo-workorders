@@ -10,8 +10,14 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Client;
 [TestFixture]
 public class RemotableBusTests
 {
+    [OneTimeSetUp]
+    public void OneTimeSetUp()
+    {
+        RemotableTypeAllowlist.Register(typeof(TestRemotableRequest), typeof(TestRemotableEvent));
+    }
+
     [Test]
-    public void Should_SendRemoteableRequest_CallsGateway()
+    public async Task Should_SendRemoteableRequest_CallsGateway()
     {
         var stubMediator = new StubMediator();
         var stubGateway = new StubPublisherGateway();
@@ -20,7 +26,7 @@ public class RemotableBusTests
         var bus = new RemotableBus(stubMediator, stubGateway);
         var request = new TestRemotableRequest();
 
-        var result = bus.Send(request).Result;
+        var result = await bus.Send(request);
 
         result.ShouldBe(expectedResponse);
         stubGateway.LastRequest.ShouldBe(request);
@@ -28,7 +34,7 @@ public class RemotableBusTests
     }
 
     [Test]
-    public void Should_SendNonRemoteableRequest_CallsMediator()
+    public async Task Should_SendNonRemoteableRequest_CallsMediator()
     {
         var stubMediator = new StubMediator();
         var stubGateway = new StubPublisherGateway();
@@ -37,7 +43,7 @@ public class RemotableBusTests
         var bus = new RemotableBus(stubMediator, stubGateway);
         var request = new NonRemotableTestRequest();
 
-        var result = bus.Send(request).Result;
+        var result = await bus.Send(request);
 
         result.ShouldBe(expectedResponse);
         stubMediator.LastRequest.ShouldBe(request);
@@ -45,7 +51,7 @@ public class RemotableBusTests
     }
 
     [Test]
-    public void Should_SendObjectRequest_CallsMediator()
+    public async Task Should_SendObjectRequest_CallsMediator()
     {
         var stubMediator = new StubMediator();
         var stubGateway = new StubPublisherGateway();
@@ -54,7 +60,7 @@ public class RemotableBusTests
         var bus = new RemotableBus(stubMediator, stubGateway);
         var request = new TestCommand();
 
-        var result = bus.Send(request).Result;
+        var result = await bus.Send(request);
 
         result.ShouldBe(expectedResponse);
         stubMediator.LastObjectRequest.ShouldBe(request);
@@ -91,7 +97,7 @@ public class RemotableBusTests
     }
 
     [Test]
-    public void Should_ThrowException_WhenGatewayReturnsNull()
+    public async Task Should_ThrowException_WhenGatewayReturnsNull()
     {
         var stubMediator = new StubMediator();
         var stubGateway = new StubPublisherGateway();
@@ -99,7 +105,7 @@ public class RemotableBusTests
         var bus = new RemotableBus(stubMediator, stubGateway);
         var request = new ForecastQuery();
 
-        Should.Throw<Exception>(() => bus.Send(request).Result);
+        await Should.ThrowAsync<Exception>(() => bus.Send(request));
     }
 
     private class StubMediator : IMediator

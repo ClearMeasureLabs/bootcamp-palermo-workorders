@@ -33,9 +33,9 @@ internal static class ReformatWorkOrderRunner
         {
             return await RunCoreAsync(chatClientFactory, logger, workOrder);
         }
-        catch (Exception ex)
+        catch (HttpRequestException ex)
         {
-            logger.LogError(ex, "Error reformatting WorkOrder {WorkOrderNumber}", workOrder.Number);
+            logger.LogError(ex, "HTTP error reformatting WorkOrder {WorkOrderNumber}", workOrder.Number);
             return null;
         }
     }

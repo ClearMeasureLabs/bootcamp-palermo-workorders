@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 
-public class WorkOrderSearchHandler(DataContext context) : IRequestHandler<WorkOrderSpecificationQuery, WorkOrder[]>
+public class WorkOrderSearchHandler(DataContext context, TimeProvider time) : IRequestHandler<WorkOrderSpecificationQuery, WorkOrder[]>
 {
     public async Task<WorkOrder[]> Handle(WorkOrderSpecificationQuery specification,
         CancellationToken cancellationToken = default)
     {
-        var query = WorkOrderQueryFilters.Apply(context.Set<WorkOrder>(), specification);
+        var query = WorkOrderQueryFilters.Apply(context.Set<WorkOrder>(), specification, time);
         return await query.ToArrayAsync(cancellationToken);
     }
 }

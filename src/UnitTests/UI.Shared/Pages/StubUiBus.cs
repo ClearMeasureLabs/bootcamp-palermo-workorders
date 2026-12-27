@@ -4,12 +4,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 
 public class StubUiBus : IUiBus
 {
-    public void Register(IListener listener)
+    public void Register(IListener? listener)
     {
         // Mock implementation - do nothing
     }
 
-    public void UnRegister(IListener listener)
+    public void UnRegister(IListener? listener)
     {
         // Mock implementation - do nothing
     }

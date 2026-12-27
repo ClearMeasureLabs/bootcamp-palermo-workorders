@@ -22,7 +22,7 @@ public class LoginTests : AcceptanceTestBase
             Timeout = 90_000
         });
 
-    [Test, Retry(2)]
+    [Test]
     public void VerifySetup()
     {
         var homer = TestHost.NewDbContext().Set<Employee>().Single(employee =>
@@ -31,7 +31,7 @@ public class LoginTests : AcceptanceTestBase
         homer.ShouldNotBeNull();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_DisplayUppercaseNames_InLoginDropdown()
     {
         await Page.GotoAsync("/login");
@@ -49,7 +49,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(flandersOption).ToHaveTextAsync("NED FLANDERS");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ExposeUserSelectIdMatchingLabelFor()
     {
         await Page.GotoAsync("/login");
@@ -62,7 +62,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.Locator($"label[for='{Login.Elements.User}']")).ToBeAttachedAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_LoginSuccessfully_UsingUsernameValue_NotDisplayLabel()
     {
         await Page.GotoAsync("/login");
@@ -81,7 +81,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(LoginLink.Elements.LoginLink))).ToHaveCountAsync(0);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowFullNameWithMiddleName_WhenEmployeeHasMiddleName()
     {
         var userName = $"middle_{Guid.NewGuid():N}";
@@ -109,7 +109,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(welcomeTextLocator).ToHaveTextAsync("Welcome First Middle Last!");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowLoginLinkWithBlinkClass_WhenAnonymous()
     {
         await EnsureAnonymousHomeAsync();
@@ -122,7 +122,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(loginLink).ToHaveTextAsync("Login");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ExposeBlinkIdOnSameHeaderAnchorAsTestId_WhenAnonymous()
     {
         await EnsureAnonymousHomeAsync();
@@ -135,6 +135,9 @@ public class LoginTests : AcceptanceTestBase
         await Expect(byId).ToHaveAttributeAsync("href", "/login");
     }
 
+    // NOTE: Retry intentionally kept — this test samples the CSS blink animation's
+    // computed opacity over 3s; animation phase/timing under load is inherently
+    // nondeterministic, unlike the other (static DOM) login tests.
     [Test, Retry(2)]
     public async Task Should_AnimateLoginLinkOpacity_WhenAnonymous()
     {
@@ -160,7 +163,7 @@ public class LoginTests : AcceptanceTestBase
         observedOpacities.Min().ShouldBeGreaterThanOrEqualTo(0.5);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_HideBlinkId_WhenLoggedIn()
     {
         await LoginAsCurrentUser();
@@ -169,7 +172,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Logout.Elements.LogoutLink))).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_NavigateToLogin_WhenBlinkingLoginClicked()
     {
         await EnsureAnonymousHomeAsync();
@@ -182,7 +185,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Login.Elements.User))).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_HideBlinkingLogin_WhenLoggedIn()
     {
         await LoginAsCurrentUser();
@@ -193,7 +196,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Logout.Elements.WelcomeText))).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_RestoreBlinkingLogin_WhenLoggedOut()
     {
         await LoginAsCurrentUser();
@@ -205,7 +208,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Logout.Elements.WelcomeText))).ToHaveCountAsync(0);
     }
 
-    [Test, Retry(2)]
+    [Test]
     [Category("Smoke")]
     public async Task LoginWithUsernameOnlyForwardsToHomePage()
     {
@@ -236,7 +239,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(LoginLink.Elements.LoginLink))).ToHaveCountAsync(0);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowLovejoyShortcut_OnLogin_WithoutSelectingMember()
     {
         await Page.GotoAsync("/login");
@@ -252,7 +255,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(shortcut).ToHaveTextAsync("Log in as Timothy Lovejoy");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_LoginAsTlovejoy_WhenLovejoyShortcutClicked()
     {
         await Page.GotoAsync("/login");
@@ -272,7 +275,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(Logout.Elements.LogoutLink))).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_RetainWelcomeTlovejoy_WhenPageReloadedAfterLovejoyLogin()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -287,7 +290,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(NavMenu.Elements.NewWorkOrder))).ToBeVisibleAsync();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_RetainWelcomeTlovejoy_WhenHardNavigatingHomeAfterLovejoyLogin()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -301,7 +304,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(LoginLink.Elements.LoginLink))).ToHaveCountAsync(0);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_RetainWelcomeTlovejoy_WhenHardNavigatingHomeAfterHealthcheck()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -317,7 +320,7 @@ public class LoginTests : AcceptanceTestBase
         await Expect(Page.GetByTestId(nameof(LoginLink.Elements.LoginLink))).ToHaveCountAsync(0);
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowLogin_WhenHardNavigatingHomeAfterLogout()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -337,7 +340,7 @@ public class LoginTests : AcceptanceTestBase
         (await GetPersistedUsernameAsync()).ShouldBeNull();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ClearLocalStorage_AndShowLogin_ImmediatelyAfterLogout_BeforeHardNavigation()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -353,7 +356,7 @@ public class LoginTests : AcceptanceTestBase
         (await GetPersistedUsernameAsync()).ShouldBeNull();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_RemainAnonymous_WhenHardNavigatingHomeAfterHealthcheckAfterLogout()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -371,7 +374,7 @@ public class LoginTests : AcceptanceTestBase
         (await GetPersistedUsernameAsync()).ShouldBeNull();
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_PersistGwillie_NotTlovejoy_WhenSwitchingUserAfterLogout()
     {
         await LoginAsLovejoyViaShortcutAsync();
@@ -408,7 +411,7 @@ public class LoginTests : AcceptanceTestBase
         (await GetPersistedUsernameAsync()).ShouldBe("gwillie");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_ShowHelperTextBelowMemberDropdown()
     {
         await Page.GotoAsync("/login");
@@ -463,7 +466,7 @@ public class LoginTests : AcceptanceTestBase
     /// Regression (#9086): Lovejoy shortcut must await the in-flight EmployeeGetAllQuery
     /// so an early click still authenticates as tlovejoy once employees load.
     /// </summary>
-    [Test, Retry(2)]
+    [Test]
     public async Task Should_LoginAsTlovejoy_WhenLovejoyClickedBeforeEmployeesLoaded()
     {
         const int employeeQueryDelayMs = 1_000;

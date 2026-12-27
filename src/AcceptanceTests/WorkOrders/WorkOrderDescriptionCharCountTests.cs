@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
 public class WorkOrderDescriptionCharCountTests : AcceptanceTestBase
 {
-    [Test, Retry(2)]
+    [Test]
     public async Task DescriptionCharCount_InitialCaption_ShowsFullLimit()
     {
         await LoginAsCurrentUser();
@@ -20,7 +20,7 @@ public class WorkOrderDescriptionCharCountTests : AcceptanceTestBase
         await Expect(caption).ToHaveTextAsync("4000 characters remaining");
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task DescriptionCharCount_UpdatesCaption_AsUserTypes()
     {
         await LoginAsCurrentUser();
@@ -40,7 +40,7 @@ public class WorkOrderDescriptionCharCountTests : AcceptanceTestBase
         await Expect(caption).Not.ToHaveClassAsync(new System.Text.RegularExpressions.Regex("text-danger"));
     }
 
-    [Test, Retry(2)]
+    [Test]
     public async Task DescriptionCharCount_ShowsWarning_WhenLimitReached()
     {
         await LoginAsCurrentUser();

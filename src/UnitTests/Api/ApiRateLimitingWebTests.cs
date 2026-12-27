@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Net;
-using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
+using ClearMeasure.Bootcamp.UI.Server;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Api;
@@ -69,8 +69,8 @@ public class ApiRateLimitingWebTests
         await using var factory = new TunableApiRateLimitWebApplicationFactory(StrictLimitSettings(5));
         using var client = factory.CreateClient();
         var response = await client.GetAsync("/api/time");
-        response.Headers.TryGetValues(RateLimitingMiddleware.HeaderLimit, out var limit).ShouldBeTrue();
-        response.Headers.TryGetValues(RateLimitingMiddleware.HeaderRemaining, out var remaining).ShouldBeTrue();
+        response.Headers.TryGetValues(ApiRateLimitingExtensions.HeaderLimit, out var limit).ShouldBeTrue();
+        response.Headers.TryGetValues(ApiRateLimitingExtensions.HeaderRemaining, out var remaining).ShouldBeTrue();
         limit.First().ShouldBe("5");
         int.Parse(remaining.First(), NumberFormatInfo.InvariantInfo).ShouldBeGreaterThanOrEqualTo(0);
     }

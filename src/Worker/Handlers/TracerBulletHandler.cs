@@ -7,19 +7,11 @@ namespace Worker.Handlers;
 /// This proves the NServiceBus Send/Reply pipeline works end-to-end between the
 /// originating endpoint and the Worker ("WorkOrderProcessing") endpoint.
 /// </summary>
-public class TracerBulletHandler : IHandleMessages<TracerBulletCommand>
+public class TracerBulletHandler(ILogger<TracerBulletHandler> logger) : IHandleMessages<TracerBulletCommand>
 {
-    private readonly ILogger<TracerBulletHandler> _logger;
-
-    // ReSharper disable once ConvertToPrimaryConstructor -- epic guardrail: no mass primary-constructor conversion
-    public TracerBulletHandler(ILogger<TracerBulletHandler> logger)
-    {
-        _logger = logger;
-    }
-
     public async Task Handle(TracerBulletCommand message, IMessageHandlerContext context)
     {
-        _logger.LogInformation("TracerBullet received: {CorrelationId}. Sending reply.", message.CorrelationId);
+        logger.LogInformation("TracerBullet received: {CorrelationId}. Sending reply.", message.CorrelationId);
         await context.Reply(new TracerBulletReplyMessage(message.CorrelationId));
     }
 }

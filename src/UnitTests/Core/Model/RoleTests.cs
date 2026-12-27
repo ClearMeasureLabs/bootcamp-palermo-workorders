@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 
@@ -10,15 +11,15 @@ public class RoleTests
     {
         var role = new Role();
 
-        Assert.That(role.Name, Is.Null);
-        Assert.That(role.Id, Is.EqualTo(Guid.Empty));
-        Assert.That(role.CanCreateWorkOrder, Is.False);
-        Assert.That(role.CanFulfillWorkOrder, Is.False);
+        role.Name.ShouldBeNull();
+        role.Id.ShouldBe(Guid.Empty);
+        role.CanCreateWorkOrder.ShouldBeFalse();
+        role.CanFulfillWorkOrder.ShouldBeFalse();
 
         var role2 = new Role("roleName", true, true);
 
-        Assert.That(role2.Name, Is.EqualTo("roleName"));
-        Assert.That(role2.CanCreateWorkOrder, Is.True);
-        Assert.That(role2.CanFulfillWorkOrder, Is.True);
+        role2.Name.ShouldBe("roleName");
+        role2.CanCreateWorkOrder.ShouldBeTrue();
+        role2.CanFulfillWorkOrder.ShouldBeTrue();
     }
 }

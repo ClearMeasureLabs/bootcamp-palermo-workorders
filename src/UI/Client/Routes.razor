@@ -1,0 +1,20 @@
+@using ClearMeasure.Bootcamp.UI.Shared.Authentication
+
+@* Router lives in the client project (Blazor Web App unified model). The server's
+   App.razor renders <Routes @rendermode="InteractiveAuto" />, which cascades the
+   render mode to every routed page. Screens stay in this library; data flows
+   through IBus (RemotableBus on WASM, in-process bus when server-rendered). *@
+<CascadingAuthenticationState>
+    <Router AppAssembly="typeof(Program).Assembly"
+            AdditionalAssemblies="[typeof(MainLayout).Assembly]"
+            NotFoundPage="typeof(Pages.NotFound)">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <NotAuthorized>
+                    <RedirectToLogin />
+                </NotAuthorized>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+    </Router>
+</CascadingAuthenticationState>

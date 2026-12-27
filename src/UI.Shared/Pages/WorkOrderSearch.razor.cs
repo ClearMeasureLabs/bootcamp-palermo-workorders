@@ -12,6 +12,11 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
 
 [Route("/workorder/search")]
 [Authorize]
+// BL0013: this component reads authentication state on demand (RestoreAssignedToMeStateAsync /
+// HandleAssignedToMeChanged) and uses the username immediately; it never caches the auth state,
+// so the "stale authentication state" the analyzer guards against does not apply here.
+#pragma warning disable BL0013
+
 public partial class WorkOrderSearch : AppComponentBase
 {
     private string? _sortColumn;
@@ -153,8 +158,8 @@ public partial class WorkOrderSearch : AppComponentBase
     private void ApplySortByStatus()
     {
         Model.Results = _sortAscending
-            ? Model.Results.OrderBy(r => r.Status.FriendlyName).ToArray()
-            : Model.Results.OrderByDescending(r => r.Status.FriendlyName).ToArray();
+            ? Model.Results.OrderBy(r => r.Status.FriendlyName, StringComparer.InvariantCulture).ToArray()
+            : Model.Results.OrderByDescending(r => r.Status.FriendlyName, StringComparer.InvariantCulture).ToArray();
     }
 
     private void ApplySortByDueDate()
