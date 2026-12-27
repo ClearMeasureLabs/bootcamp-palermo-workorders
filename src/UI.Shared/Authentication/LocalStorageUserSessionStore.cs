@@ -64,7 +64,14 @@ public sealed class LocalStorageUserSessionStore : IUserSessionStore
         {
             try
             {
-                await PersistAndConfirmAsync(username);
+                await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, username);
+                var stored = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+                if (stored != username)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to persist user session to '{StorageKey}'.");
+                }
+
                 return;
             }
             catch (JSException exception)
@@ -81,32 +88,6 @@ public sealed class LocalStorageUserSessionStore : IUserSessionStore
 
         throw new InvalidOperationException(
             $"Failed to persist user session to '{StorageKey}'.", lastFailure);
-    }
-
-    private async Task PersistAndConfirmAsync(string username)
-    {
-        try
-        {
-            await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, username);
-            var stored = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
-            if (stored != username)
-            {
-                throw new InvalidOperationException(
-                    $"Failed to persist user session to '{StorageKey}'.");
-            }
-        }
-        catch (JSException)
-        {
-            throw;
-        }
-        catch (JSDisconnectedException)
-        {
-            throw;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
     }
 
     /// <inheritdoc />

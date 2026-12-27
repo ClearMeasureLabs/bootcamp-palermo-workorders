@@ -110,21 +110,22 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     /// </summary>
     private async Task EnsureWorkOrderLoadedAsync()
     {
-        if (_loadAttempts >= 120)
+        // Retry inside this callback. A later render is not guaranteed if the
+        // InteractiveAuto hand-off finishes after the first interactive paint.
+        for (var attempt = 0; attempt < 100 && _workOrder is null; attempt++)
         {
-            return;
+            _loadAttempts = attempt + 1;
+            await TryLoadWorkOrderAsync();
+            if (_workOrder is null)
+            {
+                await Task.Delay(250);
+            }
         }
 
-        _loadAttempts++;
-        await TryLoadWorkOrderAsync();
-        if (_workOrder is null)
+        if (_workOrder is not null)
         {
-            await Task.Delay(250);
+            await InvokeAsync(StateHasChanged);
         }
-
-        // Keep rendering until the session restore can load the order. Stopping
-        // after one burst leaves the form empty when WASM starts later.
-        await InvokeAsync(StateHasChanged);
     }
 
     private async Task TryLoadWorkOrderAsync()
